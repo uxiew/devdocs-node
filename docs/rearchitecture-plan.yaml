@@ -1,15 +1,14 @@
 meta:
   created_at: "2026-04-17T16:15:03+08:00"
-  last_reviewed_at: "2026-05-06T22:45:36+08:00"
-  branch: "codex/rearchitecture-audit"
+  last_reviewed_at: "2026-05-06T23:03:06+08:00"
   scope: "devdocs-node 架构重规划"
-  status: "baseline-implemented"
+  status: "baseline-cleaned"
 
 current_assessment:
   summary:
-    - "仓库已从早期原型演进为 src/ 分层 TypeScript 实现。"
+    - "src/ 是当前唯一生产代码入口，早期原型目录已删除。"
     - "抓取、过滤、索引、产物输出、任务编排、版本检查与 smoke 校验已有可运行基线。"
-    - "旧 core/、filters/、xscraper/、legacy-scrapers/ 目录仍作为迁移参考保留；新增能力应优先进入 src/。"
+    - "项目现在只保留 Node/TypeScript 文档处理内核，不再携带旧 xscraper/core/filter 实验栈。"
   active_risks:
     - id: "R1"
       title: "真实站点变更风险"
@@ -17,15 +16,15 @@ current_assessment:
         - "scraper 依赖外部站点 DOM 与路由结构。"
       mitigation: "用 docs:run --summary 与 docs:smoke 保持代表集回归。"
     - id: "R2"
-      title: "历史原型与新架构并存"
+      title: "尚非完整 DevDocs 替代品"
       evidence:
-        - "仓库仍包含 core/、filters/、xscraper/ 等旧目录。"
-      mitigation: "README 明确 src/ 是新增功能入口；迁移时逐步删除或归档旧实现。"
+        - "当前未实现原版 Sinatra Web UI、离线搜索、S3/package 发布链路。"
+      mitigation: "文档中明确差异；未来按需求单独规划 Web/发布层。"
     - id: "R3"
-      title: "运行产物误提交"
+      title: "依赖与公开 API 漂移"
       evidence:
-        - ".artifacts-test 曾作为未忽略目录出现。"
-      mitigation: ".gitignore 忽略 .artifacts 与 .artifacts-*，docs/ 只保留项目说明。"
+        - "scraper 增加时容易把站点特化逻辑提升为过早抽象。"
+      mitigation: "先在局部 scraper 内验证，复用超过两个稳定场景后再抽 shared helper。"
 
 implemented_baseline:
   architecture:
@@ -34,6 +33,22 @@ implemented_baseline:
     - "src/html-core、src/pipeline、src/runtime 拆分 HTML 处理、链接发现、执行与摘要。"
     - "src/storage 负责 page/index/manifest/meta/docs.json 写入。"
     - "src/scrapers/registry.ts 集中注册已迁移文档。"
+  cleanup:
+    removed_paths:
+      - "core/"
+      - "filters/"
+      - "legacy-scrapers/"
+      - "xscraper/"
+      - "tasks/"
+      - "test/"
+      - "types/"
+      - "utils/"
+      - "website/"
+      - "cli.ts"
+      - "worker.ts"
+      - "index.json"
+      - "Rules.md"
+    dependency_policy: "只保留当前 src/tests/scripts 直接需要的依赖。"
   docs:
     - "babel"
     - "mdn-javascript"
@@ -57,14 +72,14 @@ implemented_baseline:
 
 remaining_work:
   - id: "N1"
-    title: "旧目录收敛"
-    action: "逐步确认 core/、filters/、xscraper/、legacy-scrapers/ 是否仍有运行依赖；无依赖后归档或删除。"
+    title: "公开 API 收紧"
+    action: "检查 src/index.ts，只导出稳定契约与必要 helper。"
   - id: "N2"
     title: "scraper 覆盖扩展"
-    action: "按原版 DevDocs 优先级继续迁移更多文档，每个文档保留 fixture 单测与 summary 基线。"
+    action: "按真实需求继续迁移更多文档，每个文档保留 fixture 单测与 summary 基线。"
   - id: "N3"
     title: "发布产物模型"
-    action: "明确 website/public/docs、本地归档或对象存储三种输出目标中的正式发布路径。"
+    action: "明确本地目录、静态站点、npm 包或对象存储中的正式发布路径。"
 
 validation_commands:
   local_baseline:

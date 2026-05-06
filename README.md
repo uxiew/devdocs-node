@@ -4,14 +4,14 @@
 
 `devdocs-node` 是一个用 Node.js + TypeScript 重建 DevDocs 文档抓取与产物生成链路的工程化版本。目标不是复制原版 Ruby/Sinatra 应用，而是复用 DevDocs 的文档定义思想，提供更清晰的抓取、转换、索引、结构化输出与自动化验证能力。
 
-当前仓库已经从早期 `core/`、`filters/`、`xscraper/` 原型，演进到以 `src/` 为主的可测试实现。旧目录仍保留作迁移参考，新增功能应优先落在 `src/` 分层内。
+当前仓库已经从早期 `core/`、`filters/`、`xscraper/` 原型，收敛到以 `src/` 为唯一生产代码入口的可测试实现。旧原型目录已删除，后续新增功能应优先落在 `src/` 分层内。
 
 ## 现状快照
 
 - 包管理器：`pnpm@10.26.0`
 - 运行时：Node.js 22+（CI 使用 Node.js 22）
 - 语言：TypeScript，ESM (`"type": "module"`)
-- 抓取与解析：`undici` / `superagent`、`cheerio`
+- 抓取与解析：Node 原生 `fetch`、`cheerio`
 - 测试：Vitest
 - 质量基线：ESLint + TypeScript typecheck + Vitest + build
 - CI：`.github/workflows/ci.yml`
@@ -52,6 +52,15 @@ pnpm docs:check-updates -- react babel --format=markdown
 ```
 
 > 说明：`pnpm` 支持 `pnpm <script>` 作为 `pnpm run <script>` 的简写；脚本命名与参数仍以本仓库 `package.json` 为事实源。
+
+## 项目文档
+
+详细设计与规划统一维护在 `docs/`：
+
+- `docs/architecture.md`：当前架构、模块边界、运行流与维护原则。
+- `docs/original-devdocs-differences.md`：与原版 `/Users/bing/Projects/devdocs` 的差异。
+- `docs/roadmap.md`：未来规划、清理策略和扩展优先级。
+- `docs/rearchitecture-plan.yaml`：机器可读的架构状态快照。
 
 ## 当前已迁移文档
 
@@ -108,8 +117,8 @@ DocDefinition
 
 - 抓取产物默认写入 `.artifacts/`，这是运行输出，不提交。
 - 临时 smoke 或测试产物建议使用 `.artifacts-*`，同样不提交。
-- `website/public/docs` 是前端展示产物目录，也不提交。
 - `docs/` 是项目说明与资料目录，不再作为默认抓取输出目录。
+- 如果未来恢复前端展示层，`website/public/docs` 仍视为生成产物，不提交。
 
 单文档输出通常包含：
 
@@ -161,5 +170,6 @@ CI 会在 `main`、`codex/**` 分支 push 以及 PR 上运行 lint、typecheck�
 - 保持 KISS：先复用现有小工具，避免提前抽象大型框架。
 - 以真实运行结果为准：README、docs 与脚本说明必须能从 `package.json`、CLI 输出和测试结果复现。
 - `docs/` 与 `.artifacts/` 职责分离，避免把运行产物误提交。
+- 删除代码前先用 `rg` 确认引用，再运行 `pnpm run check && pnpm run build`。
 - 新增 TypeScript API 应补充 TSDoc，新增 scraper 应有测试与最小 live 校验方式。
 - 单文件超过 500 行时优先评估拆分；不要让文件超过 800 行。

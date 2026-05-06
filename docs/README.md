@@ -2,35 +2,26 @@
 
 > 最后更新：2026-05-06（Asia/Shanghai）
 
-`docs/` 只保存项目级说明、迁移资料与占位目录，不作为默认抓取产物目录。运行 `pnpm docs:run`、`pnpm docs:run-many` 或 `pnpm docs:page` 时，默认输出目录是 `.artifacts/`。
+`docs/` 只保存项目级设计、迁移决策与维护路线，不保存抓取生成物。运行 `pnpm docs:run`、`pnpm docs:run-many` 或 `pnpm docs:page` 时，默认输出目录仍是 `.artifacts/`。
 
-## 当前文件
+## 文档索引
 
 | 路径 | 用途 |
 | --- | --- |
-| `docs/README.md` | 说明 `docs/` 与运行产物的边界 |
-| `docs/rearchitecture-plan.yaml` | 架构重规划与当前落地状态快照 |
-| `docs/project/.gitkeep` | 保留项目资料目录 |
-| `docs/sources/.gitkeep` | 保留上游资料目录 |
-| `docs/exports/.gitkeep` | 保留人工整理导出目录 |
+| `docs/architecture.md` | 当前 Node 版架构、模块边界、运行流与维护原则 |
+| `docs/original-devdocs-differences.md` | 与原版 `/Users/bing/Projects/devdocs` 的架构、能力、产物差异 |
+| `docs/roadmap.md` | 未来规划、清理策略、扩展优先级 |
+| `docs/rearchitecture-plan.yaml` | 面向自动化/脚本读取的架构状态快照 |
 
 ## 产物目录约定
 
 - `.artifacts/`：本地默认抓取输出，已忽略。
 - `.artifacts-*`：测试、smoke、临时验证输出，已忽略。
-- `website/public/docs`：前端展示用文档产物，已忽略。
 - `dist/`：TypeScript build 输出，已忽略。
+- `website/public/docs`：如果未来恢复前端展示层，该目录仍视为生成产物，不提交。
 
-## 已迁移文档定义
+## 维护约束
 
-文档注册入口是 `src/scrapers/registry.ts`。当前 `pnpm docs:list` 覆盖：
-
-- `babel`
-- `mdn-javascript`
-- `react`
-- `typescript`
-- `vite`、`vite~7`、`vite~6`、`vite~5`、`vite~4`、`vite~3`
-- `vitest`、`vitest~3`、`vitest~2`
-- `vueuse`
-
-新增文档时，请优先修改 `src/scrapers/` 与 `tests/`，只在这里补充项目级说明，不要把抓取生成物放进 `docs/`。
+- 新增架构说明优先更新现有文档，避免散落多个重复 Markdown。
+- 新增运行能力必须能被 `package.json` 脚本、测试或 CI 引用；否则不要提交空壳目录。
+- 抓取产物、缓存、临时 smoke 报告只放 `.artifacts*`，不要放入 `docs/`。

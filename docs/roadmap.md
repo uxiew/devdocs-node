@@ -1,0 +1,65 @@
+# devdocs-node 未来规划
+
+> 最后更新：2026-05-06（Asia/Shanghai）
+
+## 已完成基线
+
+- `src/` 成为唯一生产代码入口。
+- 删除早期原型目录：`core/`、`filters/`、`legacy-scrapers/`、`xscraper/`、`tasks/`、`test/`、`types/`、`utils/`、旧 `cli.ts`、旧 `worker.ts`、旧 `website/`。
+- 依赖收敛到当前运行链路需要的最小集合：`cheerio`、`turndown`、`turndown-plugin-gfm` 与开发工具链。
+- 保留 CI、更新检查、live smoke 三条自动化工作流。
+
+## 近期优先级
+
+### P1：收紧核心 API
+
+目标：让 `src/domain/contracts.ts` 保持稳定、小而清晰。
+
+- 检查公开 export，避免把只供内部使用的 helper 暴露到 `src/index.ts`。
+- 为新增 CLI 参数补测试，避免 README 与实际参数漂移。
+- 继续控制文件大小，优先拆分超过 500 行的测试或 scraper。
+
+### P2：扩展 scraper 覆盖
+
+目标：按真实需求迁移更多 DevDocs 文档。
+
+- 优先选择有明确上游结构、可写 fixture、能跑 summary 的文档。
+- 每个新增文档必须有：registry 注册、fixture 测试、`runExpectations`、README/docs 更新。
+- 对 VitePress/MkDocs/Sphinx 等站点类型，只在出现重复需求后沉淀 shared helper。
+
+### P3：发布产物链路
+
+目标：明确 `.artifacts/` 到正式可消费产物的路径。
+
+- 确认目标是本地目录、静态站点、npm 包、对象存储还是混合模式。
+- 在目标明确前，只保留 `FileArtifactWriter`，不提前设计远端存储接口。
+- 若恢复 Web UI，单独建立前端 app，不把生成产物提交到源码树。
+
+### P4：质量与观测
+
+目标：让回归问题尽早暴露。
+
+- `pnpm run check` 继续作为本地基础 gate。
+- `pnpm docs:smoke` 继续顺序执行，避免 CI 对外部站点并发过高。
+- `docs:check-updates` 输出报告即可，不自动修改 scraper。
+
+## 清理策略
+
+- 删除条件：未被 `package.json`、`tsconfig`、`src/`、`tests/`、workflow 或文档引用，且不是运行产物需要的目录。
+- 保留条件：当前 CLI/测试/CI 直接依赖，或作为明确迁移参考写入文档。
+- 禁止做法：保留空壳目录、提交生成产物、为未来可能性提前抽象接口。
+
+## 每次变更的完成标准
+
+```bash
+pnpm run check
+pnpm run build
+pnpm docs:list
+```
+
+涉及 scraper 行为时额外执行：
+
+```bash
+pnpm docs:run -- <doc-id> .artifacts --summary
+pnpm docs:smoke -- --docs=<doc-id> --output-dir=.artifacts-smoke
+```
