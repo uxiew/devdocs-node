@@ -1,0 +1,165 @@
+# devdocs-node
+
+> 最后更新：2026-05-06（Asia/Shanghai）
+
+`devdocs-node` 是一个用 Node.js + TypeScript 重建 DevDocs 文档抓取与产物生成链路的工程化版本。目标不是复制原版 Ruby/Sinatra 应用，而是复用 DevDocs 的文档定义思想，提供更清晰的抓取、转换、索引、结构化输出与自动化验证能力。
+
+当前仓库已经从早期 `core/`、`filters/`、`xscraper/` 原型，演进到以 `src/` 为主的可测试实现。旧目录仍保留作迁移参考，新增功能应优先落在 `src/` 分层内。
+
+## 现状快照
+
+- 包管理器：`pnpm@10.26.0`
+- 运行时：Node.js 22+（CI 使用 Node.js 22）
+- 语言：TypeScript，ESM (`"type": "module"`)
+- 抓取与解析：`undici` / `superagent`、`cheerio`
+- 测试：Vitest
+- 质量基线：ESLint + TypeScript typecheck + Vitest + build
+- CI：`.github/workflows/ci.yml`
+- 周期任务：文档更新检查与 live smoke workflow
+
+## 快速开始
+
+```bash
+pnpm install
+pnpm docs:list
+pnpm run check
+pnpm run build
+```
+
+常用脚本以 `package.json` 为准：
+
+| 命令 | 作用 |
+| --- | --- |
+| `pnpm docs:list` | 列出当前已迁移的文档定义 |
+| `pnpm docs:page -- <doc-id> [path-or-url]` | 调试单页抓取，只输出该页产物 |
+| `pnpm docs:run -- <doc-id> [output-dir] --summary` | 抓取单个文档并输出校验摘要 |
+| `pnpm docs:run-many -- [output-dir] [doc-id...]` | 批量抓取文档，可配并发与失败续跑 |
+| `pnpm docs:manifest -- [output-dir]` | 聚合已安装文档的 `docs.json` |
+| `pnpm docs:check-updates -- [doc-id...]` | 检查已配置版本的文档是否落后 |
+| `pnpm docs:smoke -- --output-dir=.artifacts-smoke` | 执行真实网络 smoke 校验 |
+| `pnpm run lint` | ESLint 校验 |
+| `pnpm run typecheck` | TypeScript 类型检查 |
+| `pnpm run test` | Vitest 测试 |
+| `pnpm run build` | 编译到 `dist/` |
+| `pnpm run check` | 依次执行 lint、typecheck、test |
+
+示例：
+
+```bash
+pnpm docs:run -- babel .artifacts --summary
+pnpm docs:run-many -- .artifacts react babel --doc-concurrency=2 --page-concurrency=4
+pnpm docs:check-updates -- react babel --format=markdown
+```
+
+> 说明：`pnpm` 支持 `pnpm <script>` 作为 `pnpm run <script>` 的简写；脚本命名与参数仍以本仓库 `package.json` 为事实源。
+
+## 当前已迁移文档
+
+`pnpm docs:list` 当前输出以下文档定义：
+
+| ID | 名称 | 来源 |
+| --- | --- | --- |
+| `babel` | Babel | `https://babeljs.io/docs/` |
+| `mdn-javascript` | MDN JavaScript Reference | `https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/` |
+| `react` | React | `https://reactjs.org/docs/` |
+| `typescript` | TypeScript | `https://www.typescriptlang.org/docs/` |
+| `vite` | Vite | `https://vite.dev/` |
+| `vite~7` | Vite | `https://v7.vite.dev/` |
+| `vite~6` | Vite | `https://v6.vite.dev/` |
+| `vite~5` | Vite | `https://v5.vite.dev/` |
+| `vite~4` | Vite | `https://v4.vite.dev/` |
+| `vite~3` | Vite | `https://v3.vite.dev/` |
+| `vitest` | Vitest | `https://vitest.dev/` |
+| `vitest~3` | Vitest | `https://v3.vitest.dev/` |
+| `vitest~2` | Vitest | `https://v2.vitest.dev/` |
+| `vueuse` | VueUse | `https://vueuse.org/` |
+
+## 架构分层
+
+```text
+src/
+├── cli.ts                  # CLI 入口与命令编排
+├── cli-options.ts          # CLI 参数解析
+├── domain/                 # DocDefinition、Artifact、RunReport 等契约
+├── fetcher/                # HTTP、本地文件、缓存、重试抓取器
+├── html-core/              # DOM 清洗、链接、语义、代码块等通用 HTML 处理
+├── markdown/               # HTML 到 Markdown 的结构化转换
+├── pipeline/               # 通用页面转换与路径/base URL 处理
+├── runtime/                # crawl runner、runDoc、runDocs、debug page、summary
+├── scrapers/               # 已迁移文档定义与 registry
+├── storage/                # 文件产物写入、meta/manifest/docs.json
+├── structured/             # section/chunk 结构化输出
+└── updates/                # 版本更新检查与报告格式化
+```
+
+核心流程：
+
+```text
+DocDefinition
+  -> resolve version / build start URLs
+  -> Fetcher 获取页面
+  -> HTML pipeline 清洗与链接发现
+  -> transform 生成 PageArtifact
+  -> ArtifactWriter 写入 pages/index/manifest/meta/markdown/structured
+  -> RunReport + summary 校验
+```
+
+## 产物边界
+
+- 抓取产物默认写入 `.artifacts/`，这是运行输出，不提交。
+- 临时 smoke 或测试产物建议使用 `.artifacts-*`，同样不提交。
+- `website/public/docs` 是前端展示产物目录，也不提交。
+- `docs/` 是项目说明与资料目录，不再作为默认抓取输出目录。
+
+单文档输出通常包含：
+
+```text
+<output-dir>/<doc-id>/
+├── pages/*.html
+├── markdown/*.md
+├── structured/*.json
+├── index.json
+├── manifest.json
+└── meta.json
+```
+
+## 增加或迁移文档
+
+1. 在 `src/scrapers/` 新增小而专注的文档定义文件。
+2. 优先复用 `createRuleBasedDocDefinition`、`html-core`、`pipeline` 与 `runtime/html-filters` 中已有能力。
+3. 在 `src/scrapers/registry.ts` 注册文档；若是历史版本，优先复用 `createVersionedDocDefinition(s)`。
+4. 添加聚焦测试到 `tests/`，使用最小 fixture 验证路径、entries、filter 与版本 pin 行为。
+5. 运行：
+
+```bash
+pnpm run check
+pnpm run build
+pnpm docs:run -- <doc-id> .artifacts --summary
+```
+
+## 验证与发布
+
+本地提交前建议至少执行：
+
+```bash
+pnpm run check
+pnpm run build
+pnpm docs:list
+```
+
+涉及 scraper 行为时，再补充：
+
+```bash
+pnpm docs:run -- <doc-id> .artifacts --summary
+pnpm docs:smoke -- --docs=<doc-id> --output-dir=.artifacts-smoke
+```
+
+CI 会在 `main`、`codex/**` 分支 push 以及 PR 上运行 lint、typecheck、test、build。计划任务会定期生成更新检查报告与 live smoke 报告。
+
+## 维护原则
+
+- 保持 KISS：先复用现有小工具，避免提前抽象大型框架。
+- 以真实运行结果为准：README、docs 与脚本说明必须能从 `package.json`、CLI 输出和测试结果复现。
+- `docs/` 与 `.artifacts/` 职责分离，避免把运行产物误提交。
+- 新增 TypeScript API 应补充 TSDoc，新增 scraper 应有测试与最小 live 校验方式。
+- 单文件超过 500 行时优先评估拆分；不要让文件超过 800 行。
