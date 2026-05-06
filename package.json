@@ -1,0 +1,68 @@
+{
+  "name": "devdocs-node",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Node.js implementation scaffold for DevDocs-style documentation ingestion.",
+  "type": "module",
+  "packageManager": "pnpm@10.26.0",
+  "main": "dist/index.js",
+  "bin": {
+    "devdocs-node": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src tests vitest.config.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "pnpm run lint && pnpm run typecheck && pnpm run test",
+    "dev": "node --import tsx src/cli.ts",
+    "docs:list": "node --import tsx src/cli.ts list",
+    "docs:page": "node --import tsx src/cli.ts page",
+    "docs:run": "node --import tsx src/cli.ts run",
+    "docs:run-many": "node --import tsx src/cli.ts run-many",
+    "docs:manifest": "node --import tsx src/cli.ts manifest",
+    "docs:check-updates": "node --import tsx src/cli.ts check-updates",
+    "docs:smoke": "node --import tsx src/live-smoke.ts"
+  },
+  "keywords": [
+    "devdocs",
+    "crawler",
+    "documentation",
+    "node"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "cheerio": "^1.0.0-rc.12",
+    "debug": "^4.3.4",
+    "enqueue": "^1.0.2",
+    "format-parser": "^0.0.2",
+    "fs-extra": "^11.1.0",
+    "html-encoding-sniffer-xs": "^1.0.0",
+    "http-context": "^1.1.1",
+    "iconv-lite": "^0.6.3",
+    "is-url": "^1.2.4",
+    "isobject": "^4.0.0",
+    "superagent": "^8.0.9",
+    "superagent-proxy": "^3.0.0",
+    "turndown": "^7.2.4",
+    "turndown-plugin-gfm": "^1.0.2",
+    "undici": "^5.20.0",
+    "wrap-fn": "^0.1.5"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.25.1",
+    "@types/debug": "^4.1.7",
+    "@types/fs-extra": "^11.0.1",
+    "@types/is-url": "^1.2.30",
+    "@types/node": "^22.15.3",
+    "@types/turndown": "^5.0.6",
+    "eslint": "^9.25.1",
+    "globals": "^16.0.0",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.30.1",
+    "vitest": "^3.1.1"
+  }
+}

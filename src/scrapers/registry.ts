@@ -1,0 +1,65 @@
+import type { DocDefinition } from '../domain/contracts.js';
+import { babelDefinition } from './babel.js';
+import { mdnJavascriptDefinition } from './mdn-javascript.js';
+import { reactDefinition } from './react.js';
+import { typescriptDefinition } from './typescript.js';
+import { viteDefinition, viteVersionedDefinitions } from './vite.js';
+import { vitestDefinition, vitestVersionedDefinitions } from './vitest.js';
+import { vueUseDefinition } from './vueuse.js';
+
+export type DocRegistryEntry = DocDefinition | DocDefinition[];
+
+/**
+ * @description 展平文档注册项，支持单文档与多版本文档数组。
+ * @param entries 文档注册项。
+ * @returns 扁平化后的文档定义列表。
+ */
+export function flattenDocDefinitions(entries: DocRegistryEntry[]): DocDefinition[] {
+  return entries.flatMap((entry) => (Array.isArray(entry) ? entry : [entry]));
+}
+
+const docs = new Map<string, DocDefinition>(
+  flattenDocDefinitions([
+    babelDefinition,
+    mdnJavascriptDefinition,
+    reactDefinition,
+    typescriptDefinition,
+    viteDefinition,
+    viteVersionedDefinitions,
+    vitestDefinition,
+    vitestVersionedDefinitions,
+    vueUseDefinition
+  ]).map((doc) => [doc.id, doc])
+);
+
+/**
+ * @description 列出当前已迁移到新架构的文档。
+ * @returns 文档定义列表。
+ */
+export function listDocs(): DocDefinition[] {
+  return [...docs.values()];
+}
+
+/**
+ * @description 根据一组文档 ID 批量获取定义。
+ * @param ids 文档唯一标识列表；为空时返回全部。
+ * @returns 命中的文档定义列表。
+ */
+export function getDocDefinitions(ids: string[] = []): DocDefinition[] {
+  if (ids.length === 0) {
+    return listDocs();
+  }
+
+  return ids
+    .map((id) => docs.get(id))
+    .filter((doc): doc is DocDefinition => doc !== undefined);
+}
+
+/**
+ * @description 根据文档 ID 获取定义。
+ * @param id 文档唯一标识。
+ * @returns 命中的文档定义。
+ */
+export function getDocDefinition(id: string): DocDefinition | undefined {
+  return docs.get(id);
+}
