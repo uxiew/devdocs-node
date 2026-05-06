@@ -7,17 +7,8 @@ export default tseslint.config(
     ignores: [
       'dist/**',
       'node_modules/**',
-      'core/**',
-      'docs/**',
-      'legacy-scrapers/**',
-      'filters/**',
-      'tasks/**',
-      'types/**',
-      'utils/**',
-      'website/**',
-      'xscraper/**',
-      'worker.ts',
-      'cli.ts'
+      '.artifacts/**',
+      '.artifacts-*/**'
     ]
   },
   js.configs.recommended,
@@ -28,11 +19,21 @@ export default tseslint.config(
       ecmaVersion: 'latest',
       sourceType: 'module',
       globals: {
-        ...globals.node
+        ...globals.node,
+        ...globals.es2022,
+        ...globals.vitest
       }
     },
     rules: {
-      '@typescript-eslint/consistent-type-imports': 'error'
+      '@typescript-eslint/consistent-type-imports': 'error',
+      '@typescript-eslint/no-explicit-any': 'error',
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        {
+          argsIgnorePattern: '^_',
+          varsIgnorePattern: '^_'
+        }
+      ]
     }
   }
 );

@@ -16,5 +16,5 @@
     "types": ["node", "vitest/globals"]
   },
   "include": ["src/**/*.ts", "tests/**/*.ts", "vitest.config.ts"],
-  "exclude": ["node_modules", "dist", "core", "docs", "legacy-scrapers", "filters", "tasks", "types", "utils", "website", "xscraper", "worker.ts", "cli.ts"]
+  "exclude": ["node_modules", "dist", "docs"]
 }
