@@ -32,6 +32,7 @@ interface SmokeReport {
 
 const DEFAULT_SMOKE_DOC_IDS = [
   'babel',
+  'eslint',
   'react',
   'typescript',
   'vite',

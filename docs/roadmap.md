@@ -47,7 +47,7 @@
 - `pnpm run check` 继续作为本地基础 gate。
 - `pnpm run build` 先清理 `dist/` 再编译，避免旧架构产物混入验证。
 - `pnpm docs:smoke` 继续顺序执行，避免 CI 对外部站点并发过高。
-- 新增文档进入代表集前，先用 `--docs=<doc-id>` 做单文档 smoke；Prettier 已纳入默认代表集。
+- 新增文档进入代表集前，先用 `--docs=<doc-id>` 做单文档 smoke；Prettier、ESLint 已纳入默认代表集。
 - `docs:check-updates` 输出报告即可，不自动修改 scraper。
 
 ## 清理策略
