@@ -1,8 +1,8 @@
 meta:
   created_at: "2026-04-17T16:15:03+08:00"
-  last_reviewed_at: "2026-05-07T22:18:45+08:00"
+  last_reviewed_at: "2026-05-07T22:31:42+08:00"
   scope: "devdocs-node 架构重规划"
-  status: "link-rewrite-authoring-helper-improved"
+  status: "webpack-complex-scraper-migrated"
 
 current_assessment:
   summary:
@@ -68,6 +68,7 @@ implemented_baseline:
     - "vitest~3"
     - "vitest~2"
     - "vueuse"
+    - "webpack"
   maintainability:
     - "tests/file-size.test.ts 对 src/tests/docs 下源码、测试、文档执行 800 行硬上限。"
     - "pnpm run build 先清理 dist，避免旧输出目录污染当前架构验证。"
@@ -75,6 +76,7 @@ implemented_baseline:
     - "tests/cli-help.test.ts 通过真实 Node/tsx 入口验证 help 文本与 list 命令。"
   authoring_experience:
     - "Express 迁移证明当前 createRuleBasedDocDefinition 对复杂 scraper 仍可复用。"
+    - "Webpack 迁移继续压测多分区文档、导航过滤、heading entries 与 live DOM 漂移适配。"
     - "rewriteInternalLinks 已支持传入 pathResolver，复杂文档可复用统一内部链接重写，不再需要复制 Express 专用 helper。"
     - "新文档作者仍需编写局部 canonicalize/shouldVisit/clean/collectEntries；后续若类似案例增加，再继续提炼 shared helper。"
   public_api:
@@ -91,6 +93,8 @@ implemented_baseline:
     - "tests/express.test.ts 覆盖多入口 discovery、skip、API entries、内部链接重写与代码块清洗。"
     - "src/scrapers/lodash.ts 迁移 Lodash 单页文档，保留 toc entries 与代码块清洗规则。"
     - "tests/lodash.test.ts 覆盖 toc entries、包装节点解包、heading links 与版本解析。"
+    - "src/scrapers/webpack.ts 迁移 Webpack 复杂文档，保留多分区入口、导航过滤、配置/API heading entries 与 npm 版本解析。"
+    - "tests/webpack.test.ts 覆盖多分区 discovery、printable/migrate 跳过、DOM 清洗、代码块语言归一与 parser API entries 排除。"
   authoring_helpers:
     - "src/html-core/links.ts 的 rewriteInternalLinks 支持 pathResolver 选项，覆盖 API root 映射等复杂路径场景。"
     - "tests/html-core-links.test.ts 覆盖自定义 pathResolver 的同页 hash 与跨页相对路径重写。"

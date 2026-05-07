@@ -88,6 +88,7 @@ pnpm docs:check-updates -- react babel --format=markdown
 | `vitest~3` | Vitest | `https://v3.vitest.dev/` |
 | `vitest~2` | Vitest | `https://v2.vitest.dev/` |
 | `vueuse` | VueUse | `https://vueuse.org/` |
+| `webpack` | webpack | `https://webpack.js.org/` |
 
 ## 架构分层
 

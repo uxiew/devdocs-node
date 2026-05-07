@@ -10,6 +10,7 @@ import { typescriptDefinition } from './typescript.js';
 import { viteDefinition, viteVersionedDefinitions } from './vite.js';
 import { vitestDefinition, vitestVersionedDefinitions } from './vitest.js';
 import { vueUseDefinition } from './vueuse.js';
+import { webpackDefinition } from './webpack.js';
 
 export type DocRegistryEntry = DocDefinition | DocDefinition[];
 
@@ -36,7 +37,8 @@ const docs = new Map<string, DocDefinition>(
     viteVersionedDefinitions,
     vitestDefinition,
     vitestVersionedDefinitions,
-    vueUseDefinition
+    vueUseDefinition,
+    webpackDefinition
   ]).map((doc) => [doc.id, doc])
 );
 
