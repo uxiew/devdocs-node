@@ -10,6 +10,7 @@
 | --- | --- |
 | `docs/architecture.md` | 当前 Node 版架构、模块边界、运行流与维护原则 |
 | `docs/original-devdocs-differences.md` | 与原版 `/Users/bing/Projects/devdocs` 的架构、能力、产物差异 |
+| `docs/public-api.md` | 包级公开 API 导出边界与变更规则 |
 | `docs/roadmap.md` | 未来规划、清理策略、扩展优先级 |
 | `docs/rearchitecture-plan.yaml` | 面向自动化/脚本读取的架构状态快照 |
 

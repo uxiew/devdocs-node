@@ -1,6 +1,6 @@
 # devdocs-node 未来规划
 
-> 最后更新：2026-05-06（Asia/Shanghai）
+> 最后更新：2026-05-07（Asia/Shanghai）
 
 ## 已完成基线
 
@@ -13,11 +13,13 @@
 
 ### P1：收紧核心 API
 
-目标：让 `src/domain/contracts.ts` 保持稳定、小而清晰。
+目标：让 `src/domain/contracts.ts` 与 `src/index.ts` 的公开边界保持稳定、小而清晰。
 
-- 检查公开 export，避免把只供内部使用的 helper 暴露到 `src/index.ts`。
-- 为新增 CLI 参数补测试，避免 README 与实际参数漂移。
-- 继续控制文件大小，优先拆分超过 500 行的测试或 scraper。
+- [x] 检查公开 export，避免把只供内部使用的 helper 暴露到 `src/index.ts`。
+- [x] 增加 `tests/public-api.test.ts`，防止内部 scraper 与低层 pipeline helper 再次泄漏到包入口。
+- [x] 增加 `docs/public-api.md`，说明包级导出范围与变更规则。
+- [ ] 为新增 CLI 参数补测试，避免 README 与实际参数漂移。
+- [ ] 继续控制文件大小，优先拆分超过 500 行的测试或 scraper。
 
 ### P2：扩展 scraper 覆盖
 
