@@ -96,4 +96,5 @@ DocDefinition
 - 单文件超过 500 行时优先评估拆分；严禁超过 800 行。
 - 新增 TypeScript API 需要 TSDoc；新增 CLI option 要同步 README 与测试。
 - `package.json` 是脚本事实源，README 只描述已存在脚本。
+- `pnpm run build` 必须先清理 `dist/`，避免已删除源码对应的旧 JS 产物残留。
 - 删除代码前先用 `rg` 确认引用，再运行 `pnpm run check && pnpm run build`。

@@ -1,6 +1,6 @@
 # docs 目录说明
 
-> 最后更新：2026-05-06（Asia/Shanghai）
+> 最后更新：2026-05-07（Asia/Shanghai）
 
 `docs/` 只保存项目级设计、迁移决策与维护路线，不保存抓取生成物。运行 `pnpm docs:run`、`pnpm docs:run-many` 或 `pnpm docs:page` 时，默认输出目录仍是 `.artifacts/`。
 
@@ -18,7 +18,7 @@
 
 - `.artifacts/`：本地默认抓取输出，已忽略。
 - `.artifacts-*`：测试、smoke、临时验证输出，已忽略。
-- `dist/`：TypeScript build 输出，已忽略。
+- `dist/`：TypeScript build 输出，已忽略；`pnpm run build` 会先清空再生成。
 - `website/public/docs`：如果未来恢复前端展示层，该目录仍视为生成产物，不提交。
 
 ## 维护约束

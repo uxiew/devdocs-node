@@ -1,6 +1,6 @@
 # devdocs-node
 
-> 最后更新：2026-05-06（Asia/Shanghai）
+> 最后更新：2026-05-07（Asia/Shanghai）
 
 `devdocs-node` 是一个用 Node.js + TypeScript 重建 DevDocs 文档抓取与产物生成链路的工程化版本。目标不是复制原版 Ruby/Sinatra 应用，而是复用 DevDocs 的文档定义思想，提供更清晰的抓取、转换、索引、结构化输出与自动化验证能力。
 
@@ -40,7 +40,8 @@ pnpm run build
 | `pnpm run lint` | ESLint 校验 |
 | `pnpm run typecheck` | TypeScript 类型检查 |
 | `pnpm run test` | Vitest 测试 |
-| `pnpm run build` | 编译到 `dist/` |
+| `pnpm run clean` | 清空 `dist/`，避免旧构建产物残留 |
+| `pnpm run build` | 先清空再编译到 `dist/` |
 | `pnpm run check` | 依次执行 lint、typecheck、test |
 
 示例：
@@ -171,6 +172,6 @@ CI 会在 `main`、`codex/**` 分支 push 以及 PR 上运行 lint、typecheck�
 - 保持 KISS：先复用现有小工具，避免提前抽象大型框架。
 - 以真实运行结果为准：README、docs 与脚本说明必须能从 `package.json`、CLI 输出和测试结果复现。
 - `docs/` 与 `.artifacts/` 职责分离，避免把运行产物误提交。
-- 删除代码前先用 `rg` 确认引用，再运行 `pnpm run check && pnpm run build`。
+- 删除代码前先用 `rg` 确认引用，再运行 `pnpm run check && pnpm run build`；`build` 会先清理 `dist/`，避免旧产物误导验证。
 - 新增 TypeScript API 应补充 TSDoc，新增 scraper 应有测试与最小 live 校验方式。
 - 单文件超过 500 行时优先评估拆分；不要让文件超过 800 行。
