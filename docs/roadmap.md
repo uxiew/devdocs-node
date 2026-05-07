@@ -29,6 +29,7 @@
 - 优先选择有明确上游结构、可写 fixture、能跑 summary 的文档。
 - 每个新增文档必须有：registry 注册、fixture 测试、`runExpectations`、README/docs 更新。
 - [x] 迁移 Prettier Docusaurus 文档，覆盖 sidebar discovery、heading entries 与代码块清洗。
+- [x] 迁移 ESLint 文档，覆盖 docs-index discovery、skip 规则、Prism 代码块清洗。
 - 对 VitePress/MkDocs/Sphinx 等站点类型，只在出现重复需求后沉淀 shared helper。
 
 ### P3：发布产物链路

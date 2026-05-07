@@ -46,6 +46,7 @@
 当前 registry 覆盖：
 
 - `babel`
+- `eslint`
 - `mdn-javascript`
 - `prettier`
 - `react`

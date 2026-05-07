@@ -50,6 +50,7 @@ describe('cli entrypoint', () => {
     const output = await runCli(['list']);
 
     expect(output).toContain('babel\tBabel\thttps://babeljs.io/docs/');
+    expect(output).toContain('eslint\tESLint\thttps://eslint.org/docs/latest/');
     expect(output).toContain('prettier\tPrettier\thttps://prettier.io/docs/');
     expect(output).toContain('vite~7\tVite\thttps://v7.vite.dev/');
     expect(output).toContain('vueuse\tVueUse\thttps://vueuse.org/');

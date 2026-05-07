@@ -71,6 +71,7 @@ pnpm docs:check-updates -- react babel --format=markdown
 | ID | 名称 | 来源 |
 | --- | --- | --- |
 | `babel` | Babel | `https://babeljs.io/docs/` |
+| `eslint` | ESLint | `https://eslint.org/docs/latest/` |
 | `mdn-javascript` | MDN JavaScript Reference | `https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/` |
 | `prettier` | Prettier | `https://prettier.io/docs/` |
 | `react` | React | `https://reactjs.org/docs/` |
