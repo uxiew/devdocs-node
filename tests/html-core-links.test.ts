@@ -77,6 +77,33 @@ describe('html-core/links', () => {
     expect(document.$('a').last().attr('href')).toBe('mailto:test@example.com');
   });
 
+  it('should rewrite links with a custom output path resolver', () => {
+    const document = createHtmlDocument(`
+      <article>
+        <a href="/docs/api.html#app">API</a>
+        <a href="/docs/guide/setup.html#install">Guide</a>
+      </article>
+    `);
+
+    rewriteInternalLinks(
+      document.$,
+      doc,
+      'https://example.com/docs/api.html',
+      'a[href]',
+      {
+        pathResolver(_doc, url): string {
+          const pathname = new URL(url).pathname;
+          return pathname.endsWith('/api.html')
+            ? 'index'
+            : pathname.replace(/^\/docs\//u, '').replace(/\.html$/u, '');
+        }
+      }
+    );
+
+    expect(document.$('a').first().attr('href')).toBe('#app');
+    expect(document.$('a').last().attr('href')).toBe('guide/setup.html#install');
+  });
+
   it('should rewrite links that cross different baseUrls into local relative paths', () => {
     const document = createHtmlDocument(`
       <article>

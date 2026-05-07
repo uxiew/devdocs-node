@@ -1,12 +1,11 @@
-import path from 'node:path';
 import type {
   DocDefinition,
   Fetcher,
   PageTransformContext,
   SearchEntry
 } from '../domain/contracts.js';
-import { getMatchingBaseUrl } from '../pipeline/base-urls.js';
 import { toDocPathForDoc } from '../pipeline/path.js';
+import { rewriteInternalLinks } from './shared/link-helpers.js';
 import {
   createRuleBasedDocDefinition,
   type RuleBasedDocEntryContext,
@@ -31,7 +30,6 @@ const SKIPPED_API_HEADINGS = new Set(['Methods', 'Properties']);
 function sanitizeExpressText(text: string): string {
   return text.replace(/\s+/gu, ' ').trim();
 }
-
 
 /**
  * @description 转义纯文本，确保重建 pre 标签时不会注入 HTML。
@@ -103,53 +101,6 @@ function resolveExpressPath(doc: DocDefinition, url: string): string {
  * @param context 页面转换上下文。
  * @param selector 需要解包的选择器。
  */
-
-/**
- * @description 判断链接是否应跳过本地化重写。
- * @param href 原始 href。
- * @returns 是否跳过。
- */
-function shouldSkipExpressHref(href: string | undefined): boolean {
-  return !href || href.startsWith('#') || href.startsWith('mailto:');
-}
-
-/**
- * @description 用 Express 自定义 pathResolver 重写内部链接，覆盖 API 根页 index 映射。
- * @param context 页面规则上下文。
- */
-function rewriteExpressInternalLinks(context: RuleBasedDocPageContext): void {
-  const currentPath = `${context.pagePath}.html`;
-
-  context.$('#api-doc a[href], main a[href], .content a[href]').each((_index, element) => {
-    const node = context.$(element);
-    const href = node.attr('href');
-
-    if (shouldSkipExpressHref(href)) {
-      return;
-    }
-
-    const resolvedUrl = new URL(href!, context.url);
-    const hash = resolvedUrl.hash;
-    const canonicalUrl = context.doc.canonicalizeUrl?.(resolvedUrl.toString()) ?? resolvedUrl.toString();
-
-    if (!getMatchingBaseUrl(context.doc, canonicalUrl)) {
-      return;
-    }
-
-    const targetPath = `${resolveExpressPath(context.doc, canonicalUrl)}.html`;
-
-    if (targetPath === currentPath && hash) {
-      node.attr('href', hash);
-      return;
-    }
-
-    const relativePath =
-      path.posix.relative(path.posix.dirname(currentPath), targetPath) ||
-      path.posix.basename(targetPath);
-    node.attr('href', `${relativePath}${hash}`);
-  });
-}
-
 function unwrapExpressNodes(context: PageTransformContext, selector: string): void {
   context.$(selector).each((_index, element) => {
     const node = context.$(element);
@@ -193,7 +144,8 @@ function applyExpressNavLevel(context: RuleBasedDocPageContext): void {
 function normalizeExpressCodeBlocks(context: PageTransformContext): void {
   context.$('figure.highlight').each((_index, element) => {
     const node = context.$(element);
-    const language = node.find('code[data-lang]').first().attr('data-lang') ?? 'javascript';
+    const language =
+      node.find('code[data-lang]').first().attr('data-lang') ?? 'javascript';
 
     node.replaceWith(
       `<pre data-language="${language}">${escapeHtml(node.text().trim())}</pre>`
@@ -203,7 +155,8 @@ function normalizeExpressCodeBlocks(context: PageTransformContext): void {
   context.$('pre > code').each((_index, element) => {
     const code = context.$(element);
     const pre = code.parent();
-    const language = code.attr('class')?.match(/language-(\w+)/u)?.[1] ?? 'javascript';
+    const language =
+      code.attr('class')?.match(/language-(\w+)/u)?.[1] ?? 'javascript';
 
     pre.text(pre.text().trim());
     pre.attr('data-language', language);
@@ -221,7 +174,10 @@ function cleanExpressContainer(context: RuleBasedDocPageContext) {
 
   applyExpressNavLevel(context);
   context.container.find('nav').remove();
-  unwrapExpressNodes(context, '#api-doc section, main section, .content section, div.highlighter-rouge');
+  unwrapExpressNodes(
+    context,
+    '#api-doc section, main section, .content section, div.highlighter-rouge'
+  );
   context.container.find('h2 + a[name]').each((_index, element) => {
     const anchor = context.$(element);
     anchor.prev().attr('id', anchor.attr('name') ?? undefined);
@@ -244,7 +200,13 @@ function cleanExpressContainer(context: RuleBasedDocPageContext) {
       node.attr('href', href.replace('/en/4x/api.html', EXPRESS_API_PATH));
     }
   });
-  rewriteExpressInternalLinks(context);
+  rewriteInternalLinks(
+    context.$,
+    context.doc,
+    context.url,
+    '#api-doc a[href], main a[href], .content a[href]',
+    { pathResolver: resolveExpressPath }
+  );
 
   return context.container;
 }

@@ -5,6 +5,21 @@ import { getMatchingBaseUrl } from '../pipeline/base-urls.js';
 import { toDocPathForDoc } from '../pipeline/path.js';
 
 /**
+ * @description 内部链接重写时使用的输出路径解析函数。
+ */
+export type InternalLinkPathResolver = (doc: DocDefinition, url: string) => string;
+
+/**
+ * @description 内部链接重写选项。
+ */
+export interface InternalLinkRewriteOptions {
+  /**
+   * @description 自定义 URL 到输出路径的解析逻辑，用于 API 根页映射等复杂文档。
+   */
+  pathResolver?: InternalLinkPathResolver;
+}
+
+/**
  * @description 判断链接是否需要被忽略。
  * @param href 原始链接。
  * @returns 是否忽略。
@@ -59,14 +74,17 @@ export function collectScopedInternalLinks(
  * @param doc 文档定义。
  * @param currentUrl 当前页面地址。
  * @param selector 链接选择器。
+ * @param options 重写选项。
  */
 export function rewriteInternalLinks(
   $: CheerioAPI,
   doc: DocDefinition,
   currentUrl: string,
-  selector = 'a[href]'
+  selector = 'a[href]',
+  options: InternalLinkRewriteOptions = {}
 ): void {
-  const currentPagePath = toDocPathForDoc(doc, currentUrl);
+  const resolvePath = options.pathResolver ?? toDocPathForDoc;
+  const currentPagePath = resolvePath(doc, currentUrl);
 
   $(selector).each((_index, element) => {
     const node = $(element);
@@ -84,9 +102,16 @@ export function rewriteInternalLinks(
       return;
     }
 
-    const targetPath = `${toDocPathForDoc(doc, canonicalUrl)}.html`;
+    const currentPath = `${currentPagePath}.html`;
+    const targetPath = `${resolvePath(doc, canonicalUrl)}.html`;
+
+    if (targetPath === currentPath && hash) {
+      node.attr('href', hash);
+      return;
+    }
+
     const relativePath =
-      path.posix.relative(path.posix.dirname(`${currentPagePath}.html`), targetPath) ||
+      path.posix.relative(path.posix.dirname(currentPath), targetPath) ||
       path.posix.basename(targetPath);
 
     node.attr('href', `${relativePath}${hash}`);
