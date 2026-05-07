@@ -47,6 +47,7 @@
 
 - `babel`
 - `mdn-javascript`
+- `prettier`
 - `react`
 - `typescript`
 - `vite`、`vite~7`、`vite~6`、`vite~5`、`vite~4`、`vite~3`
