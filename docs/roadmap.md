@@ -30,6 +30,7 @@
 - 每个新增文档必须有：registry 注册、fixture 测试、`runExpectations`、README/docs 更新。
 - [x] 迁移 Prettier Docusaurus 文档，覆盖 sidebar discovery、heading entries 与代码块清洗。
 - [x] 迁移 ESLint 文档，覆盖 docs-index discovery、skip 规则、Prism 代码块清洗。
+- [x] 迁移 Lodash 单页文档，覆盖 toc entries、包装节点解包与示例代码清洗。
 - 对 VitePress/MkDocs/Sphinx 等站点类型，只在出现重复需求后沉淀 shared helper。
 
 ### P3：发布产物链路

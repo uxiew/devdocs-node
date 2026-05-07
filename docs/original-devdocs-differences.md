@@ -47,6 +47,7 @@
 
 - `babel`
 - `eslint`
+- `lodash`
 - `mdn-javascript`
 - `prettier`
 - `react`

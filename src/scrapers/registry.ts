@@ -1,6 +1,7 @@
 import type { DocDefinition } from '../domain/contracts.js';
 import { babelDefinition } from './babel.js';
 import { eslintDefinition } from './eslint.js';
+import { lodashDefinition } from './lodash.js';
 import { mdnJavascriptDefinition } from './mdn-javascript.js';
 import { prettierDefinition } from './prettier.js';
 import { reactDefinition } from './react.js';
@@ -24,6 +25,7 @@ const docs = new Map<string, DocDefinition>(
   flattenDocDefinitions([
     babelDefinition,
     eslintDefinition,
+    lodashDefinition,
     mdnJavascriptDefinition,
     prettierDefinition,
     reactDefinition,
