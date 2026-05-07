@@ -71,7 +71,9 @@ implemented_baseline:
     - "tests/cli-help.test.ts 通过真实 Node/tsx 入口验证 help 文本与 list 命令。"
   public_api:
     - "src/index.ts 只导出稳定契约、高层运行器、文档 registry、writer/fetcher、更新报告与 markdown converter。"
+    - "package.json exports 只开放根入口，避免包级深路径成为隐式 API。"
     - "tests/public-api.test.ts 防止站点专用 scraper 与低层 pipeline helper 泄漏到包入口。"
+    - "tests/package-metadata.test.ts 防止 package exports 回退。"
   automation:
     - "package.json 提供 lint、typecheck、test、build、check 脚本。"
     - ".github/workflows/ci.yml 运行质量基线。"

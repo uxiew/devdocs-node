@@ -172,6 +172,7 @@ CI 会在 `main`、`codex/**` 分支 push 以及 PR 上运行 lint、typecheck�
 - 保持 KISS：先复用现有小工具，避免提前抽象大型框架。
 - 以真实运行结果为准：README、docs 与脚本说明必须能从 `package.json`、CLI 输出和测试结果复现。
 - `docs/` 与 `.artifacts/` 职责分离，避免把运行产物误提交。
+- 包级 API 只从根入口导出；新增导出前先同步 `src/index.ts`、`package.json` exports、测试与 `docs/public-api.md`。
 - 删除代码前先用 `rg` 确认引用，再运行 `pnpm run check && pnpm run build`；`build` 会先清理 `dist/`，避免旧产物误导验证。
 - 新增 TypeScript API 应补充 TSDoc，新增 scraper 应有测试与最小 live 校验方式。
 - 单文件超过 500 行时优先评估拆分；不要让文件超过 800 行。

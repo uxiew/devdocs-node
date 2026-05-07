@@ -6,6 +6,13 @@
   "type": "module",
   "packageManager": "pnpm@10.26.0",
   "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
   "bin": {
     "devdocs-node": "./dist/cli.js"
   },
