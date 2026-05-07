@@ -1,8 +1,8 @@
 meta:
   created_at: "2026-04-17T16:15:03+08:00"
-  last_reviewed_at: "2026-05-07T22:31:42+08:00"
+  last_reviewed_at: "2026-05-07T22:57:35+08:00"
   scope: "devdocs-node 架构重规划"
-  status: "webpack-complex-scraper-migrated"
+  status: "node-api-scraper-migrated"
 
 current_assessment:
   summary:
@@ -55,6 +55,7 @@ implemented_baseline:
     - "express"
     - "lodash"
     - "mdn-javascript"
+    - "node"
     - "prettier"
     - "react"
     - "typescript"
@@ -77,6 +78,7 @@ implemented_baseline:
   authoring_experience:
     - "Express 迁移证明当前 createRuleBasedDocDefinition 对复杂 scraper 仍可复用。"
     - "Webpack 迁移继续压测多分区文档、导航过滤、heading entries 与 live DOM 漂移适配。"
+    - "Node.js 迁移继续压测官方 API 导航、成员 heading entries、MJS/CJS 双代码块与 dist 版本解析。"
     - "rewriteInternalLinks 已支持传入 pathResolver，复杂文档可复用统一内部链接重写，不再需要复制 Express 专用 helper。"
     - "新文档作者仍需编写局部 canonicalize/shouldVisit/clean/collectEntries；后续若类似案例增加，再继续提炼 shared helper。"
   public_api:
@@ -95,6 +97,8 @@ implemented_baseline:
     - "tests/lodash.test.ts 覆盖 toc entries、包装节点解包、heading links 与版本解析。"
     - "src/scrapers/webpack.ts 迁移 Webpack 复杂文档，保留多分区入口、导航过滤、配置/API heading entries 与 npm 版本解析。"
     - "tests/webpack.test.ts 覆盖多分区 discovery、printable/migrate 跳过、DOM 清洗、代码块语言归一与 parser API entries 排除。"
+    - "src/scrapers/node.ts 迁移 Node.js API 文档，保留 API 导航过滤、Class/Event/Static method entries、双 flavor 代码块拆分与 dist 版本解析。"
+    - "tests/node.test.ts 覆盖 aggregate pages 跳过、heading 锚点提升、MJS/CJS details 生成、stability 链接解包与成员索引。"
   authoring_helpers:
     - "src/html-core/links.ts 的 rewriteInternalLinks 支持 pathResolver 选项，覆盖 API root 映射等复杂路径场景。"
     - "tests/html-core-links.test.ts 覆盖自定义 pathResolver 的同页 hash 与跨页相对路径重写。"

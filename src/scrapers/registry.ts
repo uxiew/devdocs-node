@@ -4,6 +4,7 @@ import { eslintDefinition } from './eslint.js';
 import { expressDefinition } from './express.js';
 import { lodashDefinition } from './lodash.js';
 import { mdnJavascriptDefinition } from './mdn-javascript.js';
+import { nodeDefinition } from './node.js';
 import { prettierDefinition } from './prettier.js';
 import { reactDefinition } from './react.js';
 import { typescriptDefinition } from './typescript.js';
@@ -30,6 +31,7 @@ const docs = new Map<string, DocDefinition>(
     expressDefinition,
     lodashDefinition,
     mdnJavascriptDefinition,
+    nodeDefinition,
     prettierDefinition,
     reactDefinition,
     typescriptDefinition,

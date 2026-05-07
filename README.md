@@ -75,6 +75,7 @@ pnpm docs:check-updates -- react babel --format=markdown
 | `express` | Express | `https://expressjs.com/en/` |
 | `lodash` | lodash | `https://lodash.com/docs/4.18.1/` |
 | `mdn-javascript` | MDN JavaScript Reference | `https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/` |
+| `node` | Node.js | `https://nodejs.org/api/` |
 | `prettier` | Prettier | `https://prettier.io/docs/` |
 | `react` | React | `https://reactjs.org/docs/` |
 | `typescript` | TypeScript | `https://www.typescriptlang.org/docs/` |

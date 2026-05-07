@@ -50,6 +50,7 @@
 - `express`
 - `lodash`
 - `mdn-javascript`
+- `node`
 - `prettier`
 - `react`
 - `typescript`
