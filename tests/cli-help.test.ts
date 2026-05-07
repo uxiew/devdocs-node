@@ -1,0 +1,56 @@
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { describe, expect, it } from 'vitest';
+
+const execFileAsync = promisify(execFile);
+
+/**
+ * @description 以真实 Node/tsx 入口运行 CLI，避免帮助文本与脚本行为漂移。
+ * @param args CLI 参数。
+ * @returns 标准输出文本。
+ */
+async function runCli(args: string[]): Promise<string> {
+  const { stdout } = await execFileAsync(
+    process.execPath,
+    ['--import', 'tsx', 'src/cli.ts', ...args],
+    {
+      cwd: process.cwd(),
+      env: {
+        ...process.env,
+        FORCE_COLOR: '0'
+      }
+    }
+  );
+
+  return stdout;
+}
+
+describe('cli entrypoint', () => {
+  it('should keep help text aligned with supported commands and options', async () => {
+    const output = await runCli(['--help']);
+
+    expect(output).toContain('pnpm docs:list');
+    expect(output).toContain('pnpm docs:page -- <doc-id> [path-or-url]');
+    expect(output).toContain('pnpm docs:run -- <doc-id> [output-dir]');
+    expect(output).toContain('pnpm docs:run-many -- [output-dir] [doc-id...]');
+    expect(output).toContain('pnpm docs:manifest -- [output-dir]');
+    expect(output).toContain('pnpm docs:check-updates -- [doc-id...]');
+    expect(output).toContain('--doc-concurrency=2');
+    expect(output).toContain('--page-concurrency=4');
+    expect(output).toContain('--resume-failed');
+    expect(output).toContain('--report-file=run-report.json');
+    expect(output).toContain('--max-chars=1200');
+    expect(output).toContain('--max-paragraphs=4');
+    expect(output).toContain('--max-tokens=320');
+    expect(output).toContain('--no-heading-context');
+    expect(output).toContain('--format=text|markdown|json');
+  });
+
+  it('should list registered docs through the real CLI entrypoint', async () => {
+    const output = await runCli(['list']);
+
+    expect(output).toContain('babel\tBabel\thttps://babeljs.io/docs/');
+    expect(output).toContain('vite~7\tVite\thttps://v7.vite.dev/');
+    expect(output).toContain('vueuse\tVueUse\thttps://vueuse.org/');
+  });
+});

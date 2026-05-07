@@ -18,7 +18,7 @@
 - [x] 检查公开 export，避免把只供内部使用的 helper 暴露到 `src/index.ts`。
 - [x] 增加 `tests/public-api.test.ts`，防止内部 scraper 与低层 pipeline helper 再次泄漏到包入口。
 - [x] 增加 `docs/public-api.md`，说明包级导出范围与变更规则。
-- [ ] 为新增 CLI 参数补测试，避免 README 与实际参数漂移。
+- [x] 为新增 CLI 参数补测试，避免 README 与实际参数漂移。
 - [ ] 继续控制文件大小，优先拆分超过 500 行的测试或 scraper。
 
 ### P2：扩展 scraper 覆盖
