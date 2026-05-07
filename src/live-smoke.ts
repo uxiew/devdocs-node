@@ -39,7 +39,8 @@ const DEFAULT_SMOKE_DOC_IDS = [
   'vitest',
   'vitest~2',
   'vueuse',
-  'mdn-javascript'
+  'mdn-javascript',
+  'prettier'
 ];
 
 const DEFAULT_TIMEOUT_MS = 1000 * 60 * 35;

@@ -2,7 +2,7 @@ meta:
   created_at: "2026-04-17T16:15:03+08:00"
   last_reviewed_at: "2026-05-07T15:43:27+08:00"
   scope: "devdocs-node 架构重规划"
-  status: "prettier-scraper-migrated"
+  status: "prettier-live-smoke-covered"
 
 current_assessment:
   summary:
@@ -83,6 +83,7 @@ implemented_baseline:
     - ".github/workflows/ci.yml 运行质量基线。"
     - ".github/workflows/check-updates.yml 定期生成更新报告。"
     - ".github/workflows/live-smoke.yml 定期运行真实网络 smoke。"
+    - "src/live-smoke.ts 默认代表集纳入 prettier，并已通过单文档 smoke。"
 
 remaining_work:
   - id: "N1"
