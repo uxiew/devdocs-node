@@ -51,6 +51,7 @@ describe('cli entrypoint', () => {
 
     expect(output).toContain('babel\tBabel\thttps://babeljs.io/docs/');
     expect(output).toContain('eslint\tESLint\thttps://eslint.org/docs/latest/');
+    expect(output).toContain('express\tExpress\thttps://expressjs.com/en/');
     expect(output).toContain('lodash\tlodash\thttps://lodash.com/docs/4.18.1/');
     expect(output).toContain('prettier\tPrettier\thttps://prettier.io/docs/');
     expect(output).toContain('vite~7\tVite\thttps://v7.vite.dev/');
