@@ -48,6 +48,7 @@
 - `babel`
 - `eslint`
 - `express`
+- `fastapi`
 - `go`
 - `lodash`
 - `mdn-css`

@@ -1,8 +1,8 @@
 meta:
   created_at: "2026-04-17T16:15:03+08:00"
-  last_reviewed_at: "2026-05-08T18:34:32+08:00"
+  last_reviewed_at: "2026-05-08T18:40:57+08:00"
   scope: "devdocs-node 架构重规划"
-  status: "go-doc-scraper-migrated"
+  status: "fastapi-doc-scraper-migrated"
 
 current_assessment:
   summary:
@@ -53,6 +53,7 @@ implemented_baseline:
     - "babel"
     - "eslint"
     - "express"
+    - "fastapi"
     - "go"
     - "lodash"
     - "mdn-css"
@@ -89,6 +90,7 @@ implemented_baseline:
     - "Rust 迁移继续压测 mdBook/rustdoc 混合站点、std all-items 大规模抓取、方法 entries 与非 HTML/print 跳过规则。"
     - "MDN family 迁移抽出 shared builder，覆盖 DOM/Web APIs、CSS Reference、HTML Reference 与 JavaScript Reference 的共同清洗、版本解析、URL 归一和链接重写。"
     - "Go/godoc 迁移继续压测本地 godoc 源、package 目录页默认 entry 跳过、manual-nav API entries、textarea 预解析与源码链接保留。"
+    - "FastAPI 迁移继续压测 MkDocs Material 容器、only_patterns 多分区、tabbed-set 线性化、h2 entries 与 GitHub release 版本解析。"
     - "rewriteInternalLinks 已支持传入 pathResolver，复杂文档可复用统一内部链接重写，不再需要复制 Express 专用 helper。"
     - "新文档作者仍需编写局部 canonicalize/shouldVisit/clean/collectEntries；后续若类似案例增加，再继续提炼 shared helper。"
   public_api:
@@ -118,6 +120,8 @@ implemented_baseline:
     - "tests/mdn-web.test.ts 覆盖 MDN DOM/CSS/HTML 的 discovery、skip、链接重写、版本解析与额外 entries。"
     - "src/scrapers/go.ts 迁移原版 Go/godoc 文档，保留本地 godoc baseUrl、公开 pkg URL 归一、manual-nav entries、preParse textarea 与 godoc 清洗规则。"
     - "tests/go.test.ts 覆盖本地 godoc discovery、runtime/msan skip、内部链接重写、代码块归一、manual-nav entries 与版本解析。"
+    - "src/scrapers/fastapi.ts 迁移 FastAPI 文档，保留 MkDocs Material tabbed-set 清理、only_patterns 抓取范围、h2 entries 与 GitHub release 版本解析。"
+    - "tests/fastapi.test.ts 覆盖 FastAPI discovery、非范围链接跳过、tabbed-set 线性化、代码块语言归一、内部链接重写与 h2 entries。"
   authoring_helpers:
     - "src/html-core/links.ts 的 rewriteInternalLinks 支持 pathResolver 选项，覆盖 API root 映射等复杂路径场景。"
     - "tests/html-core-links.test.ts 覆盖自定义 pathResolver 的同页 hash 与跨页相对路径重写。"

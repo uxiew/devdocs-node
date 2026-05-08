@@ -73,6 +73,7 @@ pnpm docs:check-updates -- react babel --format=markdown
 | `babel` | Babel | `https://babeljs.io/docs/` |
 | `eslint` | ESLint | `https://eslint.org/docs/latest/` |
 | `express` | Express | `https://expressjs.com/en/` |
+| `fastapi` | FastAPI | `https://fastapi.tiangolo.com/` |
 | `go` | Go | `http://localhost:6060/pkg/` |
 | `lodash` | lodash | `https://lodash.com/docs/4.18.1/` |
 | `mdn-css` | MDN CSS Reference | `https://developer.mozilla.org/en-US/docs/Web/CSS/` |
