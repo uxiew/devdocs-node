@@ -10,6 +10,7 @@ import { eslintDefinition } from './eslint.js';
 import { expressDefinition } from './express.js';
 import { fastApiDefinition } from './fastapi.js';
 import { goDefinition } from './go.js';
+import { htmxDefinition } from './htmx.js';
 import { koaDefinition } from './koa.js';
 import { lodashDefinition } from './lodash.js';
 import { manDefinition } from './man.js';
@@ -53,6 +54,7 @@ const docs = new Map<string, DocDefinition>(
     expressDefinition,
     fastApiDefinition,
     goDefinition,
+    htmxDefinition,
     koaDefinition,
     lodashDefinition,
     manDefinition,
