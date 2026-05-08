@@ -87,8 +87,7 @@ function cleanBunContainer(context: RuleBasedDocPageContext) {
 
   context.container.find('header').has('h1').each((_index, element) => {
     const node = context.$(element);
-    element.tagName = 'h1';
-    node.text(sanitizeBunText(node.find('h1').first().text()));
+    node.replaceWith(`<h1>${sanitizeBunText(node.find('h1').first().text())}</h1>`);
   });
   context.container
     .find('*[aria-label="Navigate to header"], *[aria-label="Copy the contents from the code block"]')
