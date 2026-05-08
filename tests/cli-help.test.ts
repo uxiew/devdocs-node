@@ -51,6 +51,7 @@ describe('cli entrypoint', () => {
 
     expect(output).toContain('astro\tAstro\thttps://docs.astro.build/en/');
     expect(output).toContain('babel\tBabel\thttps://babeljs.io/docs/');
+    expect(output).toContain('c\tC\thttps://en.cppreference.com/w/c/');
     expect(output).toContain('dart\tDart\thttps://api.dart.dev/stable/2.18.5/');
     expect(output).toContain('deno\tDeno\thttps://docs.deno.com/');
     expect(output).toContain('django\tDjango\thttps://docs.djangoproject.com/en/6.0/');
