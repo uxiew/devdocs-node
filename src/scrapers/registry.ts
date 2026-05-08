@@ -29,6 +29,7 @@ import { reactDefinition } from './react.js';
 import { rustDefinition } from './rust.js';
 import { rxjsDefinition } from './rxjs.js';
 import { sassDefinition } from './sass.js';
+import { tailwindCssDefinition } from './tailwindcss.js';
 import { typescriptDefinition } from './typescript.js';
 import { viteDefinition, viteVersionedDefinitions } from './vite.js';
 import { vitestDefinition, vitestVersionedDefinitions } from './vitest.js';
@@ -80,6 +81,7 @@ const docs = new Map<string, DocDefinition>(
     rustDefinition,
     rxjsDefinition,
     sassDefinition,
+    tailwindCssDefinition,
     typescriptDefinition,
     viteDefinition,
     viteVersionedDefinitions,
