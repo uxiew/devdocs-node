@@ -1,6 +1,6 @@
 # devdocs-node 架构设计
 
-> 最后更新：2026-05-06（Asia/Shanghai）
+> 最后更新：2026-05-08（Asia/Shanghai）
 
 ## 架构定位
 
@@ -66,6 +66,7 @@ DocDefinition
 
 - 优先用 `createRuleBasedDocDefinition()` 表达常见文档站。
 - VitePress 类站点复用 `src/scrapers/shared/vitepress.ts`，不要抽出过大的通用框架。
+- MDN family 已沉淀到 `src/scrapers/mdn.ts`；Go/godoc 仍保留站点局部逻辑，因为当前只有一个本地 godoc 来源需要这些规则。
 - 站点特有逻辑留在对应 scraper 文件内，只有跨 2 个以上文档复用且稳定时再移动到 `shared/` 或 `html-core/`。
 - 每个 scraper 至少有 fixture 测试；涉及真实站点 DOM 变化时补 `docs:run --summary` 或 `docs:smoke` 记录。
 

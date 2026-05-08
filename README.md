@@ -73,6 +73,7 @@ pnpm docs:check-updates -- react babel --format=markdown
 | `babel` | Babel | `https://babeljs.io/docs/` |
 | `eslint` | ESLint | `https://eslint.org/docs/latest/` |
 | `express` | Express | `https://expressjs.com/en/` |
+| `go` | Go | `http://localhost:6060/pkg/` |
 | `lodash` | lodash | `https://lodash.com/docs/4.18.1/` |
 | `mdn-css` | MDN CSS Reference | `https://developer.mozilla.org/en-US/docs/Web/CSS/` |
 | `mdn-dom` | MDN Web APIs | `https://developer.mozilla.org/en-US/docs/Web/API/` |
@@ -175,6 +176,8 @@ pnpm docs:list
 pnpm docs:run -- <doc-id> .artifacts --summary
 pnpm docs:smoke -- --docs=<doc-id> --output-dir=.artifacts-smoke
 ```
+
+> Go 文档沿用原版 DevDocs 的本地 `godoc` 采集方式；运行 `go` 前需先启动 `godoc -http 0.0.0.0:6060`，再执行 `pnpm docs:run -- go .artifacts --summary`。
 
 CI 会在 `main`、`codex/**` 分支 push 以及 PR 上运行 lint、typecheck、test、build。计划任务会定期生成更新检查报告与 live smoke 报告。
 

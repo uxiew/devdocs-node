@@ -48,6 +48,7 @@
 - `babel`
 - `eslint`
 - `express`
+- `go`
 - `lodash`
 - `mdn-css`
 - `mdn-dom`

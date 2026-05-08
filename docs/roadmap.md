@@ -37,8 +37,9 @@
 - [x] 迁移 Python Sphinx 文档，压测 Sphinx 页面清洗、标准库/API `dl/dt` entries、章节索引与大规模跳过规则。
 - [x] 迁移 Rust 官方文档，压测 mdBook + rustdoc 多入口、标准库 all-items 大规模抓取、方法 entries 与非 HTML/print 跳过。
 - [x] 完善 MDN family 采集，复用 shared MDN builder 覆盖 DOM/Web APIs、CSS Reference、HTML Reference 与 JavaScript Reference。
-- 对 VitePress/MkDocs/Sphinx/mdBook/rustdoc/MDN family 等站点类型，只在出现重复需求后沉淀 shared helper。
-- 复杂 scraper 压测结论：当前 rule-based 架构能承载 Express、Webpack、Node.js、Python、Rust、MDN family 这类多入口/多分区/复杂 API/Sphinx/mdBook/rustdoc/MDN 文档；`rewriteInternalLinks` 已支持传入自定义 pathResolver，后续复杂文档无需再复制内部链接重写逻辑。
+- [x] 迁移 Go/godoc 文档，压测本地 godoc 源、package 目录页、`manual-nav` API entries、textarea 预解析与源码链接保留。
+- 对 VitePress/MkDocs/Sphinx/mdBook/rustdoc/MDN family/godoc 等站点类型，只在出现重复需求后沉淀 shared helper。
+- 复杂 scraper 压测结论：当前 rule-based 架构能承载 Express、Webpack、Node.js、Python、Rust、MDN family、Go/godoc 这类多入口/多分区/复杂 API/Sphinx/mdBook/rustdoc/MDN/本地源文档；`rewriteInternalLinks` 已支持传入自定义 pathResolver，后续复杂文档无需再复制内部链接重写逻辑。
 
 ### P3：发布产物链路
 
@@ -56,6 +57,7 @@
 - `pnpm run build` 先清理 `dist/` 再编译，避免旧架构产物混入验证。
 - `pnpm docs:smoke` 继续顺序执行，避免 CI 对外部站点并发过高。
 - 新增文档进入代表集前，先用 `--docs=<doc-id>` 做单文档 smoke；Prettier、ESLint 已纳入默认代表集。
+- Go 依赖本地 `godoc -http 0.0.0.0:6060` 源，不纳入默认真实网络 smoke；需要验证时单独启动 godoc 后运行 `pnpm docs:run -- go .artifacts --summary`。
 - `docs:check-updates` 输出报告即可，不自动修改 scraper。
 
 ## 清理策略
