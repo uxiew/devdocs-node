@@ -49,6 +49,7 @@ describe('cli entrypoint', () => {
   it('should list registered docs through the real CLI entrypoint', async () => {
     const output = await runCli(['list']);
 
+    expect(output).toContain('astro\tAstro\thttps://docs.astro.build/en/');
     expect(output).toContain('babel\tBabel\thttps://babeljs.io/docs/');
     expect(output).toContain('django\tDjango\thttps://docs.djangoproject.com/en/6.0/');
     expect(output).toContain('eslint\tESLint\thttps://eslint.org/docs/latest/');
