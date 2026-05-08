@@ -60,6 +60,7 @@ describe('cli entrypoint', () => {
     expect(output).toContain('eslint\tESLint\thttps://eslint.org/docs/latest/');
     expect(output).toContain('express\tExpress\thttps://expressjs.com/en/');
     expect(output).toContain('fastapi\tFastAPI\thttps://fastapi.tiangolo.com/');
+    expect(output).toContain('git\tGit\thttps://git-scm.com/docs/');
     expect(output).toContain('go\tGo\thttp://localhost:6060/pkg/');
     expect(output).toContain('htmx\thtmx\thttps://htmx.org/');
     expect(output).toContain('koa\tKoa\thttps://github.com/koajs/koa/blob/v3.0.0/docs/');

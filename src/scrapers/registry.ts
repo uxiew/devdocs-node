@@ -10,6 +10,7 @@ import { djangoDefinition } from './django.js';
 import { eslintDefinition } from './eslint.js';
 import { expressDefinition } from './express.js';
 import { fastApiDefinition } from './fastapi.js';
+import { gitDefinition } from './git.js';
 import { goDefinition } from './go.js';
 import { htmxDefinition } from './htmx.js';
 import { koaDefinition } from './koa.js';
@@ -60,6 +61,7 @@ const docs = new Map<string, DocDefinition>(
     eslintDefinition,
     expressDefinition,
     fastApiDefinition,
+    gitDefinition,
     goDefinition,
     htmxDefinition,
     koaDefinition,
