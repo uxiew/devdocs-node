@@ -10,6 +10,7 @@ import { lodashDefinition } from './lodash.js';
 import { mdnJavascriptDefinition } from './mdn-javascript.js';
 import { mdnCssDefinition, mdnDomDefinition, mdnHtmlDefinition } from './mdn-web.js';
 import { nodeDefinition } from './node.js';
+import { playwrightDefinition } from './playwright.js';
 import { prettierDefinition } from './prettier.js';
 import { pythonDefinition } from './python.js';
 import { reactDefinition } from './react.js';
@@ -46,6 +47,7 @@ const docs = new Map<string, DocDefinition>(
     mdnHtmlDefinition,
     mdnJavascriptDefinition,
     nodeDefinition,
+    playwrightDefinition,
     prettierDefinition,
     pythonDefinition,
     reactDefinition,
