@@ -65,6 +65,8 @@
 - `mdn-dom`
 - `mdn-html`
 - `mdn-javascript`
+- `nextjs`
+- `nginx`
 - `node`
 - `npm`
 - `playwright`
@@ -75,6 +77,7 @@
 - `rust`
 - `rxjs`
 - `sass`
+- `tailwindcss`
 - `typescript`
 - `vite`、`vite~7`、`vite~6`、`vite~5`、`vite~4`、`vite~3`
 - `vitest`、`vitest~3`、`vitest~2`

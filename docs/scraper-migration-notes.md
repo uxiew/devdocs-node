@@ -24,6 +24,9 @@
 | Axios | 已迁移 | `src/scrapers/axios.ts`，保留 root 简介替换、`main > .body` 清理、sponsor skip 与 GitHub release 版本解析 | `lib/docs/scrapers/axios.rb` + `lib/docs/filters/axios/*` | `tests/axios.test.ts` |
 | Puppeteer | 已迁移 | `src/scrapers/puppeteer.ts`，保留 GitHub Markdown 单页 API、Class/member entries、event/function 名称归一 | `lib/docs/scrapers/puppeteer.rb` + `lib/docs/filters/puppeteer/*` | `tests/puppeteer.test.ts` |
 | npm | 已迁移 | `src/scrapers/npm.ts`，保留 docs URL 修正、旧版本/企业/组织页面 skip、token-line 代码块与 config/package settings entries | `lib/docs/scrapers/npm.rb` + `lib/docs/filters/npm/*` | `tests/npm.test.ts` |
+| Next.js | 已迁移 | `src/scrapers/nextjs.ts`，保留 `/docs`→`/docs/reference` 入口归一、`.prose` 主体清理、App/Pages/Architecture 类型与分层 heading entries | `lib/docs/scrapers/nextjs.rb` + `lib/docs/filters/nextjs/*` | `tests/nextjs.test.ts` |
+| nginx | 已迁移 | `src/scrapers/nginx.ts`，保留 `download.html` 版本解析、模块页主体清理、directive 锚点提升、模块/指令 entries 与 skip 规则 | `lib/docs/scrapers/nginx.rb` + `lib/docs/filters/nginx/*` | `tests/nginx.test.ts` |
+| Tailwind CSS | 已迁移 | `src/scrapers/tailwindcss.ts`，保留 utility reference 主体清理、nav 类型解析、long quick reference 标记、代码块语言推断与 release 解析 | `lib/docs/scrapers/tailwindcss.rb` + `lib/docs/filters/tailwindcss/*` | `tests/tailwindcss.test.ts` |
 
 ## 原版采集方式提炼
 
@@ -35,7 +38,7 @@
 
 ## 对当前架构的压测结论
 
-- `createRuleBasedDocDefinition` 能覆盖大多数 HTML 文档：Astro、Deno、Dart、Sass、C、man pages、Koa、Playwright、Bun、htmx、Axios、Puppeteer、npm。
+- `createRuleBasedDocDefinition` 能覆盖大多数 HTML 文档：Astro、Deno、Dart、Sass、C、man pages、Koa、Playwright、Bun、htmx、Axios、Puppeteer、npm、Next.js、nginx、Tailwind CSS。
 - 对非 HTML 入口，仍可直接实现 `DocDefinition`：RxJS 用自定义 `discoverLinks` + `transform` 处理 JSON 入口。
 - 新文档作者只需补齐 4 类局部规则：`canonicalizeUrl`、`shouldVisit`、`cleanHtml`、entries 解析；公共能力先复用 `html-core` 与 shared link helper。
 - 后续若 Dart/FileScraper、本地包、归档包场景继续增加，再考虑沉淀“文件源/索引源”辅助 builder。

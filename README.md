@@ -90,6 +90,8 @@ pnpm docs:check-updates -- react babel --format=markdown
 | `mdn-dom` | MDN Web APIs | `https://developer.mozilla.org/en-US/docs/Web/API/` |
 | `mdn-html` | MDN HTML Reference | `https://developer.mozilla.org/en-US/docs/Web/HTML/` |
 | `mdn-javascript` | MDN JavaScript Reference | `https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/` |
+| `nextjs` | Next.js | `https://nextjs.org/docs/` |
+| `nginx` | nginx | `https://nginx.org/en/docs/` |
 | `node` | Node.js | `https://nodejs.org/api/` |
 | `npm` | npm | `https://docs.npmjs.com/` |
 | `playwright` | Playwright | `https://playwright.dev/docs/` |
@@ -100,6 +102,7 @@ pnpm docs:check-updates -- react babel --format=markdown
 | `rust` | Rust | `https://doc.rust-lang.org/` |
 | `rxjs` | RxJS | `https://rxjs.dev/` |
 | `sass` | Sass | `https://sass-lang.com/documentation/` |
+| `tailwindcss` | Tailwind CSS | `https://tailwindcss.com/docs/` |
 | `typescript` | TypeScript | `https://www.typescriptlang.org/docs/` |
 | `vite` | Vite | `https://vite.dev/` |
 | `vite~7` | Vite | `https://v7.vite.dev/` |

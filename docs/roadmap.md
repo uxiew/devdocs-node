@@ -54,8 +54,11 @@
 - [x] 迁移 Axios 文档，压测 root 简介替换、`main > .body` 主体、sponsor skip、代码块语言与 release 解析。
 - [x] 迁移 Puppeteer GitHub Markdown 单页 API，压测单页 class/member entries、event/function 名称归一与 Markdown TOC 清理。
 - [x] 迁移 npm docs，压测重复 URL 修正、旧版本/企业/组织页面 skip、token-line 代码块与 config/package settings entries。
+- [x] 迁移 Next.js 文档，压测 `/docs` 入口归一、App/Pages/Architecture 类型、`.prose` 清理与分层 heading entries。
+- [x] 迁移 nginx 文档，压测传统静态 HTML、模块页类型、directive 锚点提升、额外 directive entries 与版本解析。
+- [x] 迁移 Tailwind CSS 文档，压测大规模 utility reference、nav 类型解析、代码块语言推断、长表格标记与 release 解析。
 - 对 VitePress/MkDocs/Sphinx/mdBook/rustdoc/MDN family/godoc 等站点类型，只在出现重复需求后沉淀 shared helper。
-- 复杂 scraper 压测结论：当前 rule-based 架构能承载 Express、Webpack、Node.js、Python、Rust、MDN family、Go/godoc、FastAPI/MkDocs、Django/Sphinx、Docusaurus/Starlight、GitHub Markdown、cppreference、man pages、npm/Bun/htmx/Axios 这类多入口/多分区/复杂 API/Sphinx/mdBook/rustdoc/MDN/本地源/静态 HTML/SPA 预渲染文档；RxJS 证明必要时也可用自定义 `DocDefinition` 承载 JSON 入口；`rewriteInternalLinks` 已支持传入自定义 pathResolver，后续复杂文档无需再复制内部链接重写逻辑。
+- 复杂 scraper 压测结论：当前 rule-based 架构能承载 Express、Webpack、Node.js、Python、Rust、MDN family、Go/godoc、FastAPI/MkDocs、Django/Sphinx、Docusaurus/Starlight、GitHub Markdown、cppreference、man pages、npm/Bun/htmx/Axios、Next.js/nginx/Tailwind CSS 这类多入口/多分区/复杂 API/Sphinx/mdBook/rustdoc/MDN/本地源/静态 HTML/SPA 预渲染/现代框架文档；RxJS 证明必要时也可用自定义 `DocDefinition` 承载 JSON 入口；`rewriteInternalLinks` 已支持传入自定义 pathResolver，后续复杂文档无需再复制内部链接重写逻辑。
 
 ### P3：发布产物链路
 
