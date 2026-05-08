@@ -53,6 +53,9 @@ describe('cli entrypoint', () => {
     expect(output).toContain('eslint\tESLint\thttps://eslint.org/docs/latest/');
     expect(output).toContain('express\tExpress\thttps://expressjs.com/en/');
     expect(output).toContain('lodash\tlodash\thttps://lodash.com/docs/4.18.1/');
+    expect(output).toContain('mdn-css\tMDN CSS Reference\thttps://developer.mozilla.org/en-US/docs/Web/CSS/');
+    expect(output).toContain('mdn-dom\tMDN Web APIs\thttps://developer.mozilla.org/en-US/docs/Web/API/');
+    expect(output).toContain('mdn-html\tMDN HTML Reference\thttps://developer.mozilla.org/en-US/docs/Web/HTML/');
     expect(output).toContain('node\tNode.js\thttps://nodejs.org/api/');
     expect(output).toContain('prettier\tPrettier\thttps://prettier.io/docs/');
     expect(output).toContain('python\tPython\thttps://docs.python.org/3.14/');

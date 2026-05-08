@@ -74,6 +74,9 @@ pnpm docs:check-updates -- react babel --format=markdown
 | `eslint` | ESLint | `https://eslint.org/docs/latest/` |
 | `express` | Express | `https://expressjs.com/en/` |
 | `lodash` | lodash | `https://lodash.com/docs/4.18.1/` |
+| `mdn-css` | MDN CSS Reference | `https://developer.mozilla.org/en-US/docs/Web/CSS/` |
+| `mdn-dom` | MDN Web APIs | `https://developer.mozilla.org/en-US/docs/Web/API/` |
+| `mdn-html` | MDN HTML Reference | `https://developer.mozilla.org/en-US/docs/Web/HTML/` |
 | `mdn-javascript` | MDN JavaScript Reference | `https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/` |
 | `node` | Node.js | `https://nodejs.org/api/` |
 | `prettier` | Prettier | `https://prettier.io/docs/` |

@@ -49,6 +49,9 @@
 - `eslint`
 - `express`
 - `lodash`
+- `mdn-css`
+- `mdn-dom`
+- `mdn-html`
 - `mdn-javascript`
 - `node`
 - `prettier`

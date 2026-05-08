@@ -36,8 +36,9 @@
 - [x] 迁移 Node.js API 文档，压测官方 API 导航、成员 heading entries、MJS/CJS 双代码块与版本解析。
 - [x] 迁移 Python Sphinx 文档，压测 Sphinx 页面清洗、标准库/API `dl/dt` entries、章节索引与大规模跳过规则。
 - [x] 迁移 Rust 官方文档，压测 mdBook + rustdoc 多入口、标准库 all-items 大规模抓取、方法 entries 与非 HTML/print 跳过。
-- 对 VitePress/MkDocs/Sphinx/mdBook/rustdoc 等站点类型，只在出现重复需求后沉淀 shared helper。
-- 复杂 scraper 压测结论：当前 rule-based 架构能承载 Express、Webpack、Node.js、Python、Rust 这类多入口/多分区/复杂 API/Sphinx/mdBook/rustdoc 文档；`rewriteInternalLinks` 已支持传入自定义 pathResolver，后续复杂文档无需再复制内部链接重写逻辑。
+- [x] 完善 MDN family 采集，复用 shared MDN builder 覆盖 DOM/Web APIs、CSS Reference、HTML Reference 与 JavaScript Reference。
+- 对 VitePress/MkDocs/Sphinx/mdBook/rustdoc/MDN family 等站点类型，只在出现重复需求后沉淀 shared helper。
+- 复杂 scraper 压测结论：当前 rule-based 架构能承载 Express、Webpack、Node.js、Python、Rust、MDN family 这类多入口/多分区/复杂 API/Sphinx/mdBook/rustdoc/MDN 文档；`rewriteInternalLinks` 已支持传入自定义 pathResolver，后续复杂文档无需再复制内部链接重写逻辑。
 
 ### P3：发布产物链路
 

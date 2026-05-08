@@ -38,6 +38,7 @@ describe('mdnJavascriptDefinition', () => {
           '      <a href="https://developer.mozilla.org/en-US/docs/JavaScript/Reference/Global_Objects/Array/of">Array.of</a>',
           '      <a href="template_strings">Template strings</a>',
           '      <a href="Methods_Index">Methods Index</a>',
+          '      <p class="article-footer__last-modified"><time datetime="2026-04-01T00:00:00.000Z">Apr 1, 2026</time></p>',
           '    </main>',
           '  </body>',
           '</html>'
