@@ -17,6 +17,7 @@ import { lodashDefinition } from './lodash.js';
 import { manDefinition } from './man.js';
 import { mdnJavascriptDefinition } from './mdn-javascript.js';
 import { mdnCssDefinition, mdnDomDefinition, mdnHtmlDefinition } from './mdn-web.js';
+import { nextjsDefinition } from './nextjs.js';
 import { nodeDefinition } from './node.js';
 import { npmDefinition } from './npm.js';
 import { playwrightDefinition } from './playwright.js';
@@ -66,6 +67,7 @@ const docs = new Map<string, DocDefinition>(
     mdnDomDefinition,
     mdnHtmlDefinition,
     mdnJavascriptDefinition,
+    nextjsDefinition,
     nodeDefinition,
     npmDefinition,
     playwrightDefinition,
