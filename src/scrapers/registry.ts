@@ -17,6 +17,7 @@ import { prettierDefinition } from './prettier.js';
 import { pythonDefinition } from './python.js';
 import { reactDefinition } from './react.js';
 import { rustDefinition } from './rust.js';
+import { sassDefinition } from './sass.js';
 import { typescriptDefinition } from './typescript.js';
 import { viteDefinition, viteVersionedDefinitions } from './vite.js';
 import { vitestDefinition, vitestVersionedDefinitions } from './vitest.js';
@@ -56,6 +57,7 @@ const docs = new Map<string, DocDefinition>(
     pythonDefinition,
     reactDefinition,
     rustDefinition,
+    sassDefinition,
     typescriptDefinition,
     viteDefinition,
     viteVersionedDefinitions,
