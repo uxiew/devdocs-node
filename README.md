@@ -103,6 +103,7 @@ pnpm docs:check-updates -- react babel --format=markdown
 | `rust` | Rust | `https://doc.rust-lang.org/` |
 | `rxjs` | RxJS | `https://rxjs.dev/` |
 | `sass` | Sass | `https://sass-lang.com/documentation/` |
+| `sqlite` | SQLite | `https://sqlite.org/` |
 | `tailwindcss` | Tailwind CSS | `https://tailwindcss.com/docs/` |
 | `typescript` | TypeScript | `https://www.typescriptlang.org/docs/` |
 | `vite` | Vite | `https://vite.dev/` |

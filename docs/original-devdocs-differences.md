@@ -78,6 +78,7 @@
 - `rust`
 - `rxjs`
 - `sass`
+- `sqlite`
 - `tailwindcss`
 - `typescript`
 - `vite`、`vite~7`、`vite~6`、`vite~5`、`vite~4`、`vite~3`

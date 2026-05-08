@@ -58,8 +58,9 @@
 - [x] 迁移 nginx 文档，压测传统静态 HTML、模块页类型、directive 锚点提升、额外 directive entries 与版本解析。
 - [x] 迁移 Tailwind CSS 文档，压测大规模 utility reference、nav 类型解析、代码块语言推断、长表格标记与 release 解析。
 - [x] 迁移 Git manpage 文档，压测 topics dropdown 分类、隐藏初始路径、manpage 清洗、命令代码块语言与真实 summary。
+- [x] 迁移 SQLite 文档，压测 docs/keyword_index 双入口、JS 表格降级、keyword index 额外 entries、HTML/SVG 清理与真实 summary。
 - 对 VitePress/MkDocs/Sphinx/mdBook/rustdoc/MDN family/godoc 等站点类型，只在出现重复需求后沉淀 shared helper。
-- 复杂 scraper 压测结论：当前 rule-based 架构能承载 Express、Webpack、Node.js、Python、Rust、MDN family、Go/godoc、FastAPI/MkDocs、Django/Sphinx、Docusaurus/Starlight、GitHub Markdown、cppreference、man pages、npm/Bun/htmx/Axios、Next.js/nginx/Tailwind CSS、Git manpage 这类多入口/多分区/复杂 API/Sphinx/mdBook/rustdoc/MDN/本地源/静态 HTML/SPA 预渲染/现代框架文档/命令手册；RxJS 证明必要时也可用自定义 `DocDefinition` 承载 JSON 入口；`rewriteInternalLinks` 已支持传入自定义 pathResolver，后续复杂文档无需再复制内部链接重写逻辑。
+- 复杂 scraper 压测结论：当前 rule-based 架构能承载 Express、Webpack、Node.js、Python、Rust、MDN family、Go/godoc、FastAPI/MkDocs、Django/Sphinx、Docusaurus/Starlight、GitHub Markdown、cppreference、man pages、npm/Bun/htmx/Axios、Next.js/nginx/Tailwind CSS、Git manpage、SQLite 这类多入口/多分区/复杂 API/Sphinx/mdBook/rustdoc/MDN/本地源/静态 HTML/SPA 预渲染/现代框架文档/命令手册/数据库手册；RxJS 证明必要时也可用自定义 `DocDefinition` 承载 JSON 入口；`rewriteInternalLinks` 已支持传入自定义 pathResolver，后续复杂文档无需再复制内部链接重写逻辑。
 
 ### P3：发布产物链路
 

@@ -1,6 +1,6 @@
 meta:
   created_at: "2026-04-17T16:15:03+08:00"
-  last_reviewed_at: "2026-05-08T23:46:39+08:00"
+  last_reviewed_at: "2026-05-09T04:12:53+08:00"
   scope: "devdocs-node 架构重规划"
   status: "complex-doc-scrapers-migrated"
 
@@ -83,6 +83,7 @@ implemented_baseline:
     - "rust"
     - "rxjs"
     - "sass"
+    - "sqlite"
     - "tailwindcss"
     - "typescript"
     - "vite"
@@ -121,6 +122,7 @@ implemented_baseline:
     - "nginx 迁移继续压测传统静态文档的模块页主体清理、directive 锚点提升、模块类型、额外 directive entries 与 download.html 版本解析。"
     - "Tailwind CSS 迁移继续压测大规模 utility reference、nav 类型解析、长 quick reference 标记、代码块语言推断与 GitHub release 版本解析。"
     - "Git 迁移继续压测 manpage 静态文档、topics dropdown 类型、隐藏初始路径、URL 归一、命令代码块语言与真实 summary。"
+    - "SQLite 迁移继续压测 docs/keyword_index 双入口、JS 生成表格降级、keyword index 额外 entries、HTML/SVG 清理、skip 范围与 chronology 版本解析。"
     - "rewriteInternalLinks 已支持传入 pathResolver，复杂文档可复用统一内部链接重写，不再需要复制 Express 专用 helper。"
     - "新文档作者仍需编写局部 canonicalize/shouldVisit/clean/collectEntries；后续若类似案例增加，再继续提炼 shared helper。"
   public_api:
@@ -191,6 +193,9 @@ implemented_baseline:
     - "src/scrapers/git.ts 迁移 Git manpage 文档，保留 topics dropdown 类型、隐藏初始路径、.html URL 归一、manpage 清洗、命令代码块语言与首页版本解析。"
     - "tests/git.test.ts 覆盖 Git 初始路径、skip 规则、topics 分类、内部链接重写、代码块语言、HTML 清理与版本解析。"
     - "真实 pnpm docs:run -- git .artifacts-git --summary 已通过：205 页、205 entries、0 failure。"
+    - "src/scrapers/sqlite.ts 迁移 SQLite 文档，保留 docs/keyword_index 入口、skip 规则、JS 表格降级、keyword index entries、SQLite HTML/SVG 清理与 chronology 版本解析。"
+    - "tests/sqlite.test.ts 覆盖 SQLite discovery、skip、JS 表格、keyword entries、按钮/SVG/锚点清理、类型解析与版本解析。"
+    - "真实 pnpm docs:run -- sqlite .artifacts-sqlite --summary 已通过：548 页、1835 entries、0 failure。"
   authoring_helpers:
     - "src/html-core/links.ts 的 rewriteInternalLinks 支持 pathResolver 选项，覆盖 API root 映射等复杂路径场景。"
     - "tests/html-core-links.test.ts 覆盖自定义 pathResolver 的同页 hash 与跨页相对路径重写。"
