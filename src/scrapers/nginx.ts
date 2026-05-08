@@ -123,11 +123,11 @@ function cleanNginxContainer(context: RuleBasedDocPageContext): void {
 }
 
 /**
- * @description 推导 nginx entry 名称。
- * @param context 条目上下文。
+ * @description 推导 nginx 页面/entry 名称。
+ * @param context 页面上下文。
  * @returns 条目名。
  */
-function resolveNginxName(context: RuleBasedDocEntryContext): string {
+function resolveNginxName(context: RuleBasedDocPageContext): string {
   return sanitizeNginxText(context.container.find('h1').first().text()).replace(/^Module ngx/u, 'ngx') || context.doc.name;
 }
 
