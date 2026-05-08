@@ -1,6 +1,6 @@
 # devdocs-node 未来规划
 
-> 最后更新：2026-05-07（Asia/Shanghai）
+> 最后更新：2026-05-08（Asia/Shanghai）
 
 ## 已完成基线
 
@@ -34,8 +34,9 @@
 - [x] 迁移 Express 复杂文档，压测多入口、API 根页、自定义 pathResolver 与额外 entries。
 - [x] 迁移 Webpack 复杂文档，压测 Concepts/Guides/API/Configuration/Loaders/Plugins 多分区抓取、导航过滤与 heading entries。
 - [x] 迁移 Node.js API 文档，压测官方 API 导航、成员 heading entries、MJS/CJS 双代码块与版本解析。
+- [x] 迁移 Python Sphinx 文档，压测 Sphinx 页面清洗、标准库/API `dl/dt` entries、章节索引与大规模跳过规则。
 - 对 VitePress/MkDocs/Sphinx 等站点类型，只在出现重复需求后沉淀 shared helper。
-- 复杂 scraper 压测结论：当前 rule-based 架构能承载 Express、Webpack、Node.js 这类多入口/多分区/复杂 API 文档；`rewriteInternalLinks` 已支持传入自定义 pathResolver，后续复杂文档无需再复制内部链接重写逻辑。
+- 复杂 scraper 压测结论：当前 rule-based 架构能承载 Express、Webpack、Node.js、Python 这类多入口/多分区/复杂 API/Sphinx 文档；`rewriteInternalLinks` 已支持传入自定义 pathResolver，后续复杂文档无需再复制内部链接重写逻辑。
 
 ### P3：发布产物链路
 

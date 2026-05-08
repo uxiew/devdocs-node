@@ -1,6 +1,6 @@
 # devdocs-node
 
-> 最后更新：2026-05-07（Asia/Shanghai）
+> 最后更新：2026-05-08（Asia/Shanghai）
 
 `devdocs-node` 是一个用 Node.js + TypeScript 重建 DevDocs 文档抓取与产物生成链路的工程化版本。目标不是复制原版 Ruby/Sinatra 应用，而是复用 DevDocs 的文档定义思想，提供更清晰的抓取、转换、索引、结构化输出与自动化验证能力。
 
@@ -77,6 +77,7 @@ pnpm docs:check-updates -- react babel --format=markdown
 | `mdn-javascript` | MDN JavaScript Reference | `https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/` |
 | `node` | Node.js | `https://nodejs.org/api/` |
 | `prettier` | Prettier | `https://prettier.io/docs/` |
+| `python` | Python | `https://docs.python.org/3.14/` |
 | `react` | React | `https://reactjs.org/docs/` |
 | `typescript` | TypeScript | `https://www.typescriptlang.org/docs/` |
 | `vite` | Vite | `https://vite.dev/` |

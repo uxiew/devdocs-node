@@ -6,6 +6,7 @@ import { lodashDefinition } from './lodash.js';
 import { mdnJavascriptDefinition } from './mdn-javascript.js';
 import { nodeDefinition } from './node.js';
 import { prettierDefinition } from './prettier.js';
+import { pythonDefinition } from './python.js';
 import { reactDefinition } from './react.js';
 import { typescriptDefinition } from './typescript.js';
 import { viteDefinition, viteVersionedDefinitions } from './vite.js';
@@ -33,6 +34,7 @@ const docs = new Map<string, DocDefinition>(
     mdnJavascriptDefinition,
     nodeDefinition,
     prettierDefinition,
+    pythonDefinition,
     reactDefinition,
     typescriptDefinition,
     viteDefinition,

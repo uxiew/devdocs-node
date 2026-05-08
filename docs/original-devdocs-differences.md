@@ -1,6 +1,6 @@
 # 与原版 DevDocs 的差异
 
-> 最后更新：2026-05-07（Asia/Shanghai）
+> 最后更新：2026-05-08（Asia/Shanghai）
 > 对比基准：本机 `/Users/bing/Projects/devdocs` 与 DeepWiki 索引的 `freeCodeCamp/devdocs` 架构概览。
 
 ## 总体定位差异
@@ -52,6 +52,7 @@
 - `mdn-javascript`
 - `node`
 - `prettier`
+- `python`
 - `react`
 - `typescript`
 - `vite`、`vite~7`、`vite~6`、`vite~5`、`vite~4`、`vite~3`

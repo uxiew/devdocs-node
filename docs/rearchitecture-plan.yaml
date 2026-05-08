@@ -1,8 +1,8 @@
 meta:
   created_at: "2026-04-17T16:15:03+08:00"
-  last_reviewed_at: "2026-05-07T22:57:35+08:00"
+  last_reviewed_at: "2026-05-08T09:47:26+08:00"
   scope: "devdocs-node 架构重规划"
-  status: "node-api-scraper-migrated"
+  status: "python-sphinx-scraper-migrated"
 
 current_assessment:
   summary:
@@ -57,6 +57,7 @@ implemented_baseline:
     - "mdn-javascript"
     - "node"
     - "prettier"
+    - "python"
     - "react"
     - "typescript"
     - "vite"
@@ -79,6 +80,7 @@ implemented_baseline:
     - "Express 迁移证明当前 createRuleBasedDocDefinition 对复杂 scraper 仍可复用。"
     - "Webpack 迁移继续压测多分区文档、导航过滤、heading entries 与 live DOM 漂移适配。"
     - "Node.js 迁移继续压测官方 API 导航、成员 heading entries、MJS/CJS 双代码块与 dist 版本解析。"
+    - "Python 迁移继续压测 Sphinx 页面清洗、标准库 dl/dt entries、章节索引与大规模跳过规则。"
     - "rewriteInternalLinks 已支持传入 pathResolver，复杂文档可复用统一内部链接重写，不再需要复制 Express 专用 helper。"
     - "新文档作者仍需编写局部 canonicalize/shouldVisit/clean/collectEntries；后续若类似案例增加，再继续提炼 shared helper。"
   public_api:
@@ -99,6 +101,8 @@ implemented_baseline:
     - "tests/webpack.test.ts 覆盖多分区 discovery、printable/migrate 跳过、DOM 清洗、代码块语言归一与 parser API entries 排除。"
     - "src/scrapers/node.ts 迁移 Node.js API 文档，保留 API 导航过滤、Class/Event/Static method entries、双 flavor 代码块拆分与 dist 版本解析。"
     - "tests/node.test.ts 覆盖 aggregate pages 跳过、heading 锚点提升、MJS/CJS details 生成、stability 链接解包与成员索引。"
+    - "src/scrapers/python.ts 迁移 Python 当前 Sphinx 文档，保留 Sphinx 清洗、API dl/dt entries、章节 entries、版本标题解析与 skip 规则。"
+    - "tests/python.test.ts 覆盖 Sphinx highlight 清洗、pilcrow 移除、标准库函数 entries、章节 entries、glossary entries 与跳过规则。"
   authoring_helpers:
     - "src/html-core/links.ts 的 rewriteInternalLinks 支持 pathResolver 选项，覆盖 API root 映射等复杂路径场景。"
     - "tests/html-core-links.test.ts 覆盖自定义 pathResolver 的同页 hash 与跨页相对路径重写。"
