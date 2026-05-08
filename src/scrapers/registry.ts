@@ -9,6 +9,7 @@ import { fastApiDefinition } from './fastapi.js';
 import { goDefinition } from './go.js';
 import { koaDefinition } from './koa.js';
 import { lodashDefinition } from './lodash.js';
+import { manDefinition } from './man.js';
 import { mdnJavascriptDefinition } from './mdn-javascript.js';
 import { mdnCssDefinition, mdnDomDefinition, mdnHtmlDefinition } from './mdn-web.js';
 import { nodeDefinition } from './node.js';
@@ -48,6 +49,7 @@ const docs = new Map<string, DocDefinition>(
     goDefinition,
     koaDefinition,
     lodashDefinition,
+    manDefinition,
     mdnCssDefinition,
     mdnDomDefinition,
     mdnHtmlDefinition,

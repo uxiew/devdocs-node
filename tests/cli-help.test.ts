@@ -59,6 +59,7 @@ describe('cli entrypoint', () => {
     expect(output).toContain('go\tGo\thttp://localhost:6060/pkg/');
     expect(output).toContain('koa\tKoa\thttps://github.com/koajs/koa/blob/v3.0.0/docs/');
     expect(output).toContain('lodash\tlodash\thttps://lodash.com/docs/4.18.1/');
+    expect(output).toContain('man\tLinux man pages\thttps://man7.org/linux/man-pages/');
     expect(output).toContain('mdn-css\tMDN CSS Reference\thttps://developer.mozilla.org/en-US/docs/Web/CSS/');
     expect(output).toContain('mdn-dom\tMDN Web APIs\thttps://developer.mozilla.org/en-US/docs/Web/API/');
     expect(output).toContain('mdn-html\tMDN HTML Reference\thttps://developer.mozilla.org/en-US/docs/Web/HTML/');
