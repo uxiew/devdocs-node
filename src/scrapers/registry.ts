@@ -5,6 +5,7 @@ import { eslintDefinition } from './eslint.js';
 import { expressDefinition } from './express.js';
 import { fastApiDefinition } from './fastapi.js';
 import { goDefinition } from './go.js';
+import { koaDefinition } from './koa.js';
 import { lodashDefinition } from './lodash.js';
 import { mdnJavascriptDefinition } from './mdn-javascript.js';
 import { mdnCssDefinition, mdnDomDefinition, mdnHtmlDefinition } from './mdn-web.js';
@@ -38,6 +39,7 @@ const docs = new Map<string, DocDefinition>(
     expressDefinition,
     fastApiDefinition,
     goDefinition,
+    koaDefinition,
     lodashDefinition,
     mdnCssDefinition,
     mdnDomDefinition,

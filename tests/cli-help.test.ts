@@ -55,6 +55,7 @@ describe('cli entrypoint', () => {
     expect(output).toContain('express\tExpress\thttps://expressjs.com/en/');
     expect(output).toContain('fastapi\tFastAPI\thttps://fastapi.tiangolo.com/');
     expect(output).toContain('go\tGo\thttp://localhost:6060/pkg/');
+    expect(output).toContain('koa\tKoa\thttps://github.com/koajs/koa/blob/v3.0.0/docs/');
     expect(output).toContain('lodash\tlodash\thttps://lodash.com/docs/4.18.1/');
     expect(output).toContain('mdn-css\tMDN CSS Reference\thttps://developer.mozilla.org/en-US/docs/Web/CSS/');
     expect(output).toContain('mdn-dom\tMDN Web APIs\thttps://developer.mozilla.org/en-US/docs/Web/API/');
