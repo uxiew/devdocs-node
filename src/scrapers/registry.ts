@@ -20,6 +20,7 @@ import { mdnCssDefinition, mdnDomDefinition, mdnHtmlDefinition } from './mdn-web
 import { nodeDefinition } from './node.js';
 import { playwrightDefinition } from './playwright.js';
 import { prettierDefinition } from './prettier.js';
+import { puppeteerDefinition } from './puppeteer.js';
 import { pythonDefinition } from './python.js';
 import { reactDefinition } from './react.js';
 import { rustDefinition } from './rust.js';
@@ -67,6 +68,7 @@ const docs = new Map<string, DocDefinition>(
     nodeDefinition,
     playwrightDefinition,
     prettierDefinition,
+    puppeteerDefinition,
     pythonDefinition,
     reactDefinition,
     rustDefinition,

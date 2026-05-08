@@ -71,6 +71,7 @@ describe('cli entrypoint', () => {
     expect(output).toContain('node\tNode.js\thttps://nodejs.org/api/');
     expect(output).toContain('playwright\tPlaywright\thttps://playwright.dev/docs/');
     expect(output).toContain('prettier\tPrettier\thttps://prettier.io/docs/');
+    expect(output).toContain('puppeteer\tPuppeteer\thttps://github.com/puppeteer/puppeteer/blob/v7.1.0/docs/api.md');
     expect(output).toContain('python\tPython\thttps://docs.python.org/3.14/');
     expect(output).toContain('rust\tRust\thttps://doc.rust-lang.org/');
     expect(output).toContain('rxjs\tRxJS\thttps://rxjs.dev/');
