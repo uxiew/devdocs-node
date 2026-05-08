@@ -66,7 +66,7 @@ DocDefinition
 
 - 优先用 `createRuleBasedDocDefinition()` 表达常见文档站。
 - VitePress 类站点复用 `src/scrapers/shared/vitepress.ts`，不要抽出过大的通用框架。
-- MDN family 已沉淀到 `src/scrapers/mdn.ts`；Go/godoc 与 FastAPI/MkDocs 仍保留站点局部逻辑，因为当前复用范围尚未超过两个稳定场景。
+- MDN family 已沉淀到 `src/scrapers/mdn.ts`；Sphinx 已有 Python/Django 两个复杂迁移样本，下一次新增 Sphinx 文档时优先评估抽取 shared helper，避免继续复制清洗逻辑。
 - 站点特有逻辑留在对应 scraper 文件内，只有跨 2 个以上文档复用且稳定时再移动到 `shared/` 或 `html-core/`。
 - 每个 scraper 至少有 fixture 测试；涉及真实站点 DOM 变化时补 `docs:run --summary` 或 `docs:smoke` 记录。
 

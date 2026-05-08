@@ -46,6 +46,7 @@
 当前 registry 覆盖：
 
 - `babel`
+- `django`
 - `eslint`
 - `express`
 - `fastapi`

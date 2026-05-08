@@ -50,6 +50,7 @@ describe('cli entrypoint', () => {
     const output = await runCli(['list']);
 
     expect(output).toContain('babel\tBabel\thttps://babeljs.io/docs/');
+    expect(output).toContain('django\tDjango\thttps://docs.djangoproject.com/en/6.0/');
     expect(output).toContain('eslint\tESLint\thttps://eslint.org/docs/latest/');
     expect(output).toContain('express\tExpress\thttps://expressjs.com/en/');
     expect(output).toContain('fastapi\tFastAPI\thttps://fastapi.tiangolo.com/');

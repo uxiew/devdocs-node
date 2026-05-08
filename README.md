@@ -71,6 +71,7 @@ pnpm docs:check-updates -- react babel --format=markdown
 | ID | 名称 | 来源 |
 | --- | --- | --- |
 | `babel` | Babel | `https://babeljs.io/docs/` |
+| `django` | Django | `https://docs.djangoproject.com/en/6.0/` |
 | `eslint` | ESLint | `https://eslint.org/docs/latest/` |
 | `express` | Express | `https://expressjs.com/en/` |
 | `fastapi` | FastAPI | `https://fastapi.tiangolo.com/` |

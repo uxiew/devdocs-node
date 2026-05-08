@@ -39,8 +39,9 @@
 - [x] 完善 MDN family 采集，复用 shared MDN builder 覆盖 DOM/Web APIs、CSS Reference、HTML Reference 与 JavaScript Reference。
 - [x] 迁移 Go/godoc 文档，压测本地 godoc 源、package 目录页、`manual-nav` API entries、textarea 预解析与源码链接保留。
 - [x] 迁移 FastAPI MkDocs Material 文档，压测 `only_patterns` 多分区、tabbed-set 线性化、h2 entries 与 GitHub release 版本解析。
+- [x] 迁移 Django Sphinx 文档，压测 Sphinx 清洗、console-block、API `dl/dt` entries、settings entries 与 `.html` 到目录 URL 归一。
 - 对 VitePress/MkDocs/Sphinx/mdBook/rustdoc/MDN family/godoc 等站点类型，只在出现重复需求后沉淀 shared helper。
-- 复杂 scraper 压测结论：当前 rule-based 架构能承载 Express、Webpack、Node.js、Python、Rust、MDN family、Go/godoc、FastAPI/MkDocs 这类多入口/多分区/复杂 API/Sphinx/mdBook/rustdoc/MDN/本地源文档；`rewriteInternalLinks` 已支持传入自定义 pathResolver，后续复杂文档无需再复制内部链接重写逻辑。
+- 复杂 scraper 压测结论：当前 rule-based 架构能承载 Express、Webpack、Node.js、Python、Rust、MDN family、Go/godoc、FastAPI/MkDocs、Django/Sphinx 这类多入口/多分区/复杂 API/Sphinx/mdBook/rustdoc/MDN/本地源文档；`rewriteInternalLinks` 已支持传入自定义 pathResolver，后续复杂文档无需再复制内部链接重写逻辑。
 
 ### P3：发布产物链路
 

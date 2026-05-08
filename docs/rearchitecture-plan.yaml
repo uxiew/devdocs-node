@@ -1,8 +1,8 @@
 meta:
   created_at: "2026-04-17T16:15:03+08:00"
-  last_reviewed_at: "2026-05-08T18:40:57+08:00"
+  last_reviewed_at: "2026-05-08T19:02:41+08:00"
   scope: "devdocs-node 架构重规划"
-  status: "fastapi-doc-scraper-migrated"
+  status: "django-doc-scraper-migrated"
 
 current_assessment:
   summary:
@@ -51,6 +51,7 @@ implemented_baseline:
     dependency_policy: "只保留当前 src/tests/scripts 直接需要的依赖。"
   docs:
     - "babel"
+    - "django"
     - "eslint"
     - "express"
     - "fastapi"
@@ -91,6 +92,7 @@ implemented_baseline:
     - "MDN family 迁移抽出 shared builder，覆盖 DOM/Web APIs、CSS Reference、HTML Reference 与 JavaScript Reference 的共同清洗、版本解析、URL 归一和链接重写。"
     - "Go/godoc 迁移继续压测本地 godoc 源、package 目录页默认 entry 跳过、manual-nav API entries、textarea 预解析与源码链接保留。"
     - "FastAPI 迁移继续压测 MkDocs Material 容器、only_patterns 多分区、tabbed-set 线性化、h2 entries 与 GitHub release 版本解析。"
+    - "Django 迁移继续压测 Sphinx 清洗、console-block、API dl/dt entries、settings entries、skip 规则与 .html 到目录 URL 归一。"
     - "rewriteInternalLinks 已支持传入 pathResolver，复杂文档可复用统一内部链接重写，不再需要复制 Express 专用 helper。"
     - "新文档作者仍需编写局部 canonicalize/shouldVisit/clean/collectEntries；后续若类似案例增加，再继续提炼 shared helper。"
   public_api:
@@ -122,6 +124,8 @@ implemented_baseline:
     - "tests/go.test.ts 覆盖本地 godoc discovery、runtime/msan skip、内部链接重写、代码块归一、manual-nav entries 与版本解析。"
     - "src/scrapers/fastapi.ts 迁移 FastAPI 文档，保留 MkDocs Material tabbed-set 清理、only_patterns 抓取范围、h2 entries 与 GitHub release 版本解析。"
     - "tests/fastapi.test.ts 覆盖 FastAPI discovery、非范围链接跳过、tabbed-set 线性化、代码块语言归一、内部链接重写与 h2 entries。"
+    - "src/scrapers/django.ts 迁移 Django 当前版本文档，保留 Sphinx 清理、console-block、API entries、settings entries、skip 规则与版本解析。"
+    - "tests/django.test.ts 覆盖 Django discovery、FAQ/static skip、console-block 清洗、代码块语言归一、内部链接重写、API/settings entries 与版本解析。"
   authoring_helpers:
     - "src/html-core/links.ts 的 rewriteInternalLinks 支持 pathResolver 选项，覆盖 API root 映射等复杂路径场景。"
     - "tests/html-core-links.test.ts 覆盖自定义 pathResolver 的同页 hash 与跨页相对路径重写。"
@@ -130,7 +134,7 @@ implemented_baseline:
     - ".github/workflows/ci.yml 运行质量基线。"
     - ".github/workflows/check-updates.yml 定期生成更新报告。"
     - ".github/workflows/live-smoke.yml 定期运行真实网络 smoke。"
-    - "src/live-smoke.ts 默认代表集纳入 prettier、eslint，并已通过 ESLint 单文档 smoke；Go 依赖本地 godoc，不放入默认真实网络 smoke。"
+    - "src/live-smoke.ts 默认代表集纳入 prettier、eslint，并已通过 ESLint 单文档 smoke；FastAPI 与 Django 已通过单文档真实 docs:run --summary；Go 依赖本地 godoc，不放入默认真实网络 smoke。"
 
 remaining_work:
   - id: "N1"
