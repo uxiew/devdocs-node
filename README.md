@@ -79,6 +79,7 @@ pnpm docs:check-updates -- react babel --format=markdown
 | `prettier` | Prettier | `https://prettier.io/docs/` |
 | `python` | Python | `https://docs.python.org/3.14/` |
 | `react` | React | `https://reactjs.org/docs/` |
+| `rust` | Rust | `https://doc.rust-lang.org/` |
 | `typescript` | TypeScript | `https://www.typescriptlang.org/docs/` |
 | `vite` | Vite | `https://vite.dev/` |
 | `vite~7` | Vite | `https://v7.vite.dev/` |

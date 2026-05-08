@@ -56,6 +56,7 @@ describe('cli entrypoint', () => {
     expect(output).toContain('node\tNode.js\thttps://nodejs.org/api/');
     expect(output).toContain('prettier\tPrettier\thttps://prettier.io/docs/');
     expect(output).toContain('python\tPython\thttps://docs.python.org/3.14/');
+    expect(output).toContain('rust\tRust\thttps://doc.rust-lang.org/');
     expect(output).toContain('vite~7\tVite\thttps://v7.vite.dev/');
     expect(output).toContain('vueuse\tVueUse\thttps://vueuse.org/');
     expect(output).toContain('webpack\twebpack\thttps://webpack.js.org/');

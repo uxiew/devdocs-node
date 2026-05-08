@@ -54,6 +54,7 @@
 - `prettier`
 - `python`
 - `react`
+- `rust`
 - `typescript`
 - `vite`、`vite~7`、`vite~6`、`vite~5`、`vite~4`、`vite~3`
 - `vitest`、`vitest~3`、`vitest~2`
