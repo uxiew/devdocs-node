@@ -18,6 +18,7 @@ import { manDefinition } from './man.js';
 import { mdnJavascriptDefinition } from './mdn-javascript.js';
 import { mdnCssDefinition, mdnDomDefinition, mdnHtmlDefinition } from './mdn-web.js';
 import { nodeDefinition } from './node.js';
+import { npmDefinition } from './npm.js';
 import { playwrightDefinition } from './playwright.js';
 import { prettierDefinition } from './prettier.js';
 import { puppeteerDefinition } from './puppeteer.js';
@@ -66,6 +67,7 @@ const docs = new Map<string, DocDefinition>(
     mdnHtmlDefinition,
     mdnJavascriptDefinition,
     nodeDefinition,
+    npmDefinition,
     playwrightDefinition,
     prettierDefinition,
     puppeteerDefinition,

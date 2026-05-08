@@ -69,6 +69,7 @@ describe('cli entrypoint', () => {
     expect(output).toContain('mdn-dom\tMDN Web APIs\thttps://developer.mozilla.org/en-US/docs/Web/API/');
     expect(output).toContain('mdn-html\tMDN HTML Reference\thttps://developer.mozilla.org/en-US/docs/Web/HTML/');
     expect(output).toContain('node\tNode.js\thttps://nodejs.org/api/');
+    expect(output).toContain('npm\tnpm\thttps://docs.npmjs.com/');
     expect(output).toContain('playwright\tPlaywright\thttps://playwright.dev/docs/');
     expect(output).toContain('prettier\tPrettier\thttps://prettier.io/docs/');
     expect(output).toContain('puppeteer\tPuppeteer\thttps://github.com/puppeteer/puppeteer/blob/v7.1.0/docs/api.md');
