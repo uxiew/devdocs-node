@@ -46,7 +46,9 @@
 当前 registry 覆盖：
 
 - `astro`
+- `axios`
 - `babel`
+- `bun`
 - `c`
 - `dart`
 - `deno`
@@ -55,6 +57,7 @@
 - `express`
 - `fastapi`
 - `go`
+- `htmx`
 - `koa`
 - `lodash`
 - `man`
@@ -63,8 +66,10 @@
 - `mdn-html`
 - `mdn-javascript`
 - `node`
+- `npm`
 - `playwright`
 - `prettier`
+- `puppeteer`
 - `python`
 - `react`
 - `rust`

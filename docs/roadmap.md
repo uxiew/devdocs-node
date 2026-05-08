@@ -49,8 +49,13 @@
 - [x] 迁移 Linux man pages，压测 `dir_by_project.html` 类型映射、manN 页面抓取、目录页过滤与静态 HTML 清理。
 - [x] 迁移 Dart API 文档，压测 `.main-content` 清理、breadcrumbs 类型、section unwrap、Dart 代码块与 footer 版本解析。
 - [x] 迁移 cppreference C 文档，压测 cppref wrapper 清理、关键词别名、navbar 类型、C 代码块与 edit 路径 skip。
+- [x] 迁移 Bun 文档，压测 `#content-area` 主体、code-block/code-group 归一、runtime/pm CLI heading entries 与 project/feedback skip。
+- [x] 迁移 htmx 文档，压测 trailing slash URL、attributes/events 类型、`h3 code` entries 与 essays/examples skip。
+- [x] 迁移 Axios 文档，压测 root 简介替换、`main > .body` 主体、sponsor skip、代码块语言与 release 解析。
+- [x] 迁移 Puppeteer GitHub Markdown 单页 API，压测单页 class/member entries、event/function 名称归一与 Markdown TOC 清理。
+- [x] 迁移 npm docs，压测重复 URL 修正、旧版本/企业/组织页面 skip、token-line 代码块与 config/package settings entries。
 - 对 VitePress/MkDocs/Sphinx/mdBook/rustdoc/MDN family/godoc 等站点类型，只在出现重复需求后沉淀 shared helper。
-- 复杂 scraper 压测结论：当前 rule-based 架构能承载 Express、Webpack、Node.js、Python、Rust、MDN family、Go/godoc、FastAPI/MkDocs、Django/Sphinx、Docusaurus/Starlight、GitHub Markdown、cppreference、man pages 等多入口/多分区/复杂 API/Sphinx/mdBook/rustdoc/MDN/本地源/静态 HTML 文档；RxJS 证明必要时也可用自定义 `DocDefinition` 承载 JSON 入口；`rewriteInternalLinks` 已支持传入自定义 pathResolver，后续复杂文档无需再复制内部链接重写逻辑。
+- 复杂 scraper 压测结论：当前 rule-based 架构能承载 Express、Webpack、Node.js、Python、Rust、MDN family、Go/godoc、FastAPI/MkDocs、Django/Sphinx、Docusaurus/Starlight、GitHub Markdown、cppreference、man pages、npm/Bun/htmx/Axios 这类多入口/多分区/复杂 API/Sphinx/mdBook/rustdoc/MDN/本地源/静态 HTML/SPA 预渲染文档；RxJS 证明必要时也可用自定义 `DocDefinition` 承载 JSON 入口；`rewriteInternalLinks` 已支持传入自定义 pathResolver，后续复杂文档无需再复制内部链接重写逻辑。
 
 ### P3：发布产物链路
 

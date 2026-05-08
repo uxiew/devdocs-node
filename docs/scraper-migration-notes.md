@@ -19,6 +19,11 @@
 | Linux man pages | 已迁移 | `src/scrapers/man.ts`，从 `dir_by_project.html` 构建 page→project type 映射并抓取 manN 页面 | `lib/docs/scrapers/man.rb` + `lib/docs/filters/man/*` | `tests/man.test.ts` |
 | Koa | 已迁移 | `src/scrapers/koa.ts`，保留 GitHub Markdown docs、API 根页降级标题、API 小节 entries | `lib/docs/scrapers/koa.rb` + `lib/docs/filters/koa/*` | `tests/koa.test.ts` |
 | Playwright | 已迁移 | `src/scrapers/playwright.ts`，保留 Docusaurus markdown、token-line 代码块、API 类型与 heading entries | `lib/docs/scrapers/playwright.rb` + `lib/docs/filters/playwright/*` | `tests/playwright.test.ts` |
+| Bun | 已迁移 | `src/scrapers/bun.ts`，保留 `#content-area` 主体、code-block/code-group 清洗、runtime/pm CLI heading entries 与 project/feedback skip | `lib/docs/scrapers/bun.rb` + `lib/docs/filters/bun/*` | `tests/bun.test.ts` |
+| htmx | 已迁移 | `src/scrapers/htmx.ts`，保留 `.content` 主体、trailing slash URL、attributes/events 类型与 `h3 code` entries | `lib/docs/scrapers/htmx.rb` + `lib/docs/filters/htmx/*` | `tests/htmx.test.ts` |
+| Axios | 已迁移 | `src/scrapers/axios.ts`，保留 root 简介替换、`main > .body` 清理、sponsor skip 与 GitHub release 版本解析 | `lib/docs/scrapers/axios.rb` + `lib/docs/filters/axios/*` | `tests/axios.test.ts` |
+| Puppeteer | 已迁移 | `src/scrapers/puppeteer.ts`，保留 GitHub Markdown 单页 API、Class/member entries、event/function 名称归一 | `lib/docs/scrapers/puppeteer.rb` + `lib/docs/filters/puppeteer/*` | `tests/puppeteer.test.ts` |
+| npm | 已迁移 | `src/scrapers/npm.ts`，保留 docs URL 修正、旧版本/企业/组织页面 skip、token-line 代码块与 config/package settings entries | `lib/docs/scrapers/npm.rb` + `lib/docs/filters/npm/*` | `tests/npm.test.ts` |
 
 ## 原版采集方式提炼
 
@@ -30,7 +35,7 @@
 
 ## 对当前架构的压测结论
 
-- `createRuleBasedDocDefinition` 能覆盖大多数 HTML 文档：Astro、Deno、Dart、Sass、C、man pages、Koa、Playwright。
+- `createRuleBasedDocDefinition` 能覆盖大多数 HTML 文档：Astro、Deno、Dart、Sass、C、man pages、Koa、Playwright、Bun、htmx、Axios、Puppeteer、npm。
 - 对非 HTML 入口，仍可直接实现 `DocDefinition`：RxJS 用自定义 `discoverLinks` + `transform` 处理 JSON 入口。
 - 新文档作者只需补齐 4 类局部规则：`canonicalizeUrl`、`shouldVisit`、`cleanHtml`、entries 解析；公共能力先复用 `html-core` 与 shared link helper。
 - 后续若 Dart/FileScraper、本地包、归档包场景继续增加，再考虑沉淀“文件源/索引源”辅助 builder。

@@ -71,7 +71,9 @@ pnpm docs:check-updates -- react babel --format=markdown
 | ID | 名称 | 来源 |
 | --- | --- | --- |
 | `astro` | Astro | `https://docs.astro.build/en/` |
+| `axios` | Axios | `https://axios-http.com/docs/` |
 | `babel` | Babel | `https://babeljs.io/docs/` |
+| `bun` | Bun | `https://bun.com/docs/` |
 | `c` | C | `https://en.cppreference.com/w/c/` |
 | `dart` | Dart | `https://api.dart.dev/stable/2.18.5/` |
 | `deno` | Deno | `https://docs.deno.com/` |
@@ -80,6 +82,7 @@ pnpm docs:check-updates -- react babel --format=markdown
 | `express` | Express | `https://expressjs.com/en/` |
 | `fastapi` | FastAPI | `https://fastapi.tiangolo.com/` |
 | `go` | Go | `http://localhost:6060/pkg/` |
+| `htmx` | htmx | `https://htmx.org/` |
 | `koa` | Koa | `https://github.com/koajs/koa/blob/v3.0.0/docs/` |
 | `lodash` | lodash | `https://lodash.com/docs/4.18.1/` |
 | `man` | Linux man pages | `https://man7.org/linux/man-pages/` |
@@ -88,8 +91,10 @@ pnpm docs:check-updates -- react babel --format=markdown
 | `mdn-html` | MDN HTML Reference | `https://developer.mozilla.org/en-US/docs/Web/HTML/` |
 | `mdn-javascript` | MDN JavaScript Reference | `https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/` |
 | `node` | Node.js | `https://nodejs.org/api/` |
+| `npm` | npm | `https://docs.npmjs.com/` |
 | `playwright` | Playwright | `https://playwright.dev/docs/` |
 | `prettier` | Prettier | `https://prettier.io/docs/` |
+| `puppeteer` | Puppeteer | `https://github.com/puppeteer/puppeteer/blob/v7.1.0/docs/api.md` |
 | `python` | Python | `https://docs.python.org/3.14/` |
 | `react` | React | `https://reactjs.org/docs/` |
 | `rust` | Rust | `https://doc.rust-lang.org/` |
