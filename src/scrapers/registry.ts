@@ -1,5 +1,6 @@
 import type { DocDefinition } from '../domain/contracts.js';
 import { astroDefinition } from './astro.js';
+import { axiosDefinition } from './axios.js';
 import { babelDefinition } from './babel.js';
 import { bunDefinition } from './bun.js';
 import { cDefinition } from './c.js';
@@ -44,6 +45,7 @@ export function flattenDocDefinitions(entries: DocRegistryEntry[]): DocDefinitio
 const docs = new Map<string, DocDefinition>(
   flattenDocDefinitions([
     astroDefinition,
+    axiosDefinition,
     babelDefinition,
     bunDefinition,
     cDefinition,

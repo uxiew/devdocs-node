@@ -50,6 +50,7 @@ describe('cli entrypoint', () => {
     const output = await runCli(['list']);
 
     expect(output).toContain('astro\tAstro\thttps://docs.astro.build/en/');
+    expect(output).toContain('axios\tAxios\thttps://axios-http.com/docs/');
     expect(output).toContain('babel\tBabel\thttps://babeljs.io/docs/');
     expect(output).toContain('bun\tBun\thttps://bun.com/docs/');
     expect(output).toContain('c\tC\thttps://en.cppreference.com/w/c/');
