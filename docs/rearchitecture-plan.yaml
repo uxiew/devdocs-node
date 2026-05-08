@@ -1,6 +1,6 @@
 meta:
   created_at: "2026-04-17T16:15:03+08:00"
-  last_reviewed_at: "2026-05-08T22:40:09+08:00"
+  last_reviewed_at: "2026-05-08T23:46:39+08:00"
   scope: "devdocs-node 架构重规划"
   status: "complex-doc-scrapers-migrated"
 
@@ -61,6 +61,7 @@ implemented_baseline:
     - "eslint"
     - "express"
     - "fastapi"
+    - "git"
     - "go"
     - "htmx"
     - "koa"
@@ -119,6 +120,7 @@ implemented_baseline:
     - "Next.js 迁移继续压测现代框架文档的 /docs 入口归一、App/Pages/Architecture 类型、prose 主体清理与分层 heading entries。"
     - "nginx 迁移继续压测传统静态文档的模块页主体清理、directive 锚点提升、模块类型、额外 directive entries 与 download.html 版本解析。"
     - "Tailwind CSS 迁移继续压测大规模 utility reference、nav 类型解析、长 quick reference 标记、代码块语言推断与 GitHub release 版本解析。"
+    - "Git 迁移继续压测 manpage 静态文档、topics dropdown 类型、隐藏初始路径、URL 归一、命令代码块语言与真实 summary。"
     - "rewriteInternalLinks 已支持传入 pathResolver，复杂文档可复用统一内部链接重写，不再需要复制 Express 专用 helper。"
     - "新文档作者仍需编写局部 canonicalize/shouldVisit/clean/collectEntries；后续若类似案例增加，再继续提炼 shared helper。"
   public_api:
@@ -186,6 +188,9 @@ implemented_baseline:
     - "tests/nginx.test.ts 覆盖 nginx directive 列表转换、锚点提升、模块类型、directive entries、skip 规则与版本解析。"
     - "src/scrapers/tailwindcss.ts 迁移 Tailwind CSS 文档，保留 utility reference 清理、nav 类型解析、长 quick reference 标记、代码块语言与 release 解析。"
     - "tests/tailwindcss.test.ts 覆盖 Tailwind CSS discovery、skip、URL 修正、semantic class 保留、代码块语言、类型解析与版本解析。"
+    - "src/scrapers/git.ts 迁移 Git manpage 文档，保留 topics dropdown 类型、隐藏初始路径、.html URL 归一、manpage 清洗、命令代码块语言与首页版本解析。"
+    - "tests/git.test.ts 覆盖 Git 初始路径、skip 规则、topics 分类、内部链接重写、代码块语言、HTML 清理与版本解析。"
+    - "真实 pnpm docs:run -- git .artifacts-git --summary 已通过：205 页、205 entries、0 failure。"
   authoring_helpers:
     - "src/html-core/links.ts 的 rewriteInternalLinks 支持 pathResolver 选项，覆盖 API root 映射等复杂路径场景。"
     - "tests/html-core-links.test.ts 覆盖自定义 pathResolver 的同页 hash 与跨页相对路径重写。"

@@ -81,6 +81,7 @@ pnpm docs:check-updates -- react babel --format=markdown
 | `eslint` | ESLint | `https://eslint.org/docs/latest/` |
 | `express` | Express | `https://expressjs.com/en/` |
 | `fastapi` | FastAPI | `https://fastapi.tiangolo.com/` |
+| `git` | Git | `https://git-scm.com/docs/` |
 | `go` | Go | `http://localhost:6060/pkg/` |
 | `htmx` | htmx | `https://htmx.org/` |
 | `koa` | Koa | `https://github.com/koajs/koa/blob/v3.0.0/docs/` |

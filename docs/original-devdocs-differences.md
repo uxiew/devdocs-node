@@ -56,6 +56,7 @@
 - `eslint`
 - `express`
 - `fastapi`
+- `git`
 - `go`
 - `htmx`
 - `koa`
