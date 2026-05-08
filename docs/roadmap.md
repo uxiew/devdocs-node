@@ -40,8 +40,17 @@
 - [x] 迁移 Go/godoc 文档，压测本地 godoc 源、package 目录页、`manual-nav` API entries、textarea 预解析与源码链接保留。
 - [x] 迁移 FastAPI MkDocs Material 文档，压测 `only_patterns` 多分区、tabbed-set 线性化、h2 entries 与 GitHub release 版本解析。
 - [x] 迁移 Django Sphinx 文档，压测 Sphinx 清洗、console-block、API `dl/dt` entries、settings entries 与 `.html` 到目录 URL 归一。
+- [x] 迁移 Koa GitHub Markdown 文档，压测 GitHub `.markdown-body`、API 根页标题降级、API 小节 entries 与 Markdown 内链重写。
+- [x] 迁移 Playwright Docusaurus 文档，压测 `.markdown` 主体、token-line 代码块、alert 清理、API 类型与 heading entries。
+- [x] 迁移 Astro/Starlight 文档，压测 Expressive Code、tutorial skip、section entries 与 Starlight 导航类型。
+- [x] 迁移 Deno 文档，压测 runtime/API 多范围、API symbol 标题、CLI 类型、only/skip patterns 与 GitHub release 版本解析。
+- [x] 迁移 Sass 文档，压测 signature anchors、module function/variable entries、SCSS/Sass/CSS 代码块与 breaking-changes skip。
+- [x] 迁移 RxJS generated docs，压测 navigation/api-list JSON 入口、docs JSON `contents` 还原、API method entries 与自定义 transform。
+- [x] 迁移 Linux man pages，压测 `dir_by_project.html` 类型映射、manN 页面抓取、目录页过滤与静态 HTML 清理。
+- [x] 迁移 Dart API 文档，压测 `.main-content` 清理、breadcrumbs 类型、section unwrap、Dart 代码块与 footer 版本解析。
+- [x] 迁移 cppreference C 文档，压测 cppref wrapper 清理、关键词别名、navbar 类型、C 代码块与 edit 路径 skip。
 - 对 VitePress/MkDocs/Sphinx/mdBook/rustdoc/MDN family/godoc 等站点类型，只在出现重复需求后沉淀 shared helper。
-- 复杂 scraper 压测结论：当前 rule-based 架构能承载 Express、Webpack、Node.js、Python、Rust、MDN family、Go/godoc、FastAPI/MkDocs、Django/Sphinx 这类多入口/多分区/复杂 API/Sphinx/mdBook/rustdoc/MDN/本地源文档；`rewriteInternalLinks` 已支持传入自定义 pathResolver，后续复杂文档无需再复制内部链接重写逻辑。
+- 复杂 scraper 压测结论：当前 rule-based 架构能承载 Express、Webpack、Node.js、Python、Rust、MDN family、Go/godoc、FastAPI/MkDocs、Django/Sphinx、Docusaurus/Starlight、GitHub Markdown、cppreference、man pages 等多入口/多分区/复杂 API/Sphinx/mdBook/rustdoc/MDN/本地源/静态 HTML 文档；RxJS 证明必要时也可用自定义 `DocDefinition` 承载 JSON 入口；`rewriteInternalLinks` 已支持传入自定义 pathResolver，后续复杂文档无需再复制内部链接重写逻辑。
 
 ### P3：发布产物链路
 

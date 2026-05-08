@@ -45,27 +45,37 @@
 
 当前 registry 覆盖：
 
+- `astro`
 - `babel`
+- `c`
+- `dart`
+- `deno`
 - `django`
 - `eslint`
 - `express`
 - `fastapi`
 - `go`
+- `koa`
 - `lodash`
+- `man`
 - `mdn-css`
 - `mdn-dom`
 - `mdn-html`
 - `mdn-javascript`
 - `node`
+- `playwright`
 - `prettier`
 - `python`
 - `react`
 - `rust`
+- `rxjs`
+- `sass`
 - `typescript`
 - `vite`、`vite~7`、`vite~6`、`vite~5`、`vite~4`、`vite~3`
 - `vitest`、`vitest~3`、`vitest~2`
 - `vueuse`
 - `webpack`
+
 
 ## 差异带来的影响
 

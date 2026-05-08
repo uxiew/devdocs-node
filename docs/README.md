@@ -1,6 +1,6 @@
 # docs 目录说明
 
-> 最后更新：2026-05-07（Asia/Shanghai）
+> 最后更新：2026-05-08（Asia/Shanghai）
 
 `docs/` 只保存项目级设计、迁移决策与维护路线，不保存抓取生成物。运行 `pnpm docs:run`、`pnpm docs:run-many` 或 `pnpm docs:page` 时，默认输出目录仍是 `.artifacts/`。
 
@@ -13,6 +13,7 @@
 | `docs/public-api.md` | 包级公开 API 导出边界与变更规则 |
 | `docs/roadmap.md` | 未来规划、清理策略、扩展优先级 |
 | `docs/rearchitecture-plan.yaml` | 面向自动化/脚本读取的架构状态快照 |
+| `docs/scraper-migration-notes.md` | 复杂文档迁移状态、原版实现映射与验证记录 |
 
 ## 产物目录约定
 

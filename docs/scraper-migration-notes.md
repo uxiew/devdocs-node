@@ -1,0 +1,36 @@
+# 复杂文档迁移与采集验证记录
+
+> 最后更新：2026-05-08（Asia/Shanghai）
+
+本文记录近期按原版 `/Users/bing/Projects/devdocs` 迁移的复杂文档。这里的“验证”指已在本仓库添加可重复的 fixture 测试，覆盖入口发现、URL 归一、跳过规则、HTML 清洗、entries 生成、版本解析或 manifest 输出；真实网络全量抓取仍按 `docs:run --summary` / `docs:smoke` 分批执行。
+
+## 本轮关注清单状态
+
+| 文档 | 当前状态 | 本仓库实现 | 原版实现参考 | 已覆盖验证 |
+| --- | --- | --- | --- | --- |
+| MDN DOM / CSS / HTML | 已迁移 | `src/scrapers/mdn.ts` + `src/scrapers/mdn-web.ts` 共享 MDN builder，分别实现 path/name/type 规则 | `lib/docs/scrapers/mdn/{dom,css,html}.rb` + `lib/docs/filters/{dom,css,html}` | `tests/mdn-web.test.ts` |
+| Deno | 已迁移 | `src/scrapers/deno.ts`，保留 runtime/API/deploy/subhosting 范围、API symbol 标题、CLI 类型与 skip 规则 | `lib/docs/scrapers/deno.rb` + `lib/docs/filters/deno/*` | `tests/deno.test.ts` |
+| Astro | 已迁移 | `src/scrapers/astro.ts`，保留 Starlight 主体清理、tutorial/getting-started skip、section entries | `lib/docs/scrapers/astro.rb` + `lib/docs/filters/astro/*` | `tests/astro.test.ts` |
+| Dart | 已迁移 | `src/scrapers/dart.ts`，保留 API `.main-content` 清理、breadcrumbs 类型、section unwrap 与 Dart 代码块 | `lib/docs/scrapers/dart.rb` + `lib/docs/filters/dart/*` | `tests/dart.test.ts` |
+| Rust | 已迁移 | `src/scrapers/rust.ts`，覆盖 mdBook + rustdoc、std methods、error codes、非 HTML/print skip | `lib/docs/scrapers/rust.rb` + `lib/docs/filters/rust/*` | `tests/rust.test.ts` |
+| Sass | 已迁移 | `src/scrapers/sass.ts`，保留 signature anchors、module function/variable entries、SCSS/Sass/CSS 代码块 | `lib/docs/scrapers/sass.rb` + `lib/docs/filters/sass/*` | `tests/sass.test.ts` |
+| C | 已迁移 | `src/scrapers/c.ts`，迁移 cppreference C path、关键词别名、navbar 类型和 C 代码块清理 | `lib/docs/scrapers/cppref/c.rb` + `lib/docs/filters/c/*` + `cppref/clean_html.rb` | `tests/c.test.ts` |
+| RxJS | 已迁移 | `src/scrapers/rxjs.ts`，直接消费 `generated/navigation.json` 和 `generated/docs/**.json`，还原 contents HTML | `lib/docs/scrapers/rxjs.rb` + `lib/docs/filters/rxjs/*` | `tests/rxjs.test.ts` |
+| Linux man pages | 已迁移 | `src/scrapers/man.ts`，从 `dir_by_project.html` 构建 page→project type 映射并抓取 manN 页面 | `lib/docs/scrapers/man.rb` + `lib/docs/filters/man/*` | `tests/man.test.ts` |
+| Koa | 已迁移 | `src/scrapers/koa.ts`，保留 GitHub Markdown docs、API 根页降级标题、API 小节 entries | `lib/docs/scrapers/koa.rb` + `lib/docs/filters/koa/*` | `tests/koa.test.ts` |
+| Playwright | 已迁移 | `src/scrapers/playwright.ts`，保留 Docusaurus markdown、token-line 代码块、API 类型与 heading entries | `lib/docs/scrapers/playwright.rb` + `lib/docs/filters/playwright/*` | `tests/playwright.test.ts` |
+
+## 原版采集方式提炼
+
+- URL 文档：原版大多继承 `UrlScraper`，通过 `base_url`、`root_path`、`initial_paths`、`only_patterns`、`skip_patterns`、`fix_urls` 控制抓取范围。
+- 文件/预生成文档：Dart、man pages 在原版属于 `FileScraper` 风格，Node 版目前统一映射为 `DocDefinition` + HTTP/local fetcher，可继续扩展本地输入。
+- JSON 生成文档：RxJS 原版先读 navigation/api-list JSON 再把 docs JSON 的 `contents` 当 HTML 处理；Node 版保留这个链路，没有依赖运行 Angular 应用。
+- Filter stack：原版 `html_filters.push 'xxx/entries', 'xxx/clean_html'` 分离 entries 与清洗；Node 版在单个 scraper 内用 `cleanHtml`、`entryType`、`rootEntryResolver`、`collectEntries` 显式表达同一流程。
+- 内部链接：原版依赖 filter stack 的 URL 归一；Node 版统一用 `rewriteInternalLinks`，复杂路径通过 `pathResolver` 注入。
+
+## 对当前架构的压测结论
+
+- `createRuleBasedDocDefinition` 能覆盖大多数 HTML 文档：Astro、Deno、Dart、Sass、C、man pages、Koa、Playwright。
+- 对非 HTML 入口，仍可直接实现 `DocDefinition`：RxJS 用自定义 `discoverLinks` + `transform` 处理 JSON 入口。
+- 新文档作者只需补齐 4 类局部规则：`canonicalizeUrl`、`shouldVisit`、`cleanHtml`、entries 解析；公共能力先复用 `html-core` 与 shared link helper。
+- 后续若 Dart/FileScraper、本地包、归档包场景继续增加，再考虑沉淀“文件源/索引源”辅助 builder。

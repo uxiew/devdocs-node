@@ -70,22 +70,31 @@ pnpm docs:check-updates -- react babel --format=markdown
 
 | ID | 名称 | 来源 |
 | --- | --- | --- |
+| `astro` | Astro | `https://docs.astro.build/en/` |
 | `babel` | Babel | `https://babeljs.io/docs/` |
+| `c` | C | `https://en.cppreference.com/w/c/` |
+| `dart` | Dart | `https://api.dart.dev/stable/2.18.5/` |
+| `deno` | Deno | `https://docs.deno.com/` |
 | `django` | Django | `https://docs.djangoproject.com/en/6.0/` |
 | `eslint` | ESLint | `https://eslint.org/docs/latest/` |
 | `express` | Express | `https://expressjs.com/en/` |
 | `fastapi` | FastAPI | `https://fastapi.tiangolo.com/` |
 | `go` | Go | `http://localhost:6060/pkg/` |
+| `koa` | Koa | `https://github.com/koajs/koa/blob/v3.0.0/docs/` |
 | `lodash` | lodash | `https://lodash.com/docs/4.18.1/` |
+| `man` | Linux man pages | `https://man7.org/linux/man-pages/` |
 | `mdn-css` | MDN CSS Reference | `https://developer.mozilla.org/en-US/docs/Web/CSS/` |
 | `mdn-dom` | MDN Web APIs | `https://developer.mozilla.org/en-US/docs/Web/API/` |
 | `mdn-html` | MDN HTML Reference | `https://developer.mozilla.org/en-US/docs/Web/HTML/` |
 | `mdn-javascript` | MDN JavaScript Reference | `https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/` |
 | `node` | Node.js | `https://nodejs.org/api/` |
+| `playwright` | Playwright | `https://playwright.dev/docs/` |
 | `prettier` | Prettier | `https://prettier.io/docs/` |
 | `python` | Python | `https://docs.python.org/3.14/` |
 | `react` | React | `https://reactjs.org/docs/` |
 | `rust` | Rust | `https://doc.rust-lang.org/` |
+| `rxjs` | RxJS | `https://rxjs.dev/` |
+| `sass` | Sass | `https://sass-lang.com/documentation/` |
 | `typescript` | TypeScript | `https://www.typescriptlang.org/docs/` |
 | `vite` | Vite | `https://vite.dev/` |
 | `vite~7` | Vite | `https://v7.vite.dev/` |
