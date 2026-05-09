@@ -107,6 +107,7 @@ pnpm docs:check-updates -- react babel --format=markdown
 | `rxjs` | RxJS | `https://rxjs.dev/` |
 | `sass` | Sass | `https://sass-lang.com/documentation/` |
 | `sqlite` | SQLite | `https://sqlite.org/` |
+| `svelte` | Svelte | `https://svelte.dev/docs/svelte/` |
 | `tailwindcss` | Tailwind CSS | `https://tailwindcss.com/docs/` |
 | `typescript` | TypeScript | `https://www.typescriptlang.org/docs/` |
 | `vite` | Vite | `https://vite.dev/` |
