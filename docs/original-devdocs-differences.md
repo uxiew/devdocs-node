@@ -53,6 +53,7 @@
 - `dart`
 - `deno`
 - `django`
+- `duckdb`
 - `eslint`
 - `express`
 - `fastapi`

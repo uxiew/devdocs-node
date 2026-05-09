@@ -78,6 +78,7 @@ pnpm docs:check-updates -- react babel --format=markdown
 | `dart` | Dart | `https://api.dart.dev/stable/2.18.5/` |
 | `deno` | Deno | `https://docs.deno.com/` |
 | `django` | Django | `https://docs.djangoproject.com/en/6.0/` |
+| `duckdb` | DuckDB | `https://duckdb.org/docs/current/` |
 | `eslint` | ESLint | `https://eslint.org/docs/latest/` |
 | `express` | Express | `https://expressjs.com/en/` |
 | `fastapi` | FastAPI | `https://fastapi.tiangolo.com/` |

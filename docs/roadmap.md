@@ -1,6 +1,6 @@
 # devdocs-node 未来规划
 
-> 最后更新：2026-05-08（Asia/Shanghai）
+> 最后更新：2026-05-09（Asia/Shanghai）
 
 ## 已完成基线
 
@@ -60,8 +60,9 @@
 - [x] 迁移 Git manpage 文档，压测 topics dropdown 分类、隐藏初始路径、manpage 清洗、命令代码块语言与真实 summary。
 - [x] 迁移 SQLite 文档，压测 docs/keyword_index 双入口、JS 表格降级、keyword index 额外 entries、HTML/SVG 清理与真实 summary。
 - [x] 迁移 PostgreSQL 文档，压测 root/initial page 发现边界、导航元数据、命令/函数/配置/Data Types entries、skip 规则与真实 summary。
+- [x] 迁移 DuckDB 文档，压测 current/stable URL 归一、offline-source 原版迁移到线上 current、Rouge 代码块、h2/h3 entries、skip 规则与真实 summary。
 - 对 VitePress/MkDocs/Sphinx/mdBook/rustdoc/MDN family/godoc 等站点类型，只在出现重复需求后沉淀 shared helper。
-- 复杂 scraper 压测结论：当前 rule-based 架构能承载 Express、Webpack、Node.js、Python、Rust、MDN family、Go/godoc、FastAPI/MkDocs、Django/Sphinx、Docusaurus/Starlight、GitHub Markdown、cppreference、man pages、npm/Bun/htmx/Axios、Next.js/nginx/Tailwind CSS、Git manpage、SQLite、PostgreSQL 这类多入口/多分区/复杂 API/Sphinx/mdBook/rustdoc/MDN/本地源/静态 HTML/SPA 预渲染/现代框架文档/命令手册/数据库手册；RxJS 证明必要时也可用自定义 `DocDefinition` 承载 JSON 入口；`rewriteInternalLinks` 已支持传入自定义 pathResolver，后续复杂文档无需再复制内部链接重写逻辑。
+- 复杂 scraper 压测结论：当前 rule-based 架构能承载 Express、Webpack、Node.js、Python、Rust、MDN family、Go/godoc、FastAPI/MkDocs、Django/Sphinx、Docusaurus/Starlight、GitHub Markdown、cppreference、man pages、npm/Bun/htmx/Axios、Next.js/nginx/Tailwind CSS、Git manpage、SQLite、PostgreSQL、DuckDB 这类多入口/多分区/复杂 API/Sphinx/mdBook/rustdoc/MDN/本地源/静态 HTML/SPA 预渲染/现代框架文档/命令手册/数据库手册；RxJS 证明必要时也可用自定义 `DocDefinition` 承载 JSON 入口；`rewriteInternalLinks` 已支持传入自定义 pathResolver，后续复杂文档无需再复制内部链接重写逻辑。
 
 ### P3：发布产物链路
 
