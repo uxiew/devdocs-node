@@ -29,6 +29,7 @@ import { prettierDefinition } from './prettier.js';
 import { puppeteerDefinition } from './puppeteer.js';
 import { pythonDefinition } from './python.js';
 import { reactDefinition } from './react.js';
+import { redisDefinition } from './redis.js';
 import { rustDefinition } from './rust.js';
 import { rxjsDefinition } from './rxjs.js';
 import { sassDefinition } from './sass.js';
@@ -85,6 +86,7 @@ const docs = new Map<string, DocDefinition>(
     puppeteerDefinition,
     pythonDefinition,
     reactDefinition,
+    redisDefinition,
     rustDefinition,
     rxjsDefinition,
     sassDefinition,
