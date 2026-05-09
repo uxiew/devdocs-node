@@ -1,6 +1,6 @@
 meta:
   created_at: "2026-04-17T16:15:03+08:00"
-  last_reviewed_at: "2026-05-09T11:07:28+08:00"
+  last_reviewed_at: "2026-05-09T11:33:33+08:00"
   scope: "devdocs-node 架构重规划"
   status: "complex-doc-scrapers-migrated"
 
@@ -82,6 +82,7 @@ implemented_baseline:
     - "puppeteer"
     - "python"
     - "react"
+    - "redis"
     - "rust"
     - "rxjs"
     - "sass"
@@ -127,6 +128,7 @@ implemented_baseline:
     - "SQLite 迁移继续压测 docs/keyword_index 双入口、JS 生成表格降级、keyword index 额外 entries、HTML/SVG 清理、skip 范围与 chronology 版本解析。"
     - "PostgreSQL 迁移继续压测 root/initial page 发现边界、导航元数据、命令/函数/配置/Data Types entries、skip 规则与大规模静态手册真实 summary。"
     - "DuckDB 迁移继续压测 current/stable URL 归一、offline-source 原版迁移到线上 current、Rouge 代码块、h2/h3 entries、skip 规则与真实 summary。"
+    - "Redis 迁移继续压测 root-only command discovery、metadata group 类型、form→pre 预处理、命令语法提升、超大客户端 codetabs 清理与真实 summary。"
     - "rewriteInternalLinks 已支持传入 pathResolver，复杂文档可复用统一内部链接重写，不再需要复制 Express 专用 helper。"
     - "新文档作者仍需编写局部 canonicalize/shouldVisit/clean/collectEntries；后续若类似案例增加，再继续提炼 shared helper。"
   public_api:
@@ -206,6 +208,9 @@ implemented_baseline:
     - "src/scrapers/duckdb.ts 迁移 DuckDB 文档，保留 current docs 入口、stable/current URL 归一、installation/archive/reference 与超大 C API 页 skip、Rouge 代码块清理、h2/h3 entries 与 GitHub release 版本解析。"
     - "tests/duckdb.test.ts 覆盖 DuckDB discovery、skip、Rouge 代码块、内链重写、h2/h3 entries、类型解析与版本解析。"
     - "真实 pnpm docs:run -- duckdb .artifacts-duckdb --summary 已通过：391 页、2737 entries、0 failure。"
+    - "src/scrapers/redis.ts 迁移 Redis 命令文档，保留命令网格 root-only discovery、命令页 metadata group 类型、form→pre 预处理、命令语法提升、超大客户端 codetabs 清理与 GitHub release 版本解析。"
+    - "tests/redis.test.ts 覆盖 Redis root discovery、版本列表 skip、命令页 metadata、form→pre、代码块语言、内链重写、类型解析与版本解析。"
+    - "真实 pnpm docs:run -- redis .artifacts-redis --summary 已通过：499 页、499 entries、0 failure。"
   authoring_helpers:
     - "src/html-core/links.ts 的 rewriteInternalLinks 支持 pathResolver 选项，覆盖 API root 映射等复杂路径场景。"
     - "tests/html-core-links.test.ts 覆盖自定义 pathResolver 的同页 hash 与跨页相对路径重写。"

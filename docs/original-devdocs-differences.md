@@ -77,6 +77,7 @@
 - `puppeteer`
 - `python`
 - `react`
+- `redis`
 - `rust`
 - `rxjs`
 - `sass`

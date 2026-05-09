@@ -102,6 +102,7 @@ pnpm docs:check-updates -- react babel --format=markdown
 | `puppeteer` | Puppeteer | `https://github.com/puppeteer/puppeteer/blob/v7.1.0/docs/api.md` |
 | `python` | Python | `https://docs.python.org/3.14/` |
 | `react` | React | `https://reactjs.org/docs/` |
+| `redis` | Redis | `https://redis.io/docs/latest/commands/` |
 | `rust` | Rust | `https://doc.rust-lang.org/` |
 | `rxjs` | RxJS | `https://rxjs.dev/` |
 | `sass` | Sass | `https://sass-lang.com/documentation/` |
