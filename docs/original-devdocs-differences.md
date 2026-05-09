@@ -71,6 +71,7 @@
 - `node`
 - `npm`
 - `playwright`
+- `postgresql`
 - `prettier`
 - `puppeteer`
 - `python`

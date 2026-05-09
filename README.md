@@ -96,6 +96,7 @@ pnpm docs:check-updates -- react babel --format=markdown
 | `node` | Node.js | `https://nodejs.org/api/` |
 | `npm` | npm | `https://docs.npmjs.com/` |
 | `playwright` | Playwright | `https://playwright.dev/docs/` |
+| `postgresql` | PostgreSQL | `https://www.postgresql.org/docs/18/` |
 | `prettier` | Prettier | `https://prettier.io/docs/` |
 | `puppeteer` | Puppeteer | `https://github.com/puppeteer/puppeteer/blob/v7.1.0/docs/api.md` |
 | `python` | Python | `https://docs.python.org/3.14/` |
