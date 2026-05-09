@@ -109,6 +109,7 @@ pnpm docs:check-updates -- react babel --format=markdown
 | `sqlite` | SQLite | `https://sqlite.org/` |
 | `svelte` | Svelte | `https://svelte.dev/docs/svelte/` |
 | `tailwindcss` | Tailwind CSS | `https://tailwindcss.com/docs/` |
+| `threejs` | Three.js | `https://threejs.org/docs/` |
 | `typescript` | TypeScript | `https://www.typescriptlang.org/docs/` |
 | `vite` | Vite | `https://vite.dev/` |
 | `vite~7` | Vite | `https://v7.vite.dev/` |

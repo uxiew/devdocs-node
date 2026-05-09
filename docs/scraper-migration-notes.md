@@ -33,6 +33,7 @@
 | DuckDB | 已迁移 | `src/scrapers/duckdb.ts`，保留 current docs 入口、stable/current URL 归一、installation/archive/reference 与超大 C API 页 skip、Rouge 代码块清理、h2/h3 entries、GitHub release 版本解析 | `lib/docs/scrapers/duckdb.rb` + `lib/docs/filters/duckdb/*` | `tests/duckdb.test.ts`；真实 `pnpm docs:run -- duckdb .artifacts-duckdb --summary` 通过，391 页/2737 entries |
 | Redis | 已迁移 | `src/scrapers/redis.ts`，保留命令网格 root-only discovery、命令页 metadata group 类型、form→pre 预处理、命令语法提升、超大客户端 codetabs 清理与 GitHub release 版本解析 | `lib/docs/scrapers/redis.rb` + `lib/docs/filters/redis/*` | `tests/redis.test.ts`；真实 `pnpm docs:run -- redis .artifacts-redis --summary` 通过，499 页/499 entries |
 | Svelte | 已迁移 | `src/scrapers/svelte.ts`，保留 sidebar category entries、`#docs-content` 主体清理、Twoslash/Shiki line 代码块合并、on-this-page/edit/controls 清理、内部链接重写与 npm 版本解析 | `lib/docs/scrapers/svelte.rb` + `lib/docs/filters/svelte/*` | `tests/svelte.test.ts`；真实 `pnpm docs:run -- svelte .artifacts-svelte --summary` 通过，84 页/84 entries |
+| Three.js | 已迁移 | `src/scrapers/threejs.ts`，保留 docs index + manual list.json 双入口、API/manual 类型映射、Three.js token 转 HTML、代码块归一、member/heading entries、内部链接重写与 npm 版本解析 | `lib/docs/scrapers/threejs.rb` + `lib/docs/filters/threejs/*` | `tests/threejs.test.ts`；真实 `pnpm docs:run -- threejs .artifacts-threejs --summary` 通过，842 页/6666 entries |
 
 ## 原版采集方式提炼
 
@@ -44,7 +45,7 @@
 
 ## 对当前架构的压测结论
 
-- `createRuleBasedDocDefinition` 能覆盖大多数 HTML 文档：Astro、Deno、Dart、Sass、C、man pages、Koa、Playwright、Bun、htmx、Axios、Puppeteer、npm、Next.js、nginx、Tailwind CSS、Git、SQLite、PostgreSQL、DuckDB、Redis、Svelte。
+- `createRuleBasedDocDefinition` 能覆盖大多数 HTML 文档：Astro、Deno、Dart、Sass、C、man pages、Koa、Playwright、Bun、htmx、Axios、Puppeteer、npm、Next.js、nginx、Tailwind CSS、Git、SQLite、PostgreSQL、DuckDB、Redis、Svelte、Three.js。
 - 对非 HTML 入口，仍可直接实现 `DocDefinition`：RxJS 用自定义 `discoverLinks` + `transform` 处理 JSON 入口。
 - 新文档作者只需补齐 4 类局部规则：`canonicalizeUrl`、`shouldVisit`、`cleanHtml`、entries 解析；公共能力先复用 `html-core` 与 shared link helper。
 - 后续若 Dart/FileScraper、本地包、归档包场景继续增加，再考虑沉淀“文件源/索引源”辅助 builder。
