@@ -23,6 +23,7 @@ import { nginxDefinition } from './nginx.js';
 import { nodeDefinition } from './node.js';
 import { npmDefinition } from './npm.js';
 import { playwrightDefinition } from './playwright.js';
+import { postgresqlDefinition } from './postgresql.js';
 import { prettierDefinition } from './prettier.js';
 import { puppeteerDefinition } from './puppeteer.js';
 import { pythonDefinition } from './python.js';
@@ -77,6 +78,7 @@ const docs = new Map<string, DocDefinition>(
     nodeDefinition,
     npmDefinition,
     playwrightDefinition,
+    postgresqlDefinition,
     prettierDefinition,
     puppeteerDefinition,
     pythonDefinition,
