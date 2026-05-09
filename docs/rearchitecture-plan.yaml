@@ -1,6 +1,6 @@
 meta:
   created_at: "2026-04-17T16:15:03+08:00"
-  last_reviewed_at: "2026-05-09T15:41:13+08:00"
+  last_reviewed_at: "2026-05-09T15:50:06+08:00"
   scope: "devdocs-node 架构重规划"
   status: "complex-doc-scrapers-migrated"
 
@@ -65,6 +65,7 @@ implemented_baseline:
     - "git"
     - "go"
     - "htmx"
+    - "jest"
     - "koa"
     - "lodash"
     - "man"
@@ -122,6 +123,7 @@ implemented_baseline:
     - "Deno/Sass/Dart/C/man pages 迁移继续压测 only/skip patterns、签名/面包屑/目录映射 entries 与静态 HTML 清理。"
     - "RxJS 迁移证明当前架构可通过自定义 DocDefinition 处理 navigation/api-list JSON 入口和 generated docs contents。"
     - "Bun/htmx/Axios 迁移继续压测 SPA 预渲染/静态站点主体选择、代码块归一、skip 规则与 release 解析。"
+    - "Jest 迁移继续压测原版 MultipleBaseUrls 双入口、Docusaurus sidebar 类型推导、API h3 code entries、token-line 代码块、skip patterns 与 npm 版本解析。"
     - "Puppeteer/npm 迁移继续压测 GitHub Markdown 单页 API、docs URL 修正、settings entries 与 token-line 代码块。"
     - "Next.js 迁移继续压测现代框架文档的 /docs 入口归一、App/Pages/Architecture 类型、prose 主体清理与分层 heading entries。"
     - "nginx 迁移继续压测传统静态文档的模块页主体清理、directive 锚点提升、模块类型、额外 directive entries 与 download.html 版本解析。"
@@ -188,6 +190,9 @@ implemented_baseline:
     - "tests/bun.test.ts 覆盖 Bun Markdown link 归一、skip、code-block 清理、runtime/CLI entries 与 release 解析。"
     - "src/scrapers/htmx.ts 迁移 htmx 文档，保留 trailing slash URL、.content 主体、attributes/events 类型与 h3 code entries。"
     - "tests/htmx.test.ts 覆盖 htmx discovery、essays skip、anchor/ad 清理、内链重写与 code heading entries。"
+    - "src/scrapers/jest.ts 迁移 Jest 文档，保留 getting-started + expect 双入口、Docusaurus sidebar 类型推导、API h3 code entries、token-line 代码块清理、skip patterns 与 npm 版本解析。"
+    - "tests/jest.test.ts 覆盖 Jest 双入口 discovery、next/旧版本/升级页 skip、API entries、token-line 代码块、内链重写与版本解析。"
+    - "真实 pnpm docs:run -- jest .artifacts-jest --summary 已通过：35 页、347 entries、0 failure。"
     - "src/scrapers/axios.ts 迁移 Axios 文档，保留 root 简介替换、main > .body 主体、sponsor skip 与代码块语言。"
     - "tests/axios.test.ts 覆盖 Axios 初始路径、root 替换、sponsor skip、代码块语言、内链重写与版本解析。"
     - "src/scrapers/puppeteer.ts 迁移 Puppeteer GitHub Markdown 单页 API，保留 class/member entries 与 event/function 名称归一。"

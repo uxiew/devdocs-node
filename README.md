@@ -85,6 +85,7 @@ pnpm docs:check-updates -- react babel --format=markdown
 | `git` | Git | `https://git-scm.com/docs/` |
 | `go` | Go | `http://localhost:6060/pkg/` |
 | `htmx` | htmx | `https://htmx.org/` |
+| `jest` | Jest | `https://jestjs.io/docs/` |
 | `koa` | Koa | `https://github.com/koajs/koa/blob/v3.0.0/docs/` |
 | `lodash` | lodash | `https://lodash.com/docs/4.18.1/` |
 | `man` | Linux man pages | `https://man7.org/linux/man-pages/` |

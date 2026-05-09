@@ -60,6 +60,7 @@
 - `git`
 - `go`
 - `htmx`
+- `jest`
 - `koa`
 - `lodash`
 - `man`
