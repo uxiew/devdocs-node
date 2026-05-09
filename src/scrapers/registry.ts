@@ -14,6 +14,7 @@ import { fastApiDefinition } from './fastapi.js';
 import { gitDefinition } from './git.js';
 import { goDefinition } from './go.js';
 import { htmxDefinition } from './htmx.js';
+import { jestDefinition } from './jest.js';
 import { koaDefinition } from './koa.js';
 import { lodashDefinition } from './lodash.js';
 import { manDefinition } from './man.js';
@@ -71,6 +72,7 @@ const docs = new Map<string, DocDefinition>(
     gitDefinition,
     goDefinition,
     htmxDefinition,
+    jestDefinition,
     koaDefinition,
     lodashDefinition,
     manDefinition,
