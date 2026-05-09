@@ -36,6 +36,7 @@ import { sassDefinition } from './sass.js';
 import { sqliteDefinition } from './sqlite.js';
 import { svelteDefinition } from './svelte.js';
 import { tailwindCssDefinition } from './tailwindcss.js';
+import { threeJsDefinition } from './threejs.js';
 import { typescriptDefinition } from './typescript.js';
 import { viteDefinition, viteVersionedDefinitions } from './vite.js';
 import { vitestDefinition, vitestVersionedDefinitions } from './vitest.js';
@@ -94,6 +95,7 @@ const docs = new Map<string, DocDefinition>(
     sqliteDefinition,
     svelteDefinition,
     tailwindCssDefinition,
+    threeJsDefinition,
     typescriptDefinition,
     viteDefinition,
     viteVersionedDefinitions,

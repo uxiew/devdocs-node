@@ -86,6 +86,7 @@ describe('cli entrypoint', () => {
     expect(output).toContain('sqlite\tSQLite\thttps://sqlite.org/');
     expect(output).toContain('svelte\tSvelte\thttps://svelte.dev/docs/svelte/');
     expect(output).toContain('tailwindcss\tTailwind CSS\thttps://tailwindcss.com/docs/');
+    expect(output).toContain('threejs\tThree.js\thttps://threejs.org/docs/');
     expect(output).toContain('vite~7\tVite\thttps://v7.vite.dev/');
     expect(output).toContain('vueuse\tVueUse\thttps://vueuse.org/');
     expect(output).toContain('webpack\twebpack\thttps://webpack.js.org/');
