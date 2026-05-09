@@ -57,6 +57,7 @@ describe('cli entrypoint', () => {
     expect(output).toContain('dart\tDart\thttps://api.dart.dev/stable/2.18.5/');
     expect(output).toContain('deno\tDeno\thttps://docs.deno.com/');
     expect(output).toContain('django\tDjango\thttps://docs.djangoproject.com/en/6.0/');
+    expect(output).toContain('duckdb\tDuckDB\thttps://duckdb.org/docs/current/');
     expect(output).toContain('eslint\tESLint\thttps://eslint.org/docs/latest/');
     expect(output).toContain('express\tExpress\thttps://expressjs.com/en/');
     expect(output).toContain('fastapi\tFastAPI\thttps://fastapi.tiangolo.com/');
