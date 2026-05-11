@@ -72,6 +72,7 @@ pnpm docs:check-updates -- react babel --format=markdown
 
 | ID | 名称 | 来源 |
 | --- | --- | --- |
+| `angular` | Angular | `https://angular.dev/` |
 | `astro` | Astro | `https://docs.astro.build/en/` |
 | `axios` | Axios | `https://axios-http.com/docs/` |
 | `babel` | Babel | `https://babeljs.io/docs/` |
