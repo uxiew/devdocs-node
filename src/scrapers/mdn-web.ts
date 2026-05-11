@@ -389,3 +389,313 @@ export const mdnHtmlDefinition = createMdnReferenceDefinition({
   resolveType: resolveMdnHtmlType,
   collectEntries: collectMdnHtmlEntries
 });
+
+
+/**
+ * @description 判断路径是否属于当前 MDN XSLT/XPath 文档范围。
+ * @param pagePath 页面输出路径。
+ * @returns 是否允许抓取。
+ */
+function shouldVisitMdnXsltXpathPath(pagePath: string): boolean {
+  return pagePath === 'XSLT' || pagePath.startsWith('XSLT/') || pagePath === 'XPath' || pagePath.startsWith('XPath/');
+}
+
+/**
+ * @description 将旧 XSLT/XPath MDN URL 归一到当前 XML 路由。
+ * @param url 原始 URL。
+ * @returns 修正后的 URL。
+ */
+function rewriteMdnXsltXpathUrl(url: string): string {
+  return url
+    .replace('/Web/XSLT', '/Web/XML/XSLT')
+    .replace('/Web/XPath', '/Web/XML/XPath');
+}
+
+/**
+ * @description 根据 SVG 路径和标题推导搜索条目名称。
+ * @param context 规则化条目上下文。
+ * @returns 条目名称。
+ */
+function resolveMdnSvgName(context: RuleBasedDocEntryContext): string {
+  const { pagePath, title } = context;
+  const lastSegment = decodeURIComponent(pagePath.split('/').pop() ?? '');
+
+  if (pagePath === 'index') {
+    return 'SVG';
+  }
+
+  if (pagePath === 'Reference/Element') {
+    return 'Elements';
+  }
+
+  if (pagePath === 'Reference/Attribute') {
+    return 'Attributes';
+  }
+
+  if (pagePath.endsWith('Content_type')) {
+    return 'Content types';
+  }
+
+  if (pagePath.startsWith('Reference/Element/')) {
+    return `<${lastSegment}>`;
+  }
+
+  if (pagePath.startsWith('Reference/Attribute/')) {
+    return lastSegment;
+  }
+
+  return sanitizeMdnText(title)
+    .replace(/^Attribute\./u, '')
+    .replace(/^Element\./u, '')
+    .replace(/^Guides\./u, '')
+    .replace(/^Reference\./u, '')
+    .replace(/^Tutorials\./u, '')
+    .replace(/_/gu, '')
+    .trim();
+}
+
+/**
+ * @description 根据 SVG 路径推导搜索条目类型。
+ * @param context 规则化条目上下文。
+ * @returns 条目类型。
+ */
+function resolveMdnSvgType(context: RuleBasedDocEntryContext): string {
+  const { pagePath } = context;
+
+  if (pagePath.startsWith('Reference/Element')) {
+    return 'Elements';
+  }
+
+  if (pagePath.startsWith('Reference/Attribute')) {
+    return 'Attributes';
+  }
+
+  if (pagePath.startsWith('Guides')) {
+    return 'Guides';
+  }
+
+  if (pagePath.startsWith('Tutorials')) {
+    return 'Tutorials';
+  }
+
+  return 'Miscellaneous';
+}
+
+/**
+ * @description 清理 SVG 页面中特有的旧 wrapper。
+ * @param context 规则化页面上下文。
+ */
+function cleanMdnSvgHtml(context: RuleBasedDocPageContext): void {
+  context.container.find('.prev-next').remove();
+
+  if (context.pagePath === 'Reference/Attribute' || context.pagePath === 'Reference/Element') {
+    const firstH2 = context.container.find('h2').first();
+    if (firstH2.length) {
+      firstH2.get(0)!.tagName = 'h1';
+    }
+  }
+
+  context.container.find('#SVG_Attributes + div[style]').each((_index, element) => {
+    const node = context.$(element);
+    node.removeAttr('style');
+    node.attr('class', 'index');
+    node.find('h3').each((_headingIndex, heading) => {
+      heading.tagName = 'span';
+    });
+  });
+}
+
+/**
+ * @description 收集 SVG Content type 页面中的类型别名条目。
+ * @param context 规则化条目上下文。
+ * @returns 额外搜索索引。
+ */
+function collectMdnSvgEntries(context: RuleBasedDocEntryContext): SearchEntry[] {
+  if (!context.pagePath.endsWith('Content_type')) {
+    return [];
+  }
+
+  const entries: SearchEntry[] = [];
+
+  context.container.find('h2[id]').each((_index, element) => {
+    const heading = context.$(element);
+    const id = heading.attr('id');
+    const definitionList = heading.next('dl');
+    const name = sanitizeMdnText(definitionList.find('dt').first().text()).replace(/[<>]/gu, '');
+
+    if (id && name) {
+      entries.push({ name, path: `${context.pagePath}#${id}`, type: resolveMdnSvgType(context) });
+    }
+  });
+
+  return entries;
+}
+
+/**
+ * @description 根据 WebExtensions 路径推导搜索条目类型。
+ * @param context 规则化条目上下文。
+ * @returns 条目类型。
+ */
+function resolveMdnWebExtensionsType(context: RuleBasedDocEntryContext): string {
+  const [first = '', second = ''] = context.pagePath.split('/');
+  const typeByPath = new Map([
+    ['manifest.json', 'manifest.json'],
+    ['user_interface', 'User Interface'],
+    ['WebRequest', 'webRequest'],
+    ['webRequest', 'webRequest']
+  ]);
+
+  if (first === 'API' && second) {
+    return typeByPath.get(second) ?? second;
+  }
+
+  return typeByPath.get(first) ?? (second ? first : 'Miscellaneous');
+}
+
+/**
+ * @description 根据 XSLT/XPath 路径和标题推导搜索条目名称。
+ * @param context 规则化条目上下文。
+ * @returns 条目名称。
+ */
+function resolveMdnXsltXpathName(context: RuleBasedDocEntryContext): string {
+  const { pagePath, title } = context;
+  const lastSegment = decodeURIComponent(pagePath.split('/').pop() ?? '');
+
+  if (pagePath.startsWith('XSLT/Reference/Element/')) {
+    const titleName = sanitizeMdnText(title).replace(/[<>]/gu, '');
+    return titleName && titleName !== context.doc.name ? titleName : `xsl:${lastSegment}`;
+  }
+
+  if (pagePath.startsWith('XPath/Reference/Functions/')) {
+    return `${sanitizeMdnText(title) || lastSegment}()`;
+  }
+
+  return sanitizeMdnText(title)
+    .replace(/^XPath\./u, '')
+    .replace(/^XSLT\./u, '')
+    .replace(/^Axes\./u, '')
+    .replace(/^Element\./u, '')
+    .trim();
+}
+
+/**
+ * @description 根据 XSLT/XPath 路径推导搜索条目类型。
+ * @param context 规则化条目上下文。
+ * @returns 条目类型。
+ */
+function resolveMdnXsltXpathType(context: RuleBasedDocEntryContext): string {
+  const { pagePath } = context;
+
+  if (pagePath.startsWith('XSLT/Reference/Element/')) {
+    return 'XSLT Elements';
+  }
+
+  if (pagePath.startsWith('XPath/Reference/Axes/')) {
+    return 'XPath Axes';
+  }
+
+  if (pagePath.startsWith('XPath/Reference/Functions/')) {
+    return 'XPath Functions';
+  }
+
+  return 'Miscellaneous';
+}
+
+/**
+ * @description 清理 XSLT/XPath 页面，迁移原版 h3 提升与旧 wrapper 移除。
+ * @param context 规则化页面上下文。
+ */
+function cleanMdnXsltXpathHtml(context: RuleBasedDocPageContext): void {
+  if (context.pagePath === 'XSLT' || context.pagePath === 'XPath') {
+    context.container.find('.topicpage-table').each((_index, element) => {
+      const table = context.$(element);
+      table.after(table.find('td').children()).remove();
+    });
+    return;
+  }
+
+  context.container.find('div[style*="background: #f5f5f5"]').remove();
+  context.container.find('h3[id]').each((_index, element) => {
+    element.tagName = 'h2';
+  });
+  context.container.find('p').each((_index, element) => {
+    const paragraph = context.$(element);
+    const firstElement = paragraph.children().first();
+    if (firstElement.is('br')) {
+      firstElement.remove();
+    }
+  });
+}
+
+/**
+ * @description MDN SVG 文档定义。
+ */
+export const mdnSvgDefinition = createMdnReferenceDefinition({
+  id: 'mdn-svg',
+  name: 'MDN SVG',
+  slug: 'svg',
+  baseUrl: 'https://developer.mozilla.org/en-US/docs/Web/SVG/',
+  contentPath: 'files/en-us/web/svg',
+  currentVersion: '2026-05-11',
+  runExpectations: {
+    minPageCount: 150,
+    minEntryCount: 150,
+    requiredPaths: ['index', 'Reference/Element/circle', 'Reference/Attribute/fill', 'Guides/Content_type'],
+    requiredTypes: ['Elements', 'Attributes', 'Guides']
+  },
+  legacyPrefixes: [
+    'https://developer.mozilla.org/en-US/Web/SVG',
+    'https://developer.mozilla.org/en-US/docs/SVG',
+    'https://developer.mozilla.org/en/SVG'
+  ],
+  cleanHtml: cleanMdnSvgHtml,
+  resolveName: resolveMdnSvgName,
+  resolveType: resolveMdnSvgType,
+  collectEntries: collectMdnSvgEntries
+});
+
+/**
+ * @description MDN WebExtensions 文档定义。
+ */
+export const mdnWebExtensionsDefinition = createMdnReferenceDefinition({
+  id: 'mdn-web-extensions',
+  name: 'MDN Web Extensions',
+  slug: 'web_extensions',
+  baseUrl: 'https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/',
+  contentPath: 'files/en-us/mozilla/add-ons/webextensions',
+  currentVersion: '2026-05-11',
+  runExpectations: {
+    minPageCount: 150,
+    minEntryCount: 150,
+    requiredPaths: ['index', 'manifest.json/content_scripts', 'API/webRequest'],
+    requiredTypes: ['manifest.json', 'webRequest']
+  },
+  resolveType: resolveMdnWebExtensionsType
+});
+
+/**
+ * @description MDN XSLT & XPath 文档定义。
+ */
+export const mdnXsltXpathDefinition = createMdnReferenceDefinition({
+  id: 'mdn-xslt-xpath',
+  name: 'MDN XSLT & XPath',
+  slug: 'xslt_xpath',
+  baseUrl: 'https://developer.mozilla.org/en-US/docs/Web/XML/',
+  startUrls: [
+    'https://developer.mozilla.org/en-US/docs/Web/XML/XSLT',
+    'https://developer.mozilla.org/en-US/docs/Web/XML/XPath'
+  ],
+  contentPath: 'files/en-us/web/xml',
+  currentVersion: '2026-05-11',
+  runExpectations: {
+    minPageCount: 20,
+    minEntryCount: 20,
+    requiredPaths: ['XSLT', 'XPath', 'XSLT/Reference/Element/apply-templates', 'XPath/Reference/Functions/contains'],
+    requiredTypes: ['XSLT Elements', 'XPath Functions']
+  },
+  rewriteUrl: rewriteMdnXsltXpathUrl,
+  shouldVisitPath: shouldVisitMdnXsltXpathPath,
+  cleanHtml: cleanMdnXsltXpathHtml,
+  resolveName: resolveMdnXsltXpathName,
+  resolveType: resolveMdnXsltXpathType
+});

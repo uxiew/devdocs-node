@@ -17,6 +17,7 @@ import { fastApiDefinition } from './fastapi.js';
 import { gitDefinition } from './git.js';
 import { goDefinition } from './go.js';
 import { htmxDefinition } from './htmx.js';
+import { httpDefinition } from './http.js';
 import { jestDefinition } from './jest.js';
 import { jqueryDefinition, jqueryMobileDefinition, jqueryUiDefinition } from './jquery.js';
 import { koaDefinition } from './koa.js';
@@ -24,7 +25,7 @@ import { kubernetesDefinition } from './kubernetes.js';
 import { lodashDefinition } from './lodash.js';
 import { manDefinition } from './man.js';
 import { mdnJavascriptDefinition } from './mdn-javascript.js';
-import { mdnCssDefinition, mdnDomDefinition, mdnHtmlDefinition } from './mdn-web.js';
+import { mdnCssDefinition, mdnDomDefinition, mdnHtmlDefinition, mdnSvgDefinition, mdnWebExtensionsDefinition, mdnXsltXpathDefinition } from './mdn-web.js';
 import { nextjsDefinition } from './nextjs.js';
 import { nginxDefinition } from './nginx.js';
 import { nodeDefinition } from './node.js';
@@ -83,6 +84,7 @@ const docs = new Map<string, DocDefinition>(
     gitDefinition,
     goDefinition,
     htmxDefinition,
+    httpDefinition,
     jestDefinition,
     jqueryDefinition,
     jqueryMobileDefinition,
@@ -95,6 +97,9 @@ const docs = new Map<string, DocDefinition>(
     mdnDomDefinition,
     mdnHtmlDefinition,
     mdnJavascriptDefinition,
+    mdnSvgDefinition,
+    mdnWebExtensionsDefinition,
+    mdnXsltXpathDefinition,
     nextjsDefinition,
     nginxDefinition,
     nodeDefinition,

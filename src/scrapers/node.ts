@@ -332,8 +332,8 @@ export const nodeDefinition: DocDefinition = createRuleBasedDocDefinition({
   runExpectations: {
     minPageCount: 50,
     minEntryCount: 300,
-    requiredPaths: ['index', 'fs', 'http', 'events'],
-    requiredTypes: ['Node.js', 'File system', 'HTTP', 'Events'],
+    requiredPaths: ['index', 'fs', 'http', 'events', 'webcrypto', 'webstreams'],
+    requiredTypes: ['Node.js', 'File system', 'HTTP', 'Events', 'Web Crypto API', 'Web Streams API'],
     requiredAttributionIncludes: ['Joyent', 'MIT License']
   },
   links: {

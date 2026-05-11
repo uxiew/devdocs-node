@@ -145,6 +145,11 @@ function canonicalizeMdnUrl(url: string, options: MdnReferenceDefinitionOptions)
   parsed.hash = '';
   parsed.search = '';
 
+  const basePath = new URL(options.baseUrl).pathname;
+  if (parsed.pathname === basePath.replace(/\/$/u, '')) {
+    parsed.pathname = basePath;
+  }
+
   if (!isUrlInsideBaseUrl(options.baseUrl, parsed.toString())) {
     return parsed.toString();
   }

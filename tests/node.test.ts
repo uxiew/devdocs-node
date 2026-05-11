@@ -32,6 +32,8 @@ function createNodeNav(): string {
     '  <a href="all.html">All</a>',
     '  <a href="fs.html">File system</a>',
     '  <a href="http.html">HTTP</a>',
+    '  <a href="webcrypto.html">Web Crypto API</a>',
+    '  <a href="webstreams.html">Web Streams API</a>',
     '  <a href="/download/">Download</a>',
     '</div>'
   ].join('');
@@ -103,6 +105,23 @@ describe('nodeDefinition', () => {
             '<pre><code class="language-js">http.request()</code></pre>'
           ].join('')
         )
+      ],
+      [
+        'https://nodejs.org/api/webcrypto.html',
+        createNodePage(
+          'Web Crypto API',
+          [
+            '<h3>Class: <code>Crypto</code><span><a class="mark" id="class-crypto">#</a></span></h3>',
+            '<h4><code>crypto.subtle</code><span><a class="mark" id="cryptosubtle">#</a></span></h4>'
+          ].join('')
+        )
+      ],
+      [
+        'https://nodejs.org/api/webstreams.html',
+        createNodePage(
+          'Web Streams API',
+          '<h3>Class: <code>ReadableStream</code><span><a class="mark" id="class-readablestream">#</a></span></h3>'
+        )
       ]
     ]);
     const fetchedUrls: string[] = [];
@@ -133,7 +152,7 @@ describe('nodeDefinition', () => {
     const indexContent = await readFile(path.join(outputDir, 'node', 'index.json'), 'utf8');
     const manifestContent = await readFile(path.join(outputDir, 'node', 'manifest.json'), 'utf8');
 
-    expect(report.pageCount).toBe(3);
+    expect(report.pageCount).toBe(5);
     expect(report.failureCount).toBe(0);
     expect(fetchedUrls).not.toContain('https://nodejs.org/api/documentation.html');
     expect(fetchedUrls).not.toContain('https://nodejs.org/api/synopsis.html');
@@ -154,6 +173,11 @@ describe('nodeDefinition', () => {
     expect(indexContent).toContain('"name": "Event \'close\'"');
     expect(indexContent).toContain('"name": "http.request()"');
     expect(indexContent).toContain('"name": "request.end()"');
+    expect(indexContent).toContain('"name": "Web Crypto API"');
+    expect(indexContent).toContain('"name": "Class Crypto"');
+    expect(indexContent).toContain('"name": "crypto.subtle"');
+    expect(indexContent).toContain('"name": "Web Streams API"');
+    expect(indexContent).toContain('"name": "Class ReadableStream"');
     expect(manifestContent).toContain('"version": "26.1.0"');
   });
 });
