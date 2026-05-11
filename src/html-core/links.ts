@@ -29,6 +29,20 @@ function isIgnoredHref(href: string | undefined): boolean {
 }
 
 /**
+ * @description 安全解析链接，跳过站点里偶见的占位或残缺 href。
+ * @param href 原始链接。
+ * @param currentUrl 当前页面 URL。
+ * @returns 可解析 URL，解析失败返回 null。
+ */
+function resolveHrefUrl(href: string, currentUrl: string): URL | null {
+  try {
+    return new URL(href, currentUrl);
+  } catch {
+    return null;
+  }
+}
+
+/**
  * @description 收集当前文档作用域内的内部链接。
  * @param $ Cheerio 实例。
  * @param doc 文档定义。
@@ -51,8 +65,18 @@ export function collectScopedInternalLinks(
       return;
     }
 
-    const resolvedUrl = new URL(href!, currentUrl).toString();
-    const canonicalUrl = doc.canonicalizeUrl?.(resolvedUrl) ?? resolvedUrl;
+    const resolvedUrl = resolveHrefUrl(href!, currentUrl);
+
+    if (!resolvedUrl) {
+      return;
+    }
+
+    let canonicalUrl: string;
+    try {
+      canonicalUrl = doc.canonicalizeUrl?.(resolvedUrl.toString()) ?? resolvedUrl.toString();
+    } catch {
+      return;
+    }
 
     if (!getMatchingBaseUrl(doc, canonicalUrl)) {
       return;
@@ -94,9 +118,19 @@ export function rewriteInternalLinks(
       return;
     }
 
-    const resolvedUrl = new URL(href!, currentUrl);
+    const resolvedUrl = resolveHrefUrl(href!, currentUrl);
+
+    if (!resolvedUrl) {
+      return;
+    }
+
     const hash = resolvedUrl.hash;
-    const canonicalUrl = doc.canonicalizeUrl?.(resolvedUrl.toString()) ?? resolvedUrl.toString();
+    let canonicalUrl: string;
+    try {
+      canonicalUrl = doc.canonicalizeUrl?.(resolvedUrl.toString()) ?? resolvedUrl.toString();
+    } catch {
+      return;
+    }
 
     if (!getMatchingBaseUrl(doc, canonicalUrl)) {
       return;

@@ -3,7 +3,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { RunReport } from '../src/domain/contracts.js';
+import type { BatchRunReport } from '../src/runtime/batch-report.js';
 import {
+  createBatchDocRunSummary,
   createDocRunSummary,
   summarizeEntryTypes,
   validateDocRunSummary
@@ -162,5 +164,169 @@ describe('run summary', () => {
         ok: true
       }
     });
+  });
+
+  it('should create batch compact summary with validation results', async () => {
+    const outputDir = await createTempDir();
+
+    for (const docId of ['doc-a', 'doc-b']) {
+      const docDir = path.join(outputDir, docId);
+      await mkdir(docDir, { recursive: true });
+      await writeFile(
+        path.join(docDir, 'index.json'),
+        JSON.stringify([{ name: 'Guide', path: 'guide', type: 'Guide' }]),
+        'utf8'
+      );
+      await writeFile(
+        path.join(docDir, 'manifest.json'),
+        JSON.stringify({ id: docId, name: docId }),
+        'utf8'
+      );
+      await writeFile(
+        path.join(docDir, 'meta.json'),
+        JSON.stringify({ name: docId, slug: docId }),
+        'utf8'
+      );
+    }
+
+    const report: BatchRunReport = {
+      startedAt: '2026-04-23T00:00:00.000Z',
+      finishedAt: '2026-04-23T00:00:01.000Z',
+      docIds: ['doc-a', 'doc-b'],
+      failedDocIds: [],
+      docCount: 2,
+      successDocCount: 2,
+      failedDocCount: 0,
+      totalVisitedCount: 2,
+      totalPageCount: 2,
+      totalFailureCount: 0,
+      docs: ['doc-a', 'doc-b'].map((docId) => ({
+        docId,
+        startedAt: '2026-04-23T00:00:00.000Z',
+        finishedAt: '2026-04-23T00:00:01.000Z',
+        visitedCount: 1,
+        pageCount: 1,
+        successCount: 1,
+        failureCount: 0,
+        skippedCount: 0,
+        discoveredCount: 0,
+        cacheHitCount: 0,
+        retryCount: 0,
+        failures: [],
+        outputPaths: []
+      }))
+    };
+
+    await expect(
+      createBatchDocRunSummary(
+        report,
+        [
+          {
+            id: 'doc-a',
+            name: 'Doc A',
+            baseUrl: 'https://example.com/a/',
+            startUrls: ['https://example.com/a/'],
+            runExpectations: {
+              minPageCount: 1,
+              requiredPaths: ['guide']
+            },
+            transform: () => null
+          },
+          {
+            id: 'doc-b',
+            name: 'Doc B',
+            baseUrl: 'https://example.com/b/',
+            startUrls: ['https://example.com/b/'],
+            runExpectations: {
+              minEntryCount: 2
+            },
+            transform: () => null
+          }
+        ],
+        outputDir
+      )
+    ).resolves.toMatchObject({
+      ok: false,
+      docCount: 2,
+      successDocCount: 1,
+      failedDocCount: 1,
+      failedDocIds: ['doc-b'],
+      totalPageCount: 2,
+      totalEntryCount: 2,
+      docs: [
+        {
+          docId: 'doc-a',
+          pathCount: 1,
+          samplePaths: ['guide'],
+          validation: {
+            ok: true
+          }
+        },
+        {
+          docId: 'doc-b',
+          pathCount: 1,
+          samplePaths: ['guide'],
+          validation: {
+            ok: false
+          }
+        }
+      ]
+    });
+  });
+
+  it('should keep batch summary readable when a failed doc has no artifacts', async () => {
+    const outputDir = await createTempDir();
+    const report: BatchRunReport = {
+      startedAt: '2026-04-23T00:00:00.000Z',
+      finishedAt: '2026-04-23T00:00:01.000Z',
+      docIds: ['broken'],
+      failedDocIds: ['broken'],
+      docCount: 1,
+      successDocCount: 0,
+      failedDocCount: 1,
+      totalVisitedCount: 0,
+      totalPageCount: 0,
+      totalFailureCount: 1,
+      docs: [
+        {
+          docId: 'broken',
+          startedAt: '2026-04-23T00:00:00.000Z',
+          finishedAt: '2026-04-23T00:00:01.000Z',
+          visitedCount: 0,
+          pageCount: 0,
+          successCount: 0,
+          failureCount: 1,
+          skippedCount: 0,
+          discoveredCount: 0,
+          cacheHitCount: 0,
+          retryCount: 0,
+          failures: [{ url: 'https://example.com/', message: 'boom' }],
+          outputPaths: []
+        }
+      ]
+    };
+
+    const summary = await createBatchDocRunSummary(
+      report,
+      [
+        {
+          id: 'broken',
+          name: 'Broken',
+          baseUrl: 'https://example.com/',
+          startUrls: ['https://example.com/'],
+          transform: () => null
+        }
+      ],
+      outputDir
+    );
+
+    expect(summary.ok).toBe(false);
+    expect(summary.failedDocIds).toEqual(['broken']);
+    expect(summary.docs[0]).not.toHaveProperty('paths');
+    expect(summary.docs[0]).toHaveProperty('pathCount', 0);
+    expect(summary.docs[0]?.failures.map((failure) => failure.message)).toContain('boom');
+    expect(summary.docs[0]?.failures.at(-1)?.message).toContain(
+      'Unable to read summary artifacts'
+    );
   });
 });

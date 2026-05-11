@@ -24,6 +24,7 @@ export interface RunDocsOptions {
   observer?: CrawlObserver;
   maxPageConcurrency?: number;
   maxDocConcurrency?: number;
+  cacheMaxAgeMs?: number;
   reportFile?: string;
   structured?: StructuredContentOptions;
 }
@@ -74,6 +75,7 @@ async function runSingleDoc(
   logger: Logger,
   observer?: CrawlObserver,
   maxPageConcurrency?: number,
+  cacheMaxAgeMs?: number,
   structured?: StructuredContentOptions
 ): Promise<RunReport> {
   const startedAt = new Date().toISOString();
@@ -83,7 +85,7 @@ async function runSingleDoc(
       doc,
       fetcher: new ResilientFetcher(new HttpFetcher(), {
         cacheStore: new FileSystemCacheStore(path.resolve(outputDir, '.cache', doc.id)),
-        cacheMaxAgeMs: 1000 * 60 * 60,
+        cacheMaxAgeMs: cacheMaxAgeMs ?? 1000 * 60 * 60,
         retries: 2,
         retryDelayMs: 200
       }),
@@ -131,6 +133,7 @@ export async function runDocs(options: RunDocsOptions): Promise<BatchRunReport> 
         logger,
         options.observer,
         options.maxPageConcurrency,
+        options.cacheMaxAgeMs,
         options.structured
       );
     }

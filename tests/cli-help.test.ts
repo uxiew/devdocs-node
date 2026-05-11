@@ -37,6 +37,9 @@ describe('cli entrypoint', () => {
     expect(output).toContain('pnpm docs:check-updates -- [doc-id...]');
     expect(output).toContain('--doc-concurrency=2');
     expect(output).toContain('--page-concurrency=4');
+    expect(output).toContain('--cache-max-age-ms=3600000');
+    expect(output).toContain('--source-dir=docs/php');
+    expect(output).toContain('--summary');
     expect(output).toContain('--resume-failed');
     expect(output).toContain('--report-file=run-report.json');
     expect(output).toContain('--max-chars=1200');
@@ -44,6 +47,14 @@ describe('cli entrypoint', () => {
     expect(output).toContain('--max-tokens=320');
     expect(output).toContain('--no-heading-context');
     expect(output).toContain('--format=text|markdown|json');
+  });
+
+  it('should print global help from subcommands', async () => {
+    const output = await runCli(['run', '--help']);
+
+    expect(output).toContain('Usage:');
+    expect(output).toContain('pnpm docs:run -- <doc-id> [output-dir]');
+    expect(output).toContain('pnpm docs:run-many -- [output-dir] [doc-id...]');
   });
 
   it('should list registered docs through the real CLI entrypoint', async () => {

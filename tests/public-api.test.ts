@@ -9,6 +9,8 @@ describe('public API surface', () => {
         HttpFetcher: expect.any(Function),
         LocalFileFetcher: expect.any(Function),
         ResilientFetcher: expect.any(Function),
+        createBatchDocRunSummary: expect.any(Function),
+        createDocRunSummary: expect.any(Function),
         createRuleBasedDocDefinition: expect.any(Function),
         createVersionedDoc: expect.any(Function),
         generateDocsManifest: expect.any(Function),

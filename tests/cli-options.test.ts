@@ -33,6 +33,7 @@ describe('cli options', () => {
 
   it('should read individual string and number flags', () => {
     expect(readNumberOption(['--page-concurrency=8'], '--page-concurrency', 4)).toBe(8);
+    expect(readNumberOption(['--cache-max-age-ms=86400000'], '--cache-max-age-ms', 3600000)).toBe(86400000);
     expect(readStringOption(['--report-file=result.json'], '--report-file')).toBe(
       'result.json'
     );

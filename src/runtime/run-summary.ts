@@ -1,12 +1,14 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import type {
+  DocDefinition,
   DocRunExpectations,
   ManifestArtifact,
   MetaArtifact,
   RunReport,
   SearchEntry
 } from '../domain/contracts.js';
+import type { BatchRunReport } from './batch-report.js';
 
 /**
  * @description 单条运行基线校验结果。
@@ -38,6 +40,31 @@ export interface DocRunSummary {
     ok: boolean;
     checks: DocRunExpectationCheck[];
   };
+}
+
+/**
+ * @description 批量抓取中的单文档紧凑摘要。
+ * 批量压测时避免输出上千条路径；完整路径仍可通过单文档 `docs:run --summary` 获取。
+ */
+export type BatchDocRunItemSummary = Omit<DocRunSummary, 'paths'> & {
+  pathCount: number;
+  samplePaths: string[];
+};
+
+/**
+ * @description 批量抓取后的紧凑摘要，适合压测多文档时快速定位失败与质量基线漂移。
+ */
+export interface BatchDocRunSummary {
+  docIds: string[];
+  ok: boolean;
+  docCount: number;
+  successDocCount: number;
+  failedDocCount: number;
+  failedDocIds: string[];
+  totalPageCount: number;
+  totalEntryCount: number;
+  totalFailureCount: number;
+  docs: BatchDocRunItemSummary[];
 }
 
 /**
@@ -160,5 +187,105 @@ export async function createDocRunSummary(
   return {
     ...summary,
     validation: expectations ? validateDocRunSummary(summary, expectations) : undefined
+  };
+}
+
+/**
+ * @description 在单个文档未能写出完整产物时创建兜底摘要。
+ * @param report 单文档运行报告。
+ * @param outputDir 文档输出根目录。
+ * @param expectations 可选质量基线。
+ * @param error 读取产物时捕获到的错误。
+ * @returns 兜底单文档摘要。
+ */
+function createFallbackDocRunSummary(
+  report: RunReport,
+  outputDir: string,
+  expectations: DocRunExpectations | undefined,
+  error: unknown
+): DocRunSummary {
+  const message = error instanceof Error ? error.message : String(error);
+  const summary: Omit<DocRunSummary, 'validation'> = {
+    docId: report.docId,
+    outputDir: path.join(outputDir, report.docId),
+    ok: false,
+    pageCount: report.pageCount,
+    entryCount: 0,
+    failureCount: Math.max(report.failureCount, 1),
+    skippedCount: report.skippedCount,
+    types: {},
+    paths: [],
+    failures: [
+      ...report.failures,
+      {
+        url: report.docId,
+        message: `Unable to read summary artifacts: ${message}`
+      }
+    ]
+  };
+
+  return {
+    ...summary,
+    validation: expectations ? validateDocRunSummary(summary, expectations) : undefined
+  };
+}
+
+/**
+ * @description 压缩单文档摘要，避免批量压测输出完整路径列表。
+ * @param summary 单文档完整摘要。
+ * @returns 批量输出使用的紧凑摘要。
+ */
+function compactDocRunSummary(summary: DocRunSummary): BatchDocRunItemSummary {
+  const { paths, ...rest } = summary;
+
+  return {
+    ...rest,
+    pathCount: paths.length,
+    samplePaths: paths.slice(0, 20)
+  };
+}
+
+/**
+ * @description 从批量运行报告生成紧凑摘要，并对每个文档执行 runExpectations 校验。
+ * @param report 批量抓取报告。
+ * @param docs 本次批量运行对应的文档定义。
+ * @param outputDir 文档输出根目录。
+ * @returns 批量紧凑摘要。
+ */
+export async function createBatchDocRunSummary(
+  report: BatchRunReport,
+  docs: DocDefinition[],
+  outputDir: string
+): Promise<BatchDocRunSummary> {
+  const expectationsByDocId = new Map(
+    docs.map((doc) => [doc.id, doc.runExpectations] as const)
+  );
+  const fullSummaries = await Promise.all(
+    report.docs.map(async (docReport) => {
+      const expectations = expectationsByDocId.get(docReport.docId);
+
+      try {
+        return await createDocRunSummary(docReport, outputDir, expectations);
+      } catch (error: unknown) {
+        return createFallbackDocRunSummary(docReport, outputDir, expectations, error);
+      }
+    })
+  );
+  const failedDocIds = fullSummaries
+    .filter((summary) => !summary.ok || summary.validation?.ok === false)
+    .map((summary) => summary.docId);
+  const summaries = fullSummaries.map((summary) => compactDocRunSummary(summary));
+
+  return {
+    docIds: report.docIds,
+    ok: failedDocIds.length === 0,
+    docCount: summaries.length,
+    successDocCount: summaries.length - failedDocIds.length,
+    failedDocCount: failedDocIds.length,
+    failedDocIds,
+    totalPageCount: summaries.reduce((sum, summary) => sum + summary.pageCount, 0),
+    totalEntryCount: summaries.reduce((sum, summary) => sum + summary.entryCount, 0),
+    totalFailureCount: summaries.reduce((sum, summary) => sum + summary.failureCount, 0),
+    docs: summaries
   };
 }

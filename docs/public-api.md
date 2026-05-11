@@ -1,6 +1,6 @@
 # 公开 API 边界
 
-> 最后更新：2026-05-07（Asia/Shanghai）
+> 最后更新：2026-05-09（Asia/Shanghai）
 
 `src/index.ts` 是包级公开入口，`package.json` 的 `exports` 只开放根入口，只导出稳定契约与高层编排能力。站点专用 scraper、HTML 低层清洗工具、调试实现和 crawl runner 内部步骤不从包入口导出，避免把内部实现误承诺为长期 API。
 
@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | 核心契约 | `DocDefinition`、`Fetcher`、`ArtifactWriter`、`RunReport` | 定义文档、抓取、写入、运行报告边界 |
 | Fetcher | `HttpFetcher`、`LocalFileFetcher`、`ResilientFetcher`、cache store | 用于真实网络、本地镜像、缓存与重试 |
-| 运行编排 | `runDoc`、`runDocs`、`createDocRunSummary` | 对外可复用的抓取执行入口 |
+| 运行编排 | `runDoc`、`runDocs`、`createDocRunSummary`、`createBatchDocRunSummary` | 对外可复用的抓取执行与压测摘要入口 |
 | 文档注册 | `listDocs`、`getDocDefinition`、`getDocDefinitions` | 获取当前已迁移文档定义 |
 | 扩展辅助 | `createRuleBasedDocDefinition`、`createVersionedDoc(s)` | 新增常见文档或版本化文档时使用 |
 | 存储与报告 | `FileArtifactWriter`、`generateDocsManifest`、`checkUpdates`、`formatUpdateReport` | 产物落盘、manifest 聚合与更新报告 |
