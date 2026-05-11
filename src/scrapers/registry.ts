@@ -20,6 +20,7 @@ import { htmxDefinition } from './htmx.js';
 import { jestDefinition } from './jest.js';
 import { jqueryDefinition, jqueryMobileDefinition, jqueryUiDefinition } from './jquery.js';
 import { koaDefinition } from './koa.js';
+import { kubernetesDefinition } from './kubernetes.js';
 import { lodashDefinition } from './lodash.js';
 import { manDefinition } from './man.js';
 import { mdnJavascriptDefinition } from './mdn-javascript.js';
@@ -87,6 +88,7 @@ const docs = new Map<string, DocDefinition>(
     jqueryMobileDefinition,
     jqueryUiDefinition,
     koaDefinition,
+    kubernetesDefinition,
     lodashDefinition,
     manDefinition,
     mdnCssDefinition,
