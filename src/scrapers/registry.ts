@@ -7,6 +7,7 @@ import { bootstrapDefinition } from './bootstrap.js';
 import { bunDefinition } from './bun.js';
 import { cDefinition } from './c.js';
 import { dartDefinition } from './dart.js';
+import { dateFnsDefinition } from './date-fns.js';
 import { denoDefinition } from './deno.js';
 import { djangoDefinition } from './django.js';
 import { dockerDefinition } from './docker.js';
@@ -76,6 +77,7 @@ const docs = new Map<string, DocDefinition>(
     bunDefinition,
     cDefinition,
     dartDefinition,
+    dateFnsDefinition,
     denoDefinition,
     djangoDefinition,
     dockerDefinition,
