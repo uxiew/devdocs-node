@@ -85,6 +85,8 @@ pnpm docs:check-updates -- react babel --format=markdown
 | `docker` | Docker | `https://docs.docker.com/` |
 | `duckdb` | DuckDB | `https://duckdb.org/docs/current/` |
 | `eslint` | ESLint | `https://eslint.org/docs/latest/` |
+| `esbuild` | esbuild | `https://esbuild.github.io/` |
+| `es-toolkit` | es-toolkit | `https://raw.githubusercontent.com/toss/es-toolkit/v1.45.1/docs/` |
 | `express` | Express | `https://expressjs.com/en/` |
 | `fastapi` | FastAPI | `https://fastapi.tiangolo.com/` |
 | `git` | Git | `https://git-scm.com/docs/` |
