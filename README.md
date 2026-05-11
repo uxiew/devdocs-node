@@ -1,6 +1,6 @@
 # devdocs-node
 
-> 最后更新：2026-05-08（Asia/Shanghai）
+> 最后更新：2026-05-10（Asia/Shanghai）
 
 `devdocs-node` 是一个用 Node.js + TypeScript 重建 DevDocs 文档抓取与产物生成链路的工程化版本。目标不是复制原版 Ruby/Sinatra 应用，而是复用 DevDocs 的文档定义思想，提供更清晰的抓取、转换、索引、结构化输出与自动化验证能力。
 
@@ -33,7 +33,7 @@ pnpm run build
 | `pnpm docs:list` | 列出当前已迁移的文档定义 |
 | `pnpm docs:page -- <doc-id> [path-or-url]` | 调试单页抓取，只输出该页产物 |
 | `pnpm docs:run -- <doc-id> [output-dir] --summary` | 抓取单个文档并输出校验摘要 |
-| `pnpm docs:run-many -- [output-dir] [doc-id...]` | 批量抓取文档，可配并发与失败续跑 |
+| `pnpm docs:run-many -- [output-dir] [doc-id...]` | 批量抓取文档，可配并发、失败续跑与 `--summary` 压测摘要 |
 | `pnpm docs:manifest -- [output-dir]` | 聚合已安装文档的 `docs.json` |
 | `pnpm docs:check-updates -- [doc-id...]` | 检查已配置版本的文档是否落后 |
 | `pnpm docs:smoke -- --output-dir=.artifacts-smoke` | 执行真实网络 smoke 校验 |
@@ -49,6 +49,8 @@ pnpm run build
 ```bash
 pnpm docs:run -- babel .artifacts --summary
 pnpm docs:run-many -- .artifacts react babel --doc-concurrency=2 --page-concurrency=4
+pnpm docs:run-many -- .artifacts-heavy node typescript webpack --summary
+pnpm docs:run -- php .artifacts-php --source-dir=/path/to/php-manual --summary
 pnpm docs:check-updates -- react babel --format=markdown
 ```
 
@@ -73,11 +75,13 @@ pnpm docs:check-updates -- react babel --format=markdown
 | `astro` | Astro | `https://docs.astro.build/en/` |
 | `axios` | Axios | `https://axios-http.com/docs/` |
 | `babel` | Babel | `https://babeljs.io/docs/` |
+| `bootstrap` | Bootstrap | `https://getbootstrap.com/docs/5.3/` |
 | `bun` | Bun | `https://bun.com/docs/` |
 | `c` | C | `https://en.cppreference.com/w/c/` |
 | `dart` | Dart | `https://api.dart.dev/stable/2.18.5/` |
 | `deno` | Deno | `https://docs.deno.com/` |
 | `django` | Django | `https://docs.djangoproject.com/en/6.0/` |
+| `docker` | Docker | `https://docs.docker.com/` |
 | `duckdb` | DuckDB | `https://duckdb.org/docs/current/` |
 | `eslint` | ESLint | `https://eslint.org/docs/latest/` |
 | `express` | Express | `https://expressjs.com/en/` |
@@ -86,6 +90,9 @@ pnpm docs:check-updates -- react babel --format=markdown
 | `go` | Go | `http://localhost:6060/pkg/` |
 | `htmx` | htmx | `https://htmx.org/` |
 | `jest` | Jest | `https://jestjs.io/docs/` |
+| `jquery` | jQuery | `https://api.jquery.com/` |
+| `jquerymobile` | jQuery Mobile | `https://api.jquerymobile.com/` |
+| `jqueryui` | jQuery UI | `https://api.jqueryui.com/` |
 | `koa` | Koa | `https://github.com/koajs/koa/blob/v3.0.0/docs/` |
 | `lodash` | lodash | `https://lodash.com/docs/4.18.1/` |
 | `man` | Linux man pages | `https://man7.org/linux/man-pages/` |
@@ -97,13 +104,16 @@ pnpm docs:check-updates -- react babel --format=markdown
 | `nginx` | nginx | `https://nginx.org/en/docs/` |
 | `node` | Node.js | `https://nodejs.org/api/` |
 | `npm` | npm | `https://docs.npmjs.com/` |
+| `php` | PHP | `https://www.php.net/manual/en/` |
 | `playwright` | Playwright | `https://playwright.dev/docs/` |
 | `postgresql` | PostgreSQL | `https://www.postgresql.org/docs/18/` |
 | `prettier` | Prettier | `https://prettier.io/docs/` |
 | `puppeteer` | Puppeteer | `https://github.com/puppeteer/puppeteer/blob/v7.1.0/docs/api.md` |
 | `python` | Python | `https://docs.python.org/3.14/` |
+| `rails` | Ruby on Rails | `https://api.rubyonrails.org/` |
 | `react` | React | `https://reactjs.org/docs/` |
 | `redis` | Redis | `https://redis.io/docs/latest/commands/` |
+| `ruby` | Ruby | `https://docs.ruby-lang.org/en/4.0/` |
 | `rust` | Rust | `https://doc.rust-lang.org/` |
 | `rxjs` | RxJS | `https://rxjs.dev/` |
 | `sass` | Sass | `https://sass-lang.com/documentation/` |
@@ -128,7 +138,8 @@ pnpm docs:check-updates -- react babel --format=markdown
 
 ```text
 src/
-├── cli.ts                  # CLI 入口与命令编排
+├── cli.ts                  # CLI 薄入口
+├── cli/                    # CLI 命令、help 与观测输出
 ├── cli-options.ts          # CLI 参数解析
 ├── domain/                 # DocDefinition、Artifact、RunReport 等契约
 ├── fetcher/                # HTTP、本地文件、缓存、重试抓取器
@@ -201,10 +212,12 @@ pnpm docs:list
 
 ```bash
 pnpm docs:run -- <doc-id> .artifacts --summary
+pnpm docs:run-many -- .artifacts react babel --summary
 pnpm docs:smoke -- --docs=<doc-id> --output-dir=.artifacts-smoke
 ```
 
 > Go 文档沿用原版 DevDocs 的本地 `godoc` 采集方式；运行 `go` 前需先启动 `godoc -http 0.0.0.0:6060`，再执行 `pnpm docs:run -- go .artifacts --summary`。
+> PHP 原版是本地 `FileScraper`；若已从 `php.net/download-docs.php` 解压英文手册，可用 `--source-dir=/path/to/php-manual` 避免 7k+ 页面逐个走线上 CDN。长耗时线上压测可配 `--page-concurrency=8 --cache-max-age-ms=86400000`。
 
 CI 会在 `main`、`codex/**` 分支 push 以及 PR 上运行 lint、typecheck、test、build。计划任务会定期生成更新检查报告与 live smoke 报告。
 

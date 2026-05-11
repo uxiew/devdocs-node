@@ -21,12 +21,15 @@
 - [x] 增加 `package.json` exports 与 `tests/package-metadata.test.ts`，用包元数据限制公开根入口。
 - [x] 为新增 CLI 参数补测试，避免 README 与实际参数漂移。
 - [x] 增加文件行数约束测试，继续控制文件大小，优先拆分超过 500 行的测试或 scraper。
+- [x] 拆分 `src/cli.ts` 为薄入口与 `src/cli/{commands,help,runtime}.ts`，降低命令扩展回归面。
+- [x] 拆分 PostgreSQL scraper 到 `src/scrapers/postgresql/*`，将 constants、URL、metadata、entries、clean、version 分层，保留 definition 入口。
 
 ### P2：扩展 scraper 覆盖
 
 目标：按真实需求迁移更多 DevDocs 文档。
 
 - 优先选择有明确上游结构、可写 fixture、能跑 summary 的文档。
+- 下一批复杂候选建议：`bootstrap`、`docker`、`jquery/*`、`php`、`ruby`、`rails` 已落地；后续集中攻克体量与路由更复杂的 `angular`/`kubernetes`。
 - 每个新增文档必须有：registry 注册、fixture 测试、`runExpectations`、README/docs 更新。
 - [x] 迁移 Prettier Docusaurus 文档，覆盖 sidebar discovery、heading entries 与代码块清洗。
 - [x] 迁移 ESLint 文档，覆盖 docs-index discovery、skip 规则、Prism 代码块清洗。
@@ -65,8 +68,14 @@
 - [x] 迁移 Redis 命令文档，压测 root-only command discovery、metadata group 类型、form→pre 预处理、命令语法提升、超大客户端 codetabs 清理与真实 summary。
 - [x] 迁移 Svelte 文档，压测 sidebar category entries、`#docs-content` 主体、Twoslash/Shiki 代码块、`$state`/`@render` 等特殊路径、内部链接重写与真实 summary。
 - [x] 迁移 Three.js 文档，压测 docs index + manual list.json 双入口、API/manual 分类映射、Three.js token 转换、member/heading entries、超大 API 页 skip 与真实 summary。
+- [x] 迁移 Bootstrap v5 文档，压测 v5.3 sidebar discovery、`.bd-content` 清理、heading/method/event entries、breadcrumb URL 修正与真实 summary。
+- [x] 迁移 Docker 文档，压测 get-started/engine/compose/current CLI 多入口、当前 article 主体、API skip 与 stale legacy redirect 回归。
+- [x] 迁移 jQuery family 文档，压测 core/UI/Mobile 三文档、WordPress API 旧结构、SyntaxHighlighter 清理、分类类型优先级与 stale mobile links。
+- [x] 迁移 PHP Manual 文档，压测原版 FileScraper 入口、book/class link discovery、PHP 代码块、语言别名 entries、php.net CDN fallback 与真实 summary。
+- [x] 迁移 Ruby RDoc 文档，压测原版 RDoc/FileScraper 设计、root navigation discovery、方法 entries、guide/global entries、RDoc 代码块清理与真实 summary。
+- [x] 迁移 Ruby on Rails 文档，压测原版 RDoc + Guides 双入口、search_index 链接还原、Guides 清洗、API 类型映射、方法 entries 与真实 summary。
 - 对 VitePress/MkDocs/Sphinx/mdBook/rustdoc/MDN family/godoc 等站点类型，只在出现重复需求后沉淀 shared helper。
-- 复杂 scraper 压测结论：当前 rule-based 架构能承载 Express、Webpack、Node.js、Python、Rust、MDN family、Go/godoc、FastAPI/MkDocs、Django/Sphinx、Docusaurus/Starlight、GitHub Markdown、cppreference、man pages、npm/Bun/htmx/Jest/Axios、Next.js/nginx/Tailwind CSS、Git manpage、SQLite、PostgreSQL、DuckDB、Redis 命令文档、Svelte sidebar 文档、Three.js API/manual 文档这类多入口/多分区/复杂 API/Sphinx/mdBook/rustdoc/MDN/本地源/静态 HTML/SPA 预渲染/现代框架文档/命令手册/数据库手册；RxJS 证明必要时也可用自定义 `DocDefinition` 承载 JSON 入口；`rewriteInternalLinks` 已支持传入自定义 pathResolver，后续复杂文档无需再复制内部链接重写逻辑。
+- 复杂 scraper 压测结论：当前 rule-based 架构能承载 Express、Webpack、Node.js、Python、Rust、MDN family、Go/godoc、FastAPI/MkDocs、Django/Sphinx、Docusaurus/Starlight、GitHub Markdown、cppreference、man pages、npm/Bun/htmx/Jest/Axios、Next.js/nginx/Tailwind CSS、Git manpage、SQLite、PostgreSQL、DuckDB、Redis 命令文档、Svelte sidebar 文档、Three.js API/manual 文档、Bootstrap v5 sidebar 文档、Docker 多入口产品文档、jQuery family WordPress API 文档、PHP Manual 超大手册、Ruby/RDoc 文档、Rails RDoc + Guides 混合文档这类多入口/多分区/复杂 API/Sphinx/mdBook/rustdoc/RDoc/MDN/本地源/静态 HTML/SPA 预渲染/现代框架文档/命令手册/数据库手册/旧式 API 站点；RxJS 证明必要时也可用自定义 `DocDefinition` 承载 JSON 入口；`rewriteInternalLinks` 已支持传入自定义 pathResolver 并跳过残缺 href，后续复杂文档无需再复制内部链接重写逻辑。
 
 ### P3：发布产物链路
 
@@ -83,6 +92,7 @@
 - `pnpm run check` 继续作为本地基础 gate。
 - `pnpm run build` 先清理 `dist/` 再编译，避免旧架构产物混入验证。
 - `pnpm docs:smoke` 继续顺序执行，避免 CI 对外部站点并发过高。
+- `pnpm docs:run-many -- ... --summary` 用作多复杂文档压测入口，聚合每个文档的 `runExpectations` 校验，避免只看原始大报告。
 - 新增文档进入代表集前，先用 `--docs=<doc-id>` 做单文档 smoke；Prettier、ESLint 已纳入默认代表集。
 - Go 依赖本地 `godoc -http 0.0.0.0:6060` 源，不纳入默认真实网络 smoke；需要验证时单独启动 godoc 后运行 `pnpm docs:run -- go .artifacts --summary`。
 - `docs:check-updates` 输出报告即可，不自动修改 scraper。
@@ -105,5 +115,6 @@ pnpm docs:list
 
 ```bash
 pnpm docs:run -- <doc-id> .artifacts --summary
+pnpm docs:run-many -- .artifacts react babel --summary
 pnpm docs:smoke -- --docs=<doc-id> --output-dir=.artifacts-smoke
 ```
