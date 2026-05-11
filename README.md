@@ -80,6 +80,7 @@ pnpm docs:check-updates -- react babel --format=markdown
 | `bun` | Bun | `https://bun.com/docs/` |
 | `c` | C | `https://en.cppreference.com/w/c/` |
 | `dart` | Dart | `https://api.dart.dev/stable/2.18.5/` |
+| `date-fns` | date-fns | `https://date-fns.org/v2.29.2/docs/` |
 | `deno` | Deno | `https://docs.deno.com/` |
 | `django` | Django | `https://docs.djangoproject.com/en/6.0/` |
 | `docker` | Docker | `https://docs.docker.com/` |
