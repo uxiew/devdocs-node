@@ -1,6 +1,6 @@
 # devdocs-node 未来规划
 
-> 最后更新：2026-05-09（Asia/Shanghai）
+> 最后更新：2026-05-11（Asia/Shanghai）
 
 ## 已完成基线
 
@@ -37,9 +37,10 @@
 - [x] 迁移 Express 复杂文档，压测多入口、API 根页、自定义 pathResolver 与额外 entries。
 - [x] 迁移 Webpack 复杂文档，压测 Concepts/Guides/API/Configuration/Loaders/Plugins 多分区抓取、导航过滤与 heading entries。
 - [x] 迁移 Node.js API 文档，压测官方 API 导航、成员 heading entries、MJS/CJS 双代码块与版本解析。
+- [x] 补强 Node.js Web APIs 覆盖，将 `webcrypto`、`webstreams` 纳入 `runExpectations`，避免官方 API 导航回归。
 - [x] 迁移 Python Sphinx 文档，压测 Sphinx 页面清洗、标准库/API `dl/dt` entries、章节索引与大规模跳过规则。
 - [x] 迁移 Rust 官方文档，压测 mdBook + rustdoc 多入口、标准库 all-items 大规模抓取、方法 entries 与非 HTML/print 跳过。
-- [x] 完善 MDN family 采集，复用 shared MDN builder 覆盖 DOM/Web APIs、CSS Reference、HTML Reference 与 JavaScript Reference。
+- [x] 完善 MDN family 采集，复用 shared MDN builder 覆盖 DOM/Web APIs、CSS Reference、HTML Reference、JavaScript Reference、SVG、WebExtensions 与 XSLT/XPath。
 - [x] 迁移 Go/godoc 文档，压测本地 godoc 源、package 目录页、`manual-nav` API entries、textarea 预解析与源码链接保留。
 - [x] 迁移 FastAPI MkDocs Material 文档，压测 `only_patterns` 多分区、tabbed-set 线性化、h2 entries 与 GitHub release 版本解析。
 - [x] 迁移 Django Sphinx 文档，压测 Sphinx 清洗、console-block、API `dl/dt` entries、settings entries 与 `.html` 到目录 URL 归一。
@@ -54,6 +55,7 @@
 - [x] 迁移 cppreference C 文档，压测 cppref wrapper 清理、关键词别名、navbar 类型、C 代码块与 edit 路径 skip。
 - [x] 迁移 Bun 文档，压测 `#content-area` 主体、code-block/code-group 归一、runtime/pm CLI heading entries 与 project/feedback skip。
 - [x] 迁移 htmx 文档，压测 trailing slash URL、attributes/events 类型、`h3 code` entries 与 essays/examples skip。
+- [x] 迁移 HTTP 文档，压测原版 MDN HTTP + datatracker RFC 多源设计、旧 Status/Methods/Headers URL 归一、RFC section entries 与超大 RFC 结构化输出。
 - [x] 迁移 Jest 文档，压测原版 MultipleBaseUrls 双入口、Docusaurus sidebar 类型、API `h3 code` entries、token-line 代码块与真实 summary。
 - [x] 迁移 Axios 文档，压测 root 简介替换、`main > .body` 主体、sponsor skip、代码块语言与 release 解析。
 - [x] 迁移 Puppeteer GitHub Markdown 单页 API，压测单页 class/member entries、event/function 名称归一与 Markdown TOC 清理。
@@ -94,6 +96,7 @@
 - `pnpm run check` 继续作为本地基础 gate。
 - `pnpm run build` 先清理 `dist/` 再编译，避免旧架构产物混入验证。
 - `pnpm docs:smoke` 继续顺序执行，避免 CI 对外部站点并发过高。
+- `HttpFetcher` 保留单次原生 fetch 超时，避免真实网络长跑被单个悬挂连接无限阻塞。
 - `pnpm docs:run-many -- ... --summary` 用作多复杂文档压测入口，聚合每个文档的 `runExpectations` 校验，避免只看原始大报告。
 - 新增文档进入代表集前，先用 `--docs=<doc-id>` 做单文档 smoke；Prettier、ESLint 已纳入默认代表集。
 - Go 依赖本地 `godoc -http 0.0.0.0:6060` 源，不纳入默认真实网络 smoke；需要验证时单独启动 godoc 后运行 `pnpm docs:run -- go .artifacts --summary`。

@@ -1,6 +1,6 @@
 # 复杂文档迁移与采集验证记录
 
-> 最后更新：2026-05-10（Asia/Shanghai）
+> 最后更新：2026-05-11（Asia/Shanghai）
 
 本文记录近期按原版 `/Users/bing/Projects/devdocs` 迁移的复杂文档。这里的“验证”指已在本仓库添加可重复的 fixture 测试，覆盖入口发现、URL 归一、跳过规则、HTML 清洗、entries 生成、版本解析或 manifest 输出；真实网络全量抓取仍按 `docs:run --summary` / `docs:smoke` 分批执行。
 
@@ -8,7 +8,9 @@
 
 | 文档 | 当前状态 | 本仓库实现 | 原版实现参考 | 已覆盖验证 |
 | --- | --- | --- | --- | --- |
-| MDN DOM / CSS / HTML | 已迁移 | `src/scrapers/mdn.ts` + `src/scrapers/mdn-web.ts` 共享 MDN builder，分别实现 path/name/type 规则 | `lib/docs/scrapers/mdn/{dom,css,html}.rb` + `lib/docs/filters/{dom,css,html}` | `tests/mdn-web.test.ts` |
+| MDN family（CSS / DOM / HTML / JavaScript / SVG / WebExtensions / XSLT+XPath） | 已迁移 | `src/scrapers/mdn.ts` + `src/scrapers/mdn-web.ts` 共享 MDN builder，分别实现 path/name/type/clean/entries 规则 | `lib/docs/scrapers/mdn/{css,dom,html,javascript,svg,web_extensions,xslt_xpath}.rb` + 对应 `lib/docs/filters/*` | `tests/mdn-web.test.ts`、`tests/mdn-javascript.test.ts`、`tests/mdn-extended.test.ts`；真实 MDN family run-many 通过，11625 页/11651 entries |
+| HTTP | 已迁移 | `src/scrapers/http.ts`，保留 MDN HTTP + datatracker RFC 多源、旧 URL 归一、RFC section entries、RFC wrapper flatten 与结构化输出防膨胀 | `lib/docs/scrapers/http.rb` + `lib/docs/filters/http/*` | `tests/http.test.ts`；真实 `pnpm docs:run-many -- .artifacts-mdn-batch1 http node --summary` 中 HTTP 通过，374 页/960 entries |
+| Node.js Web APIs | 已补强 | `src/scrapers/node.ts` 在原有 Node API scraper 上补充 `webcrypto`、`webstreams` run expectations，持续覆盖 Node Web APIs 页面 | `lib/docs/scrapers/node.rb` + `lib/docs/filters/node/*` | `tests/node.test.ts`；真实 `pnpm docs:run-many -- .artifacts-mdn-batch1 http node --summary` 中 Node 通过，65 页/4051 entries |
 | Deno | 已迁移 | `src/scrapers/deno.ts`，保留 runtime/API/deploy/subhosting 范围、API symbol 标题、CLI 类型与 skip 规则 | `lib/docs/scrapers/deno.rb` + `lib/docs/filters/deno/*` | `tests/deno.test.ts` |
 | Astro | 已迁移 | `src/scrapers/astro.ts`，保留 Starlight 主体清理、tutorial/getting-started skip、section entries | `lib/docs/scrapers/astro.rb` + `lib/docs/filters/astro/*` | `tests/astro.test.ts` |
 | Dart | 已迁移 | `src/scrapers/dart.ts`，保留 API `.main-content` 清理、breadcrumbs 类型、section unwrap 与 Dart 代码块 | `lib/docs/scrapers/dart.rb` + `lib/docs/filters/dart/*` | `tests/dart.test.ts` |
@@ -54,6 +56,8 @@
 
 ## 对当前架构的压测结论
 
+- 2026-05-11 完整压测原版 MDN family：`pnpm docs:run-many -- .artifacts-mdn-batch1 mdn-css mdn-dom mdn-html mdn-javascript mdn-svg mdn-web-extensions mdn-xslt-xpath --summary --doc-concurrency=2 --page-concurrency=32 --cache-max-age-ms=86400000` 通过，合计 11625 页 / 11651 entries / 0 failures；单项结果为 MDN CSS 994/994、MDN DOM 7957/7957、MDN HTML 240/246、MDN JavaScript 1291/1291、MDN SVG 299/319、MDN Web Extensions 757/757、MDN XSLT+XPath 87/87，全部满足 `runExpectations`。
+- 2026-05-11 压测 HTTP + Node Web APIs：`pnpm docs:run-many -- .artifacts-mdn-batch1 http node --summary --doc-concurrency=2 --page-concurrency=32 --cache-max-age-ms=86400000` 通过，合计 439 页 / 5011 entries / 0 failures；压测中发现原生 fetch 缺少超时会被单个 MDN 长连接阻塞，已补 `HttpFetcher` 45s AbortController 超时并用 `tests/http-fetcher.test.ts` 锁定。
 - 2026-05-09 继续压测原版复杂文档代表集：`pnpm docs:run-many -- .artifacts-complex-stress node typescript webpack react babel --summary --doc-concurrency=2 --page-concurrency=4` 通过，合计 462 页 / 6591 entries / 0 failures；单项结果为 Node 65/4051、TypeScript 78/640、Webpack 144/533、React 71/216、Babel 104/1151，全部满足 `runExpectations`。
 - 2026-05-09 继续压测数据库/静态大规模文档：`sqlite postgresql duckdb redis threejs` 通过，合计 3014 页 / 14333 entries / 0 failures；单项结果为 SQLite 548/1835、PostgreSQL 734/2596、DuckDB 391/2737、Redis 499/499、Three.js 842/6666，全部满足 `runExpectations`。
 - 2026-05-09 继续压测 Sphinx/mdBook/MkDocs/MDN 形态：`python rust django fastapi` 通过，合计 3735 页 / 19500 entries / 0 failures；`mdn-javascript` 单独通过，1291 页 / 1291 entries / 0 failures。一次性五文档压测曾因本机磁盘仅余约 116MiB 触发 `ENOSPC`，后续这类大批量压测应分组运行并及时清理 `.artifacts-*` 产物。

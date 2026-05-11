@@ -1,6 +1,6 @@
 # devdocs-node
 
-> 最后更新：2026-05-10（Asia/Shanghai）
+> 最后更新：2026-05-11（Asia/Shanghai）
 
 `devdocs-node` 是一个用 Node.js + TypeScript 重建 DevDocs 文档抓取与产物生成链路的工程化版本。目标不是复制原版 Ruby/Sinatra 应用，而是复用 DevDocs 的文档定义思想，提供更清晰的抓取、转换、索引、结构化输出与自动化验证能力。
 
@@ -90,6 +90,7 @@ pnpm docs:check-updates -- react babel --format=markdown
 | `git` | Git | `https://git-scm.com/docs/` |
 | `go` | Go | `http://localhost:6060/pkg/` |
 | `htmx` | htmx | `https://htmx.org/` |
+| `http` | HTTP | `https://developer.mozilla.org/en-US/docs/Web/HTTP/` |
 | `jest` | Jest | `https://jestjs.io/docs/` |
 | `jquery` | jQuery | `https://api.jquery.com/` |
 | `jquerymobile` | jQuery Mobile | `https://api.jquerymobile.com/` |
@@ -102,6 +103,9 @@ pnpm docs:check-updates -- react babel --format=markdown
 | `mdn-dom` | MDN Web APIs | `https://developer.mozilla.org/en-US/docs/Web/API/` |
 | `mdn-html` | MDN HTML Reference | `https://developer.mozilla.org/en-US/docs/Web/HTML/` |
 | `mdn-javascript` | MDN JavaScript Reference | `https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/` |
+| `mdn-svg` | MDN SVG | `https://developer.mozilla.org/en-US/docs/Web/SVG/` |
+| `mdn-web-extensions` | MDN Web Extensions | `https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/` |
+| `mdn-xslt-xpath` | MDN XSLT & XPath | `https://developer.mozilla.org/en-US/docs/Web/XML/` |
 | `nextjs` | Next.js | `https://nextjs.org/docs/` |
 | `nginx` | nginx | `https://nginx.org/en/docs/` |
 | `node` | Node.js | `https://nodejs.org/api/` |
