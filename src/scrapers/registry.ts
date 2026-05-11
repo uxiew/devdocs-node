@@ -2,11 +2,13 @@ import type { DocDefinition } from '../domain/contracts.js';
 import { astroDefinition } from './astro.js';
 import { axiosDefinition } from './axios.js';
 import { babelDefinition } from './babel.js';
+import { bootstrapDefinition } from './bootstrap.js';
 import { bunDefinition } from './bun.js';
 import { cDefinition } from './c.js';
 import { dartDefinition } from './dart.js';
 import { denoDefinition } from './deno.js';
 import { djangoDefinition } from './django.js';
+import { dockerDefinition } from './docker.js';
 import { duckDbDefinition } from './duckdb.js';
 import { eslintDefinition } from './eslint.js';
 import { expressDefinition } from './express.js';
@@ -15,6 +17,7 @@ import { gitDefinition } from './git.js';
 import { goDefinition } from './go.js';
 import { htmxDefinition } from './htmx.js';
 import { jestDefinition } from './jest.js';
+import { jqueryDefinition, jqueryMobileDefinition, jqueryUiDefinition } from './jquery.js';
 import { koaDefinition } from './koa.js';
 import { lodashDefinition } from './lodash.js';
 import { manDefinition } from './man.js';
@@ -24,13 +27,16 @@ import { nextjsDefinition } from './nextjs.js';
 import { nginxDefinition } from './nginx.js';
 import { nodeDefinition } from './node.js';
 import { npmDefinition } from './npm.js';
+import { phpDefinition } from './php.js';
 import { playwrightDefinition } from './playwright.js';
 import { postgresqlDefinition } from './postgresql.js';
 import { prettierDefinition } from './prettier.js';
 import { puppeteerDefinition } from './puppeteer.js';
 import { pythonDefinition } from './python.js';
+import { railsDefinition } from './rails.js';
 import { reactDefinition } from './react.js';
 import { redisDefinition } from './redis.js';
+import { rubyDefinition } from './ruby.js';
 import { rustDefinition } from './rust.js';
 import { rxjsDefinition } from './rxjs.js';
 import { sassDefinition } from './sass.js';
@@ -60,11 +66,13 @@ const docs = new Map<string, DocDefinition>(
     astroDefinition,
     axiosDefinition,
     babelDefinition,
+    bootstrapDefinition,
     bunDefinition,
     cDefinition,
     dartDefinition,
     denoDefinition,
     djangoDefinition,
+    dockerDefinition,
     duckDbDefinition,
     eslintDefinition,
     expressDefinition,
@@ -73,6 +81,9 @@ const docs = new Map<string, DocDefinition>(
     goDefinition,
     htmxDefinition,
     jestDefinition,
+    jqueryDefinition,
+    jqueryMobileDefinition,
+    jqueryUiDefinition,
     koaDefinition,
     lodashDefinition,
     manDefinition,
@@ -84,13 +95,16 @@ const docs = new Map<string, DocDefinition>(
     nginxDefinition,
     nodeDefinition,
     npmDefinition,
+    phpDefinition,
     playwrightDefinition,
     postgresqlDefinition,
     prettierDefinition,
     puppeteerDefinition,
     pythonDefinition,
+    railsDefinition,
     reactDefinition,
     redisDefinition,
+    rubyDefinition,
     rustDefinition,
     rxjsDefinition,
     sassDefinition,
