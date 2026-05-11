@@ -12,6 +12,8 @@ import { djangoDefinition } from './django.js';
 import { dockerDefinition } from './docker.js';
 import { duckDbDefinition } from './duckdb.js';
 import { eslintDefinition } from './eslint.js';
+import { esbuildDefinition } from './esbuild.js';
+import { esToolkitDefinition } from './es-toolkit.js';
 import { expressDefinition } from './express.js';
 import { fastApiDefinition } from './fastapi.js';
 import { gitDefinition } from './git.js';
@@ -79,6 +81,8 @@ const docs = new Map<string, DocDefinition>(
     dockerDefinition,
     duckDbDefinition,
     eslintDefinition,
+    esbuildDefinition,
+    esToolkitDefinition,
     expressDefinition,
     fastApiDefinition,
     gitDefinition,
