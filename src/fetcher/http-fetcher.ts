@@ -56,6 +56,57 @@ function shouldUseCurlErrorFallback(url: string, init: RequestInit): boolean {
 }
 
 /**
+ * @description 判断错误是否为连接被对端重置。
+ * @param error 原始错误。
+ * @returns 是否匹配 ECONNRESET。
+ */
+function isConnectionResetError(error: unknown): boolean {
+  if (!(error instanceof Error)) {
+    return false;
+  }
+
+  const cause = error.cause as { code?: unknown; message?: unknown } | undefined;
+  return (
+    cause?.code === 'ECONNRESET' ||
+    String(cause?.message ?? '').includes('ECONNRESET') ||
+    error.message.includes('ECONNRESET')
+  );
+}
+
+/**
+ * @description 判断 fetch 网络错误是否可尝试 Python urllib 兜底。
+ * @param error 原始错误。
+ * @param init 请求参数。
+ * @returns 是否启用 Python 兜底。
+ */
+function shouldUsePythonErrorFallback(error: unknown, init: RequestInit): boolean {
+  return getRequestMethod(init) === 'GET' && isConnectionResetError(error);
+}
+
+/**
+ * @description 判断是否直接使用 Python urllib，避开本机 native fetch/curl 的已知传输层不稳定路径。
+ * @param url 目标地址。
+ * @param init 请求参数。
+ * @returns 是否直接启用 Python。
+ */
+function shouldUsePythonFirst(url: string, init: RequestInit): boolean {
+  if (getRequestMethod(init) !== 'GET') {
+    return false;
+  }
+
+  if (init.signal) {
+    return false;
+  }
+
+  try {
+    const parsedUrl = new URL(url);
+    return parsedUrl.hostname === 'raw.githubusercontent.com' || parsedUrl.hostname.endsWith('.github.io');
+  } catch {
+    return false;
+  }
+}
+
+/**
  * @description 基于原生 fetch 的 HTTP 获取器。
  */
 export class HttpFetcher implements Fetcher {
@@ -82,6 +133,10 @@ export class HttpFetcher implements Fetcher {
     const headers = new Headers(init.headers);
     headers.set('user-agent', this.userAgent);
 
+    if (shouldUsePythonFirst(url, init)) {
+      return this.fetchTextWithPython(url);
+    }
+
     let response: Response;
     const controller = init.signal ? undefined : new AbortController();
     const timeout =
@@ -97,7 +152,21 @@ export class HttpFetcher implements Fetcher {
       });
     } catch (error) {
       if (shouldUseCurlErrorFallback(url, init)) {
-        return this.fetchTextWithCurl(url);
+        try {
+          return await this.fetchTextWithCurl(url);
+        } catch {
+          if (!shouldUsePythonErrorFallback(error, init)) {
+            throw error;
+          }
+        }
+      }
+
+      if (shouldUsePythonErrorFallback(error, init)) {
+        try {
+          return await this.fetchTextWithPython(url);
+        } catch {
+          throw error;
+        }
       }
 
       throw error;
@@ -145,6 +214,28 @@ export class HttpFetcher implements Fetcher {
         maxBuffer: CURL_FALLBACK_MAX_BUFFER
       }
     );
+
+    return stdout;
+  }
+
+  /**
+   * @description 使用 Python urllib 作为 native fetch 连接重置时的 GET 兜底路径。
+   * @param url 目标地址。
+   * @returns 文本响应体。
+   */
+  private async fetchTextWithPython(url: string): Promise<string> {
+    const script = [
+      'import sys',
+      'import urllib.request',
+      'url, user_agent = sys.argv[1], sys.argv[2]',
+      'request = urllib.request.Request(url, headers={"User-Agent": user_agent})',
+      'with urllib.request.urlopen(request, timeout=45) as response:',
+      '    sys.stdout.buffer.write(response.read())'
+    ].join('\n');
+    const { stdout } = await execFileAsync('python3', ['-c', script, url, this.userAgent], {
+      encoding: 'utf8',
+      maxBuffer: CURL_FALLBACK_MAX_BUFFER
+    });
 
     return stdout;
   }
