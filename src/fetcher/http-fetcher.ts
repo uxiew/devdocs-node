@@ -4,6 +4,7 @@ import type { Fetcher } from '../domain/contracts.js';
 
 const execFileAsync = promisify(execFile);
 const CURL_FALLBACK_MAX_BUFFER = 1024 * 1024 * 20;
+const DEFAULT_FETCH_TIMEOUT_MS = 45_000;
 
 /**
  * @description 解析当前请求方法，默认 GET。
@@ -59,13 +60,16 @@ function shouldUseCurlErrorFallback(url: string, init: RequestInit): boolean {
  */
 export class HttpFetcher implements Fetcher {
   private readonly userAgent: string;
+  private readonly timeoutMs: number;
 
   /**
    * @description 创建新的 HTTP 获取器。
    * @param userAgent 请求头里使用的 User-Agent。
+   * @param timeoutMs 单次原生 fetch 超时毫秒数。
    */
-  constructor(userAgent = 'devdocs-node/0.1.0') {
+  constructor(userAgent = 'devdocs-node/0.1.0', timeoutMs = DEFAULT_FETCH_TIMEOUT_MS) {
     this.userAgent = userAgent;
+    this.timeoutMs = timeoutMs;
   }
 
   /**
@@ -79,11 +83,17 @@ export class HttpFetcher implements Fetcher {
     headers.set('user-agent', this.userAgent);
 
     let response: Response;
+    const controller = init.signal ? undefined : new AbortController();
+    const timeout =
+      controller && this.timeoutMs > 0
+        ? setTimeout(() => controller.abort(), this.timeoutMs)
+        : undefined;
 
     try {
       response = await fetch(url, {
         ...init,
-        headers
+        headers,
+        signal: init.signal ?? controller?.signal
       });
     } catch (error) {
       if (shouldUseCurlErrorFallback(url, init)) {
@@ -91,6 +101,10 @@ export class HttpFetcher implements Fetcher {
       }
 
       throw error;
+    } finally {
+      if (timeout) {
+        clearTimeout(timeout);
+      }
     }
 
     if (response.ok) {
