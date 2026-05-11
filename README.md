@@ -95,6 +95,7 @@ pnpm docs:check-updates -- react babel --format=markdown
 | `jquerymobile` | jQuery Mobile | `https://api.jquerymobile.com/` |
 | `jqueryui` | jQuery UI | `https://api.jqueryui.com/` |
 | `koa` | Koa | `https://github.com/koajs/koa/blob/v3.0.0/docs/` |
+| `kubernetes` | Kubernetes | `https://kubernetes.io/docs/reference/kubernetes-api/` |
 | `lodash` | lodash | `https://lodash.com/docs/4.18.1/` |
 | `man` | Linux man pages | `https://man7.org/linux/man-pages/` |
 | `mdn-css` | MDN CSS Reference | `https://developer.mozilla.org/en-US/docs/Web/CSS/` |
