@@ -95,6 +95,7 @@ pnpm docs:check-updates -- react babel --format=markdown
 | `htmx` | htmx | `https://htmx.org/` |
 | `http` | HTTP | `https://developer.mozilla.org/en-US/docs/Web/HTTP/` |
 | `jest` | Jest | `https://jestjs.io/docs/` |
+| `jq` | jq | `https://jqlang.org/manual/v1.7/` |
 | `jquery` | jQuery | `https://api.jquery.com/` |
 | `jquerymobile` | jQuery Mobile | `https://api.jquerymobile.com/` |
 | `jqueryui` | jQuery UI | `https://api.jqueryui.com/` |
