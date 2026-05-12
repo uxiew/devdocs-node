@@ -23,6 +23,7 @@ import { htmxDefinition } from './htmx.js';
 import { httpDefinition } from './http.js';
 import { jestDefinition } from './jest.js';
 import { jqDefinition } from './jq.js';
+import { jsdocDefinition } from './jsdoc.js';
 import { jqueryDefinition, jqueryMobileDefinition, jqueryUiDefinition } from './jquery.js';
 import { koaDefinition } from './koa.js';
 import { kubernetesDefinition } from './kubernetes.js';
@@ -94,6 +95,7 @@ const docs = new Map<string, DocDefinition>(
     httpDefinition,
     jestDefinition,
     jqDefinition,
+    jsdocDefinition,
     jqueryDefinition,
     jqueryMobileDefinition,
     jqueryUiDefinition,
