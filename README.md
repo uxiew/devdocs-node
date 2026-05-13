@@ -128,6 +128,9 @@ pnpm docs:check-updates -- react babel --format=markdown
 | `rust` | Rust | `https://doc.rust-lang.org/` |
 | `rxjs` | RxJS | `https://rxjs.dev/` |
 | `sass` | Sass | `https://sass-lang.com/documentation/` |
+| `socketio` | Socket.IO | `https://socket.io/docs/v4/` |
+| `socketio~3` | Socket.IO | `https://socket.io/docs/v3/` |
+| `socketio~2` | Socket.IO | `https://socket.io/docs/v2/` |
 | `sqlite` | SQLite | `https://sqlite.org/` |
 | `svelte` | Svelte | `https://svelte.dev/docs/svelte/` |
 | `tailwindcss` | Tailwind CSS | `https://tailwindcss.com/docs/` |

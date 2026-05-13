@@ -39,6 +39,7 @@
 - [x] 迁移 jq 单页 manual，覆盖原版 `UrlScraper` 的 `main` 主体、二级 section entries、collapse 示例展开与 GitHub release 版本解析。
 - [x] 迁移 JSDoc 文档，覆盖原版 `UrlScraper` 的 `article` 主体、about/plugins/howto/tags 分类、figure/pre 清洗与 npm 版本解析。
 - [x] 迁移 Zsh 手册，覆盖原版 `UrlScraper` 的 split HTML manual、texinfo 编号清理、章节/函数 entries、索引页 skip 与版本解析。
+- [x] 迁移 Socket.IO 文档，覆盖原版 v4/v3/v2 Docusaurus、Guides/Events/API entries、token-line 代码块清洗与 npm 版本解析。
 - [x] 迁移 Lodash 单页文档，覆盖 toc entries、包装节点解包与示例代码清洗。
 - [x] 迁移 Express 复杂文档，压测多入口、API 根页、自定义 pathResolver 与额外 entries。
 - [x] 迁移 Webpack 复杂文档，压测 Concepts/Guides/API/Configuration/Loaders/Plugins 多分区抓取、导航过滤与 heading entries。
@@ -85,7 +86,7 @@
 - [x] 迁移 Angular 文档，压测当前 angular.dev v18+ 路由、导航链接发现、API/CLI/Guide 分类、Shiki 代码块、CLI option 清理与真实 summary。
 - [x] 迁移 Kubernetes API reference，压测 Docsy `.td-content`、API 作用域链接发现、breadcrumb 类型、对象 h2 entries、Operations 清理与当前版本压测。
 - 对 VitePress/MkDocs/Sphinx/mdBook/rustdoc/MDN family/godoc 等站点类型，只在出现重复需求后沉淀 shared helper。
-- 复杂 scraper 压测结论：当前 rule-based 架构能承载 Express、Webpack、Node.js、Python、Rust、MDN family、Go/godoc、FastAPI/MkDocs、Django/Sphinx、Docusaurus/Starlight、GitHub Markdown、GitHub Pages、cppreference、man pages、npm/Bun/htmx/Jest/Axios/esbuild/jq/JSDoc/Zsh、Next.js/nginx/Tailwind CSS、Git manpage、SQLite、PostgreSQL、DuckDB、Redis 命令文档、Svelte sidebar 文档、Three.js API/manual 文档、Bootstrap v5 sidebar 文档、Docker 多入口产品文档、jQuery family WordPress API 文档、PHP Manual 超大手册、Ruby/RDoc 文档、Rails RDoc + Guides 混合文档、Angular v18+ 现代预渲染文档、Kubernetes Docsy API reference 这类多入口/多分区/复杂 API/Sphinx/mdBook/rustdoc/RDoc/MDN/本地源/静态 HTML/SPA 预渲染/现代框架文档/命令手册/数据库手册/旧式 API 站点；RxJS 证明必要时也可用自定义 `DocDefinition` 承载 JSON 入口；es-toolkit/date-fns 证明 FileScraper 型 Markdown/JSDoc 仓库可通过 Git tree、raw Markdown、npm package metadata 映射承载；`rewriteInternalLinks` 已支持传入自定义 pathResolver 并跳过残缺 href，后续复杂文档无需再复制内部链接重写逻辑。
+- 复杂 scraper 压测结论：当前 rule-based 架构能承载 Express、Webpack、Node.js、Python、Rust、MDN family、Go/godoc、FastAPI/MkDocs、Django/Sphinx、Docusaurus/Starlight、GitHub Markdown、GitHub Pages、cppreference、man pages、npm/Bun/htmx/Jest/Axios/esbuild/jq/JSDoc/Zsh/Socket.IO、Next.js/nginx/Tailwind CSS、Git manpage、SQLite、PostgreSQL、DuckDB、Redis 命令文档、Svelte sidebar 文档、Three.js API/manual 文档、Bootstrap v5 sidebar 文档、Docker 多入口产品文档、jQuery family WordPress API 文档、PHP Manual 超大手册、Ruby/RDoc 文档、Rails RDoc + Guides 混合文档、Angular v18+ 现代预渲染文档、Kubernetes Docsy API reference 这类多入口/多分区/复杂 API/Sphinx/mdBook/rustdoc/RDoc/MDN/本地源/静态 HTML/SPA 预渲染/现代框架文档/命令手册/数据库手册/旧式 API 站点；RxJS 证明必要时也可用自定义 `DocDefinition` 承载 JSON 入口；es-toolkit/date-fns 证明 FileScraper 型 Markdown/JSDoc 仓库可通过 Git tree、raw Markdown、npm package metadata 映射承载；`rewriteInternalLinks` 已支持传入自定义 pathResolver 并跳过残缺 href，后续复杂文档无需再复制内部链接重写逻辑。
 
 ### P3：发布产物链路
 
