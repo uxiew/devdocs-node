@@ -57,6 +57,7 @@ import { viteDefinition, viteVersionedDefinitions } from './vite.js';
 import { vitestDefinition, vitestVersionedDefinitions } from './vitest.js';
 import { vueUseDefinition } from './vueuse.js';
 import { webpackDefinition } from './webpack.js';
+import { zshDefinition } from './zsh.js';
 
 export type DocRegistryEntry = DocDefinition | DocDefinition[];
 
@@ -137,7 +138,8 @@ const docs = new Map<string, DocDefinition>(
     vitestDefinition,
     vitestVersionedDefinitions,
     vueUseDefinition,
-    webpackDefinition
+    webpackDefinition,
+    zshDefinition
   ]).map((doc) => [doc.id, doc])
 );
 
