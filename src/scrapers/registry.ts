@@ -12,6 +12,7 @@ import { denoDefinition } from './deno.js';
 import { djangoDefinition } from './django.js';
 import { dockerDefinition } from './docker.js';
 import { duckDbDefinition } from './duckdb.js';
+import { electronDefinition } from './electron.js';
 import { eslintDefinition } from './eslint.js';
 import { esbuildDefinition } from './esbuild.js';
 import { esToolkitDefinition } from './es-toolkit.js';
@@ -87,6 +88,7 @@ const docs = new Map<string, DocDefinition>(
     djangoDefinition,
     dockerDefinition,
     duckDbDefinition,
+    electronDefinition,
     eslintDefinition,
     esbuildDefinition,
     esToolkitDefinition,
