@@ -144,6 +144,7 @@ pnpm docs:check-updates -- react babel --format=markdown
 | `vitest~2` | Vitest | `https://v2.vitest.dev/` |
 | `vueuse` | VueUse | `https://vueuse.org/` |
 | `webpack` | webpack | `https://webpack.js.org/` |
+| `zsh` | Zsh | `https://zsh.sourceforge.io/Doc/Release/` |
 
 ## 架构分层
 
