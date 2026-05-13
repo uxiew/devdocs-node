@@ -102,6 +102,9 @@ pnpm docs:check-updates -- react babel --format=markdown
 | `jqueryui` | jQuery UI | `https://api.jqueryui.com/` |
 | `koa` | Koa | `https://github.com/koajs/koa/blob/v3.0.0/docs/` |
 | `kubernetes` | Kubernetes | `https://kubernetes.io/docs/reference/kubernetes-api/` |
+| `lit` | Lit | `https://lit.dev/docs/` |
+| `lit~2` | Lit | `https://lit.dev/docs/v2/` |
+| `lit~1` | Lit | `https://lit.dev/docs/v1/` |
 | `lodash` | lodash | `https://lodash.com/docs/4.18.1/` |
 | `man` | Linux man pages | `https://man7.org/linux/man-pages/` |
 | `mdn-css` | MDN CSS Reference | `https://developer.mozilla.org/en-US/docs/Web/CSS/` |
