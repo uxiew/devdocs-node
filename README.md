@@ -85,6 +85,7 @@ pnpm docs:check-updates -- react babel --format=markdown
 | `django` | Django | `https://docs.djangoproject.com/en/6.0/` |
 | `docker` | Docker | `https://docs.docker.com/` |
 | `duckdb` | DuckDB | `https://duckdb.org/docs/current/` |
+| `electron` | Electron | `https://www.electronjs.org/docs/latest` |
 | `eslint` | ESLint | `https://eslint.org/docs/latest/` |
 | `esbuild` | esbuild | `https://esbuild.github.io/` |
 | `es-toolkit` | es-toolkit | `https://raw.githubusercontent.com/toss/es-toolkit/v1.45.1/docs/` |
