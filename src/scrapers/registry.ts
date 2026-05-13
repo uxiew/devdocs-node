@@ -48,6 +48,7 @@ import { rubyDefinition } from './ruby.js';
 import { rustDefinition } from './rust.js';
 import { rxjsDefinition } from './rxjs.js';
 import { sassDefinition } from './sass.js';
+import { socketIoDefinition, socketIoVersionedDefinitions } from './socketio.js';
 import { sqliteDefinition } from './sqlite.js';
 import { svelteDefinition } from './svelte.js';
 import { tailwindCssDefinition } from './tailwindcss.js';
@@ -128,6 +129,8 @@ const docs = new Map<string, DocDefinition>(
     rustDefinition,
     rxjsDefinition,
     sassDefinition,
+    socketIoDefinition,
+    socketIoVersionedDefinitions,
     sqliteDefinition,
     svelteDefinition,
     tailwindCssDefinition,
