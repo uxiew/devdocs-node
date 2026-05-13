@@ -27,6 +27,7 @@ import { jsdocDefinition } from './jsdoc.js';
 import { jqueryDefinition, jqueryMobileDefinition, jqueryUiDefinition } from './jquery.js';
 import { koaDefinition } from './koa.js';
 import { kubernetesDefinition } from './kubernetes.js';
+import { litDefinition, litVersionedDefinitions } from './lit.js';
 import { lodashDefinition } from './lodash.js';
 import { manDefinition } from './man.js';
 import { mdnJavascriptDefinition } from './mdn-javascript.js';
@@ -103,6 +104,8 @@ const docs = new Map<string, DocDefinition>(
     jqueryUiDefinition,
     koaDefinition,
     kubernetesDefinition,
+    litDefinition,
+    litVersionedDefinitions,
     lodashDefinition,
     manDefinition,
     mdnCssDefinition,
