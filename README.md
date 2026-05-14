@@ -79,6 +79,7 @@ pnpm docs:check-updates -- react babel --format=markdown
 | `bootstrap` | Bootstrap | `https://getbootstrap.com/docs/5.3/` |
 | `bun` | Bun | `https://bun.com/docs/` |
 | `c` | C | `https://en.cppreference.com/w/c/` |
+| `couchdb` | CouchDB | `https://docs.couchdb.org/en/3.5.1/` |
 | `dart` | Dart | `https://api.dart.dev/stable/2.18.5/` |
 | `date-fns` | date-fns | `https://date-fns.org/v2.29.2/docs/` |
 | `deno` | Deno | `https://docs.deno.com/` |
