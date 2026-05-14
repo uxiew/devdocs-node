@@ -47,6 +47,7 @@ import { pythonDefinition } from './python.js';
 import { railsDefinition } from './rails.js';
 import { reactDefinition } from './react.js';
 import { redisDefinition } from './redis.js';
+import { rethinkDbDefinition, rethinkDbVersionedDefinitions } from './rethinkdb.js';
 import { rubyDefinition } from './ruby.js';
 import { rustDefinition } from './rust.js';
 import { rxjsDefinition } from './rxjs.js';
@@ -132,6 +133,8 @@ const docs = new Map<string, DocDefinition>(
     railsDefinition,
     reactDefinition,
     redisDefinition,
+    rethinkDbDefinition,
+    rethinkDbVersionedDefinitions,
     rubyDefinition,
     rustDefinition,
     rxjsDefinition,
