@@ -1,6 +1,6 @@
 # 复杂文档迁移与采集验证记录
 
-> 最后更新：2026-05-12（Asia/Shanghai）
+> 最后更新：2026-05-14（Asia/Shanghai）
 
 本文记录近期按原版 `/Users/bing/Projects/devdocs` 迁移的复杂文档。这里的“验证”指已在本仓库添加可重复的 fixture 测试，覆盖入口发现、URL 归一、跳过规则、HTML 清洗、entries 生成、版本解析或 manifest 输出；真实网络全量抓取仍按 `docs:run --summary` / `docs:smoke` 分批执行。
 
@@ -19,7 +19,7 @@
 | C | 已迁移 | `src/scrapers/c.ts`，迁移 cppreference C path、关键词别名、navbar 类型和 C 代码块清理 | `lib/docs/scrapers/cppref/c.rb` + `lib/docs/filters/c/*` + `cppref/clean_html.rb` | `tests/c.test.ts` |
 | RxJS | 已迁移 | `src/scrapers/rxjs.ts`，直接消费 `generated/navigation.json` 和 `generated/docs/**.json`，还原 contents HTML | `lib/docs/scrapers/rxjs.rb` + `lib/docs/filters/rxjs/*` | `tests/rxjs.test.ts` |
 | Linux man pages | 已迁移 | `src/scrapers/man.ts`，从 `dir_by_project.html` 构建 page→project type 映射并抓取 manN 页面 | `lib/docs/scrapers/man.rb` + `lib/docs/filters/man/*` | `tests/man.test.ts` |
-| Koa | 已迁移 | `src/scrapers/koa.ts`，保留 GitHub Markdown docs、API 根页降级标题、API 小节 entries | `lib/docs/scrapers/koa.rb` + `lib/docs/filters/koa/*` | `tests/koa.test.ts` |
+| Koa | 已迁移 | `src/scrapers/koa.ts`，保留 GitHub Markdown docs、API 根页降级标题、当前 GitHub heading anchor 归一与 API 小节 entries | `lib/docs/scrapers/koa.rb` + `lib/docs/filters/koa/*` | `tests/koa.test.ts`；真实 `pnpm docs:run -- koa .artifacts-koa-check --summary --page-concurrency=8 --cache-max-age-ms=86400000` 通过，10 页/104 entries |
 | Playwright | 已迁移 | `src/scrapers/playwright.ts`，保留 Docusaurus markdown、token-line 代码块、API 类型与 heading entries | `lib/docs/scrapers/playwright.rb` + `lib/docs/filters/playwright/*` | `tests/playwright.test.ts` |
 | Bun | 已迁移 | `src/scrapers/bun.ts`，保留 `#content-area` 主体、code-block/code-group 清洗、runtime/pm CLI heading entries 与 project/feedback skip | `lib/docs/scrapers/bun.rb` + `lib/docs/filters/bun/*` | `tests/bun.test.ts` |
 | htmx | 已迁移 | `src/scrapers/htmx.ts`，保留 `.content` 主体、trailing slash URL、attributes/events 类型与 `h3 code` entries | `lib/docs/scrapers/htmx.rb` + `lib/docs/filters/htmx/*` | `tests/htmx.test.ts` |
@@ -90,6 +90,7 @@
 - 2026-05-13 新迁移并压测 Electron：`pnpm docs:run -- electron .artifacts-electron --summary --page-concurrency=8 --cache-max-age-ms=86400000` 通过，269 页 / 1573 entries / 0 failures；对照原版 `electron.rb` 与 `electron/entries`、`electron/clean_html`，保留 Docusaurus `.markdown` 主体、API code heading entries、Object/API/Guides 分类、`api/web-view-tag` 路径替换与 `history` skip。
 - 2026-05-14 新迁移并压测 CouchDB：`pnpm docs:run -- couchdb .artifacts-couchdb --summary --page-concurrency=4 --cache-max-age-ms=86400000` 通过，59 页 / 96 entries / 0 failures；对照原版 `couchdb.rb` 与 `couchdb/entries`、`couchdb/clean_html`，保留 Sphinx `articleBody` 主体、分区 only patterns、section entries、`sig-name` 转 code、bash/javascript 代码块语言与官网版本解析。
 - 2026-05-14 新迁移并压测 RethinkDB：`pnpm docs:run -- rethinkdb .artifacts-rethinkdb --summary --page-concurrency=8 --cache-max-age-ms=86400000` 通过，231 页 / 232 entries / 0 failures；`pnpm docs:run-many -- .artifacts-rethinkdb-versions rethinkdb~ruby rethinkdb~python rethinkdb~java --summary --doc-concurrency=1 --page-concurrency=8 --cache-max-age-ms=86400000` 通过，864 页 / 885 entries / 0 failures；对照原版 `rethinkdb.rb` 与 `rethinkdb/entries`、`rethinkdb/clean_html`，保留四语言、多语言 URL 修正、API 别名 entries、旧版 HTML 清洗，并跳过 live stale 404 links。
+- 2026-05-14 复压 Koa：`pnpm docs:run -- koa .artifacts-koa-check --summary --page-concurrency=8 --cache-max-age-ms=86400000` 通过，10 页 / 104 entries / 0 failures；压测中发现当前 GitHub Markdown DOM 将 heading id 放在相邻 `a.anchor` 上，已按原版 `koa/entries` 的 heading 采集语义归一到 heading id。
 - `createRuleBasedDocDefinition` 能覆盖大多数 HTML 文档：Astro、Deno、Dart、Sass、C、man pages、Koa、Playwright、Bun、htmx、Jest、jq、JSDoc、Zsh、Socket.IO、Lit、Electron、Axios、esbuild、Puppeteer、npm、Next.js、nginx、Tailwind CSS、Git、SQLite、PostgreSQL、DuckDB、Redis、CouchDB、RethinkDB、Svelte、Three.js、Bootstrap、Docker、jQuery family、PHP Manual、Ruby/Rails RDoc、Angular v18+ docs、Kubernetes API reference。
 - 对非 HTML 入口，仍可直接实现 `DocDefinition`：RxJS 用自定义 `discoverLinks` + `transform` 处理 JSON 入口。
 - 新文档作者只需补齐 4 类局部规则：`canonicalizeUrl`、`shouldVisit`、`cleanHtml`、entries 解析；公共能力先复用 `html-core` 与 shared link helper。
