@@ -129,6 +129,10 @@ pnpm docs:check-updates -- react babel --format=markdown
 | `rails` | Ruby on Rails | `https://api.rubyonrails.org/` |
 | `react` | React | `https://reactjs.org/docs/` |
 | `redis` | Redis | `https://redis.io/docs/latest/commands/` |
+| `rethinkdb` | RethinkDB | `https://rethinkdb.com/` |
+| `rethinkdb~ruby` | RethinkDB | `https://rethinkdb.com/` |
+| `rethinkdb~python` | RethinkDB | `https://rethinkdb.com/` |
+| `rethinkdb~java` | RethinkDB | `https://rethinkdb.com/` |
 | `ruby` | Ruby | `https://docs.ruby-lang.org/en/4.0/` |
 | `rust` | Rust | `https://doc.rust-lang.org/` |
 | `rxjs` | RxJS | `https://rxjs.dev/` |
