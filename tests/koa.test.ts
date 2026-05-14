@@ -28,6 +28,22 @@ function createKoaPage(body: string): string {
   return `<html><body><article class="markdown-body">${body}</article></body></html>`;
 }
 
+/**
+ * @description 创建当前 GitHub Markdown heading DOM，id 位于相邻 anchor 而非 heading。
+ * @param level 标题等级。
+ * @param text 标题文本。
+ * @param fragment GitHub 生成的 hash 片段。
+ * @returns GitHub Markdown heading HTML。
+ */
+function createGithubHeading(level: number, text: string, fragment: string): string {
+  return [
+    '<div class="markdown-heading">',
+    `<h${level} class="heading-element">${text}</h${level}>`,
+    `<a id="user-content-${fragment}" class="anchor" href="#${fragment}">#</a>`,
+    '</div>'
+  ].join('');
+}
+
 afterEach(async () => {
   await Promise.all(tempDirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
 });
@@ -43,9 +59,9 @@ describe('koaDefinition', () => {
         createKoaPage(
           [
             '<h1>Koa</h1>',
-            '<h2 id="application">Application</h2>',
-            '<h2 id="appcontext">app.context</h2>',
-            '<h3 id="app-listen">app.listen(...)</h3>',
+            createGithubHeading(2, 'Application', 'application'),
+            createGithubHeading(2, 'app.context', 'appcontext'),
+            createGithubHeading(3, 'app.listen(...)', 'applisten'),
             '<a href="../error-handling.md">Error Handling</a>',
             '<a href="context.md">Context</a>'
           ].join('')
@@ -53,7 +69,7 @@ describe('koaDefinition', () => {
       ],
       [
         `${baseUrl}api/context.md`,
-        createKoaPage('<h1>Context</h1><h2 id="ctx-throw">ctx.throw(msg)</h2>')
+        createKoaPage(`<h1>Context</h1>${createGithubHeading(2, 'ctx.throw(msg)', 'ctxthrowmsg')}`)
       ],
       [
         `${baseUrl}api/request.md`,

@@ -41,6 +41,20 @@ function sanitizeKoaText(text: string): string {
 }
 
 /**
+ * @description 从当前 GitHub Markdown heading anchor 中解析稳定的 hash id。
+ * @param anchorId GitHub anchor 自身 id，例如 user-content-ctxthrowmsg。
+ * @param anchorHref GitHub anchor href，例如 #ctxthrowmsg。
+ * @returns 可用于标题元素的 hash id。
+ */
+function resolveKoaHeadingId(anchorId: string | undefined, anchorHref: string | undefined): string | undefined {
+  const hrefId = anchorHref?.trim().startsWith('#') ? anchorHref.trim().slice(1) : undefined;
+  const fallbackId = anchorId?.trim().replace(/^user-content-/u, '');
+  const id = hrefId || fallbackId;
+
+  return id || undefined;
+}
+
+/**
  * @description 将 Koa GitHub docs URL 转换为输出路径。
  * @param _doc 文档定义。
  * @param url 页面 URL。
@@ -103,6 +117,28 @@ function fixKoaHomePage(context: RuleBasedDocPageContext): void {
 }
 
 /**
+ * @description 兼容当前 GitHub Markdown DOM：heading 无 id，id 位于相邻 a.anchor。
+ * @param context 规则化页面上下文。
+ */
+function normalizeKoaMarkdownHeadingIds(context: RuleBasedDocPageContext): void {
+  context.container.find('.markdown-heading').each((_index, element) => {
+    const wrapper = context.$(element);
+    const heading = wrapper.children('h1, h2, h3, h4, h5, h6').first();
+
+    if (heading.length === 0 || heading.attr('id')) {
+      return;
+    }
+
+    const anchor = wrapper.children('a.anchor').first();
+    const id = resolveKoaHeadingId(anchor.attr('id'), anchor.attr('href'));
+
+    if (id) {
+      heading.attr('id', id);
+    }
+  });
+}
+
+/**
  * @description 清洗 Koa GitHub Markdown HTML。
  * @param context 规则化页面上下文。
  * @returns 清洗后的内容容器。
@@ -112,6 +148,7 @@ function cleanKoaContainer(context: RuleBasedDocPageContext) {
     fixKoaHomePage(context);
   }
 
+  normalizeKoaMarkdownHeadingIds(context);
   context.container.find('pre[data-language="shell"]').attr('data-language', 'bash');
   rewriteInternalLinks(context.$, context.doc, context.url, '.markdown-body a[href]', {
     pathResolver: getKoaPagePath
