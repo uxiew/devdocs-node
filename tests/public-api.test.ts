@@ -32,4 +32,49 @@ describe('public API surface', () => {
     expect(publicApi).not.toHaveProperty('createGenericHtmlTransform');
     expect(publicApi).not.toHaveProperty('createRemoveNodesFilter');
   });
+
+  it('retains the pre-snapshot runtime export set', () => {
+    expect(Object.keys(publicApi).sort()).toEqual([
+      'DEFAULT_BATCH_REPORT_FILE',
+      'DOCS_MANIFEST_FILENAME',
+      'FileArtifactWriter',
+      'FileSystemCacheStore',
+      'HttpFetcher',
+      'LocalFileFetcher',
+      'MemoryCacheStore',
+      'ResilientFetcher',
+      'applyProjectMarkdownRules',
+      'checkUpdates',
+      'collectInstalledDocMetas',
+      'compareVersions',
+      'createBatchDocRunSummary',
+      'createConsoleLogger',
+      'createDocRunSummary',
+      'createMarkdownConverter',
+      'createRuleBasedDocDefinition',
+      'createRuleBasedTransform',
+      'createVersionedDoc',
+      'createVersionedDocs',
+      'flattenDocDefinitions',
+      'formatUpdateReport',
+      'generateDocsManifest',
+      'getDocDefinition',
+      'getDocDefinitions',
+      'htmlToMarkdown',
+      'hydrateDocsWithManifest',
+      'listDocs',
+      'normalizeMarkdownOutput',
+      'readBatchRunReport',
+      'readDocMeta',
+      'readManifest',
+      'resolveBatchReportPath',
+      'runDoc',
+      'runDocs',
+      'selectFailedDocs',
+      'summarizeEntryTypes',
+      'toVersionSlug',
+      'validateDocRunSummary',
+      'writeBatchRunReport',
+    ]);
+  });
 });
