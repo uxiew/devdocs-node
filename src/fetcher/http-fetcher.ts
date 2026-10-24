@@ -63,7 +63,7 @@ export class HttpFetcher implements Fetcher {
       const headers = new Headers(init.headers);
       headers.set('user-agent', this.userAgent);
       const canFallback = canUseProcessTransport(url, init, headers);
-      if (canFallback && preferPython(url, init)) return await fetchWithPython(url, headers, signal);
+      if (canFallback && preferPython(url, init)) return await fetchWithPython(url, headers, signal, scope.remainingMs());
 
       let response: Response;
       try {
@@ -74,11 +74,11 @@ export class HttpFetcher implements Fetcher {
       } catch (error) {
         signal.throwIfAborted();
         if (canFallback && isPhpManualHost(url)) {
-          try { return await fetchWithCurl(url, headers, signal); }
+          try { return await fetchWithCurl(url, headers, signal, scope.remainingMs()); }
           catch { signal.throwIfAborted(); }
         }
         if (canFallback && isConnectionResetError(error)) {
-          try { return await fetchWithPython(url, headers, signal); }
+          try { return await fetchWithPython(url, headers, signal, scope.remainingMs()); }
           catch { signal.throwIfAborted(); }
         }
         throw error;
@@ -87,11 +87,11 @@ export class HttpFetcher implements Fetcher {
       const body = await readBody(response, signal);
       if (response.ok) return body;
       if (canFallback && response.status === 503 && response.headers.get('server')?.toLowerCase() === 'myracloud' && body.includes('<title>Security Check</title>')) {
-        return await fetchWithCurl(url, headers, signal);
+        return await fetchWithCurl(url, headers, signal, scope.remainingMs());
       }
       throw new Error(`Request failed: ${response.status} ${response.statusText}`);
     } catch (error) {
-      signal.throwIfAborted();
+      scope.remainingMs();
       throw error;
     } finally { scope.dispose(); }
   }

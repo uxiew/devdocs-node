@@ -1,6 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { createServer, type Server, type RequestListener } from 'node:http';
 import { HttpFetcher } from '../src/fetcher/http-fetcher.js';
+import { fetchWithCurl, fetchWithPython } from '../src/fetcher/process-transport.js';
 const base = 'https://example.com/docs/';
 const servers: Server[] = [];
 async function server(listener: RequestListener) {
@@ -163,4 +164,19 @@ it('never forwards credentials through a fallback with different redirect behavi
   vi.spyOn(globalThis, 'fetch').mockRejectedValue(error);
   await expect(new HttpFetcher('fixture', 2000).fetchText(url, { headers: { authorization: 'fixture-only' } })).rejects.toBe(error);
   expect(requests).toBe(0);
+});
+
+
+it.each(['python', 'curl'])('bounds the %s subprocess even without a parent abort timer', async transport => {
+  let closed = false;
+  const url = await server((_request, response) => {
+    response.writeHead(200); response.write('partial');
+    response.on('close', () => { closed = true; });
+  });
+  const controller = new AbortController();
+  const fetch = transport === 'python' ? fetchWithPython : fetchWithCurl;
+  await expect(fetch(url, new Headers({ 'user-agent': 'fixture' }), controller.signal, 100))
+    .rejects.toMatchObject({ name: 'TimeoutError' });
+  expect(controller.signal.aborted).toBe(false);
+  await vi.waitFor(() => expect(closed).toBe(true));
 });

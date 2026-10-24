@@ -34,19 +34,29 @@ async function runProcess(file: string, args: string[], input: string, signal: A
   } catch (error) {
     running.child.kill('SIGKILL');
     signal.throwIfAborted();
+    if (error instanceof Error && 'code' in error && (error.code === 28 || error.code === 124)) {
+      throw new DOMException('Transport timed out', 'TimeoutError');
+    }
     throw error;
   }
 }
 
-export function fetchWithCurl(url: string, headers: Headers, signal: AbortSignal): Promise<string> {
+export function fetchWithCurl(url: string, headers: Headers, signal: AbortSignal, timeoutMs: number): Promise<string> {
   const config = [...headers].map(([name, value]) => `header = ${JSON.stringify(`${name}: ${value}`)}`).join('\n');
   // 截止时间由共享 signal 控制，不在备用传输中重新计时或嵌套重试。
-  return runProcess('curl', ['-fsSL', '--compressed', '--max-redirs', '20', '--config', '-', '--', url], config + '\n', signal);
+  const deadline = timeoutMs > 0 ? ['--max-time', String(timeoutMs / 1000)] : [];
+  return runProcess('curl', ['-fsSL', '--compressed', '--max-redirs', '20', ...deadline, '--config', '-', '--', url], config + '\n', signal);
 }
 
-export function fetchWithPython(url: string, headers: Headers, signal: AbortSignal): Promise<string> {
+export function fetchWithPython(url: string, headers: Headers, signal: AbortSignal, timeoutMs: number): Promise<string> {
+  // 子进程自身也保留剩余预算，避免只依赖父进程定时器而留下无界等待。
   const script = [
-    'import json, sys, urllib.request',
+    'import json, os, sys, threading, urllib.request',
+    'timeout = float(sys.argv[2])',
+    'if timeout > 0:',
+    '    watchdog = threading.Timer(timeout, lambda: os._exit(124))',
+    '    watchdog.daemon = True',
+    '    watchdog.start()',
     'headers = dict(json.load(sys.stdin))',
     'request = urllib.request.Request(sys.argv[1], headers=headers)',
     'with urllib.request.urlopen(request) as response:',
@@ -55,5 +65,5 @@ export function fetchWithPython(url: string, headers: Headers, signal: AbortSign
     '        if not chunk: break',
     '        sys.stdout.buffer.write(chunk)'
   ].join('\n');
-  return runProcess('python3', ['-c', script, url], JSON.stringify([...headers]), signal);
+  return runProcess('python3', ['-c', script, url, String(timeoutMs / 1000)], JSON.stringify([...headers]), signal);
 }

@@ -20,16 +20,23 @@ export function abortable<T>(operation: Promise<T>, signal?: AbortSignal | null,
 }
 
 /** 配置截止时间与调用方取消并存，结束后移除监听器和定时器。 */
-export function requestScope(caller: AbortSignal | null | undefined, timeoutMs: number): { signal: AbortSignal; dispose(): void } {
+export function requestScope(caller: AbortSignal | null | undefined, timeoutMs: number): { signal: AbortSignal; remainingMs(): number; dispose(): void } {
   const controller = new AbortController();
+  const started = performance.now();
+  const expire = () => controller.abort(new DOMException(`Request timed out after ${timeoutMs}ms`, 'TimeoutError'));
   const cancel = () => controller.abort(caller?.reason);
   if (caller?.aborted) cancel();
   else caller?.addEventListener('abort', cancel, { once: true });
   const timer = timeoutMs > 0
-    ? setTimeout(() => controller.abort(new DOMException(`Request timed out after ${timeoutMs}ms`, 'TimeoutError')), timeoutMs)
+    ? setTimeout(expire, timeoutMs)
     : undefined;
   return {
     signal: controller.signal,
+    remainingMs() {
+      if (timeoutMs > 0 && performance.now() - started >= timeoutMs && !controller.signal.aborted) expire();
+      controller.signal.throwIfAborted();
+      return timeoutMs > 0 ? Math.max(1, Math.ceil(timeoutMs - (performance.now() - started))) : 0;
+    },
     dispose() {
       if (timer !== undefined) clearTimeout(timer);
       caller?.removeEventListener('abort', cancel);
