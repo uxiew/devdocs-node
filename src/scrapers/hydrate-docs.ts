@@ -1,5 +1,7 @@
 import type { DocDefinition } from '../domain/contracts.js';
 import { readManifest } from '../storage/read-manifest.js';
+import { withCatalogLock } from '../storage/snapshots/lock.js';
+import { readCommittedSnapshot } from '../storage/snapshots/receipt.js';
 
 /**
  * @description 用产物 manifest 回填文档定义的当前版本。
@@ -14,12 +16,13 @@ export async function hydrateDocsWithManifest(
   const hydratedDocs: DocDefinition[] = [];
 
   for (const doc of docs) {
-    const manifest = await readManifest(outputDir, doc.id);
-
-    hydratedDocs.push({
-      ...doc,
-      currentVersion: manifest?.version ?? doc.currentVersion
+    const installedVersion = await withCatalogLock(outputDir, async () => {
+      const manifest = await readManifest(outputDir, doc.id);
+      if (!manifest?.sourceVersionOrigin) return undefined;
+      const snapshot = await readCommittedSnapshot(outputDir, doc.id);
+      return snapshot && snapshot.buildId === manifest.buildId ? manifest.sourceVersion : undefined;
     });
+    hydratedDocs.push({ ...doc, currentVersion: installedVersion ?? doc.currentVersion });
   }
 
   return hydratedDocs;

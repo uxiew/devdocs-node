@@ -50,6 +50,10 @@ async function validateContent(root: string, docId: string, buildId: string, fil
   ]);
   if (!manifest || !meta || !index || manifest.id !== docId || manifest.buildId !== buildId ||
       manifest.pageCount <= 0 || manifest.entryCount !== index.length) throw new Error(`Incomplete snapshot: ${docId}`);
+  if (manifest.sourceVersionOrigin !== undefined &&
+      (manifest.sourceVersion !== manifest.version || manifest.sourceVersion !== meta.release)) {
+    throw new Error(`Snapshot source version mismatch: ${docId}`);
+  }
   const html = Object.keys(files).filter(name => name.startsWith('pages/') && name.endsWith('.html'));
   if (html.length !== manifest.pageCount || html.some(name =>
     !files[name.slice(0, -5) + '.md'] || !files[name.slice(0, -5) + '.sections.json'])) {

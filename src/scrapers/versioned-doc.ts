@@ -42,6 +42,10 @@ export function createVersionedDoc(
   return {
     ...baseDoc,
     ...variant,
+    sourceVersion: variant.sourceVersion ?? fixedRelease ?? baseDoc.sourceVersion,
+    currentVersion: variant.currentVersion ?? fixedRelease ?? baseDoc.currentVersion,
+    resolveSourceVersion: variant.resolveSourceVersion ?? (fixedRelease ? undefined : baseDoc.resolveSourceVersion),
+    resolveLatestVersion: variant.resolveLatestVersion ?? variant.resolveVersion ?? baseDoc.resolveLatestVersion ?? baseDoc.resolveVersion,
     resolveVersion:
       variant.resolveVersion ??
       (fixedRelease ? async () => fixedRelease : baseDoc.resolveVersion),

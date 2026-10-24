@@ -276,6 +276,7 @@ export function createMdnReferenceDefinition(options: MdnReferenceDefinitionOpti
     canonicalizeUrl: (url) => canonicalizeMdnUrl(url, options),
     shouldVisit: (url, referrer) => shouldVisitMdnUrl(url, referrer, options),
     discoverLinkSelector: MDN_LINK_SELECTORS,
+    resolveSourceVersion: (fetcher) => resolveMdnVersionFromPage(fetcher, startUrls[0]!),
     resolveVersion: (fetcher) => resolveMdnVersionFromPage(fetcher, startUrls[0]!, options.currentVersion),
     htmlFilters: [
       createRemoveNodesFilter(

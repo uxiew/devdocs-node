@@ -1,5 +1,6 @@
 import { load } from 'cheerio';
 import { summarizeEntryTypes } from './entry-summary.js';
+import { resolveSourceVersion } from './source-version.js';
 import { validateRelativePath } from '../storage/safe-path.js';
 import type {
   ArtifactWriter,
@@ -109,7 +110,8 @@ export class CrawlRunner {
     let discoveredCount = 0;
     let dbSize = 0;
 
-    const version = await this.doc.resolveVersion?.(this.fetcher);
+    const source = await resolveSourceVersion(this.doc, this.fetcher);
+    const version = source.version;
 
     const processPage = async (url: string): Promise<void> => {
       visitedCount += 1;
@@ -335,6 +337,8 @@ export class CrawlRunner {
         name: this.doc.name,
         baseUrl: this.doc.baseUrl,
         version,
+        sourceVersion: version,
+        sourceVersionOrigin: source.origin,
         attribution: this.doc.attribution,
         generatedAt: new Date().toISOString(),
         pageCount,
@@ -354,7 +358,7 @@ export class CrawlRunner {
         type: this.doc.type,
         version: this.doc.version,
         attribution: this.doc.attribution,
-        release: version ?? this.doc.currentVersion ?? this.doc.release,
+        release: version,
         mtime: Math.floor(Date.now() / 1000),
         db_size: dbSize,
         links: this.doc.links,

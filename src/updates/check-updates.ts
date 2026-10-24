@@ -130,19 +130,20 @@ async function checkDocUpdate(
     };
   }
 
-  if (!doc.resolveVersion) {
+  const resolveLatest = doc.resolveLatestVersion ?? doc.resolveVersion;
+  if (!resolveLatest) {
     return {
       docId: doc.id,
       name: doc.name,
       currentVersion: doc.currentVersion,
       status: 'Untracked',
-      reason: 'resolveVersion not implemented'
+      reason: 'latest version resolver not implemented'
     };
   }
 
   try {
     logger?.info('Checking updates', { docId: doc.id });
-    const latestVersion = await doc.resolveVersion(fetcher);
+    const latestVersion = await resolveLatest.call(doc, fetcher);
 
     if (!latestVersion) {
       return {

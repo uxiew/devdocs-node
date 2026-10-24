@@ -488,6 +488,7 @@ export const pythonDefinition: DocDefinition = createRuleBasedDocDefinition({
   canonicalizeUrl: canonicalizePythonUrl,
   shouldVisit: shouldVisitPythonUrl,
   discoverLinkSelector: '.body a[href]',
+  resolveSourceVersion: resolvePythonVersion,
   resolveVersion: resolvePythonVersion,
   transform: {
     container: '.body',

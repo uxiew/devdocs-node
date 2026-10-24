@@ -89,10 +89,13 @@ export interface StructuredContentOptions {
   includeHeadingContext?: boolean;
 }
 
-/**
- * @description 文档最终 manifest 结构。
- */
+/** 区分版本声明、来源观测和旧接口兼容结果。 */
+export type SourceVersionOrigin = 'configured' | 'observed' | 'legacy-resolver' | 'unknown';
+
+/** 文档最终 manifest；version 保留为 sourceVersion 的兼容别名。 */
 export interface ManifestArtifact {
+  sourceVersion?: string;
+  sourceVersionOrigin?: SourceVersionOrigin;
   /** 本地完整构建标识；旧产物可以没有此字段。 */
   buildId?: string;
   id: string;
@@ -364,6 +367,11 @@ export interface DocDefinition {
     home?: string;
     code?: string;
   };
+  /** 来源版本优先于更新检查基线；固定版本不访问 latest。 */
+  sourceVersion?: string;
+  resolveSourceVersion?: (fetcher: Fetcher) => Promise<string | undefined>;
+  resolveLatestVersion?: (fetcher: Fetcher) => Promise<string | undefined>;
+  /** 兼容旧定义；更新检查作为 latest 别名，无任何版本声明的旧定义保留原构建回调。 */
   resolveVersion?: (fetcher: Fetcher) => Promise<string | undefined>;
   processResponse?: (context: RawPageContext) => Promise<boolean> | boolean;
   preParse?: (context: RawPageContext) => Promise<string> | string;

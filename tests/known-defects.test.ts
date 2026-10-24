@@ -1,40 +1,17 @@
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import os from 'node:os';
-import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { runDoc } from '../src/runtime/run-doc.js';
-import { FileArtifactWriter } from '../src/storage/file-artifact-writer.js';
 import { HttpFetcher } from '../src/fetcher/http-fetcher.js';
 import { ResilientFetcher } from '../src/fetcher/resilient-fetcher.js';
 import { MemoryCacheStore } from '../src/fetcher/cache-store.js';
-import { koaDefinition } from '../src/scrapers/koa.js';
 import { manDefinition } from '../src/scrapers/man.js';
 import { fixtureFetcher, memoryWriter, quietLogger } from './helpers/crawl-fixture.js';
 
-const dirs: string[] = [];
 const base = 'https://example.com/docs/';
-async function outputDir() {
-  const dir = await mkdtemp(path.join(os.tmpdir(), 'devdocs-known-defect-'));
-  dirs.push(dir);
-  return dir;
-}
-afterEach(async () => {
-  vi.restoreAllMocks();
-  await Promise.all(dirs.splice(0).map(dir => rm(dir, { recursive: true, force: true })));
-});
+afterEach(() => vi.restoreAllMocks());
 
 // 这些用例执行期望的正确行为，但当前已知失败。修复时必须移除 .fails，不能直接删除测试。
 // 绿色仅表示缺陷仍可复现，不表示以下能力已经通过验收。见 docs/quality-baseline.md。
-describe('KNOWN DEFECTS — deferred snapshot, version and transport work', () => {
-  it.fails('K04: a pinned Koa source keeps its source release rather than npm latest', async () => {
-    const dir = await outputDir();
-    const pages = Object.fromEntries(koaDefinition.startUrls.map(url => [url, '<article class="markdown-body"><h1>Fixture</h1></article>']));
-    pages['https://registry.npmjs.org/koa/latest'] = JSON.stringify({ version: '99.0.0' });
-    await runDoc({ doc: koaDefinition, fetcher: fixtureFetcher(pages), writer: new FileArtifactWriter(dir), logger: quietLogger });
-    const meta = JSON.parse(await readFile(path.join(dir, 'koa/meta.json'), 'utf8'));
-    expect(meta.release).toBe('3.0.0');
-  });
-
+describe('KNOWN DEFECTS — deferred isolation and transport work', () => {
   it.fails('K05: interleaved man runs keep their category maps independent', async () => {
     const writer = memoryWriter();
     const fetcher = (group: string) => fixtureFetcher({

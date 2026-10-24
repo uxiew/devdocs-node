@@ -452,6 +452,7 @@ export const rxjsDefinition: DocDefinition = {
   canonicalizeUrl: canonicalizeRxjsUrl,
   shouldVisit: shouldVisitRxjsUrl,
   discoverLinks: discoverRxjsLinks,
+  resolveSourceVersion: resolveRxjsVersion,
   resolveVersion: resolveRxjsVersion,
   transform: transformRxjsPage
 };

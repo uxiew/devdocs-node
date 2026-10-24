@@ -22,7 +22,7 @@ afterEach(async () => {
 });
 
 describe('hydrateDocsWithManifest', () => {
-  it('should fill currentVersion from manifest when available', async () => {
+  it('should not trust unverified legacy manifest versions', async () => {
     const outputDir = await createTempDir();
     const docId = 'babel';
     const manifestDir = path.join(outputDir, docId);
@@ -52,6 +52,6 @@ describe('hydrateDocsWithManifest', () => {
     ];
 
     const hydrated = await hydrateDocsWithManifest(docs, outputDir);
-    expect(hydrated[0]?.currentVersion).toBe('7.29.2');
+    expect(hydrated[0]?.currentVersion).toBeUndefined();
   });
 });

@@ -97,7 +97,7 @@ describe('lodashDefinition', () => {
     expect(report.pageCount).toBe(1);
     expect(report.failureCount).toBe(0);
     expect(fetchedUrls).toContain('https://lodash.com/docs/4.18.1/');
-    expect(fetchedUrls).toContain('https://lodash.com/docs/');
+    expect(fetchedUrls).not.toContain('https://lodash.com/docs/');
     expect(page).toContain('data-language="javascript"');
     expect(page).toContain('_.chunk');
     expect(page).toContain('_heading-links');

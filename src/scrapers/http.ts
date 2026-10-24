@@ -417,6 +417,7 @@ export const httpDefinition: DocDefinition = createRuleBasedDocDefinition({
   canonicalizeUrl: canonicalizeHttpUrl,
   shouldVisit: shouldVisitHttpUrl,
   discoverLinks: discoverHttpLinks,
+  resolveSourceVersion: resolveHttpVersion,
   resolveVersion: resolveHttpVersion,
   transform: {
     container: (context) => resolveHttpContainer({

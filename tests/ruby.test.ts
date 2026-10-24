@@ -188,6 +188,7 @@ describe('rubyDefinition', () => {
     expect(index).toContain('"type": "Syntax"');
     expect(index).toContain('"name": "$stdin"');
     expect(index).toContain('"type": "Globals"');
-    expect(manifest).toContain('"version": "4.0.1"');
+    expect(manifest).toContain('"version": "4.0.3"');
+    expect(manifest).toContain('"sourceVersionOrigin": "configured"');
   });
 });

@@ -68,12 +68,13 @@ describe('CLI outcomes through real child processes with offline fixtures', () =
     expect(JSON.parse(await readFile(path.join(dir, 'docs.json'), 'utf8'))).toHaveLength(1);
   });
 
-  it('saves a diagnostic report when version resolution fails before crawling', async () => {
+  it('builds pinned sources even when latest resolution is unavailable', async () => {
     const dir = await directory();
     const result = await execute('src/cli.ts', ['run', 'koa', dir, '--summary'], 'version-error');
-    expect(result.code).toBe(1);
+    expect(result.code, result.stderr).toBe(0);
     const saved = JSON.parse(await readFile(path.join(dir, 'koa/run-report.json'), 'utf8'));
-    expect(saved.failures[0].message).toContain('synthetic version failure');
+    expect(saved.failureCount).toBe(0);
+    expect(JSON.parse(result.stdout).version).toBe('3.0.0');
   });
 
   it('records quality-only batch failures so resume-failed selects them', async () => {
