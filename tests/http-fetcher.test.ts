@@ -45,7 +45,7 @@ describe('HttpFetcher', () => {
 
     const fetcher = new HttpFetcher('devdocs-node-test', 25);
     const request = fetcher.fetchText('https://example.com/hung');
-    const expectation = expect(request).rejects.toThrow('The operation was aborted.');
+    const expectation = expect(request).rejects.toMatchObject({ name: 'TimeoutError' });
 
     expect(capturedSignal?.aborted).toBe(false);
     await vi.advanceTimersByTimeAsync(25);

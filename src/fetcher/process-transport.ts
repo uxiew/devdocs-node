@@ -1,0 +1,57 @@
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+const execFileAsync = promisify(execFile);
+const MAX_BUFFER = 20 * 1024 * 1024;
+
+/** 备用传输只接收能保持语义的普通 GET，其余 RequestInit 留给 native fetch。 */
+export function canUseProcessTransport(url: string, init: RequestInit, headers: Headers): boolean {
+  if ((init.method?.toUpperCase() ?? 'GET') !== 'GET' || init.body != null ||
+      (init.redirect !== undefined && init.redirect !== 'follow') || headers.has('accept-encoding')) return false;
+  const supported = new Set(['method', 'headers', 'signal', 'redirect']);
+  if (Object.entries(init).some(([key, value]) => value !== undefined && !(key === 'body' && value === null) && !supported.has(key))) return false;
+  try {
+    const parsed = new URL(url);
+    return ['http:', 'https:'].includes(parsed.protocol) && !parsed.username && !parsed.password;
+  } catch { return false; }
+}
+
+async function runProcess(file: string, args: string[], input: string, signal: AbortSignal): Promise<string> {
+  signal.throwIfAborted();
+  const running = execFileAsync(file, args, { encoding: 'utf8', maxBuffer: MAX_BUFFER, signal, killSignal: 'SIGKILL' });
+  // Header 经 stdin 传入，不放进可见的子进程参数；输入失败不能降级为缺失 Header 的请求。
+  const written = new Promise<void>((resolve, reject) => {
+    const stdin = running.child.stdin;
+    if (!stdin) { reject(new Error('Transport stdin unavailable')); return; }
+    stdin.once('error', reject);
+    stdin.end(input, resolve);
+  });
+  try {
+    const [result] = await Promise.all([running, written]);
+    signal.throwIfAborted();
+    return result.stdout;
+  } catch (error) {
+    running.child.kill('SIGKILL');
+    signal.throwIfAborted();
+    throw error;
+  }
+}
+
+export function fetchWithCurl(url: string, headers: Headers, signal: AbortSignal): Promise<string> {
+  const config = [...headers].map(([name, value]) => `header = ${JSON.stringify(`${name}: ${value}`)}`).join('\n');
+  // 截止时间由共享 signal 控制，不在备用传输中重新计时或嵌套重试。
+  return runProcess('curl', ['-fsSL', '--compressed', '--max-redirs', '20', '--config', '-', '--', url], config + '\n', signal);
+}
+
+export function fetchWithPython(url: string, headers: Headers, signal: AbortSignal): Promise<string> {
+  const script = [
+    'import json, sys, urllib.request',
+    'headers = dict(json.load(sys.stdin))',
+    'request = urllib.request.Request(sys.argv[1], headers=headers)',
+    'with urllib.request.urlopen(request) as response:',
+    '    while True:',
+    '        chunk = response.read(65536)',
+    '        if not chunk: break',
+    '        sys.stdout.buffer.write(chunk)'
+  ].join('\n');
+  return runProcess('python3', ['-c', script, url], JSON.stringify([...headers]), signal);
+}
