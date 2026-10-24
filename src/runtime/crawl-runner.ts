@@ -73,7 +73,10 @@ export class CrawlRunner {
     this.writer = options.writer;
     this.logger = options.logger;
     this.observer = options.observer;
-    this.maxConcurrency = Math.max(1, options.maxConcurrency ?? 4);
+    this.maxConcurrency = options.maxConcurrency ?? 4;
+    if (!Number.isInteger(this.maxConcurrency) || this.maxConcurrency < 1) {
+      throw new Error('maxConcurrency must be a positive integer');
+    }
     this.structuredOptions = options.structured ?? {};
   }
 
@@ -94,7 +97,7 @@ export class CrawlRunner {
     const startedAt = new Date().toISOString();
     const outputPaths: string[] = [];
     const entries: SearchEntry[] = [];
-    const queue = this.doc.startUrls.map((url) => canonicalizeDocUrl(this.doc, url));
+    const queue = [...new Set(this.doc.startUrls.map((url) => canonicalizeDocUrl(this.doc, url)))];
     const scheduled = new Set<string>(queue);
     const failures: RunReport['failures'] = [];
     let visitedCount = 0;
@@ -105,208 +108,210 @@ export class CrawlRunner {
 
     const version = await this.doc.resolveVersion?.(this.fetcher);
 
-    const worker = async (): Promise<void> => {
-      while (true) {
-        const url = queue.shift();
+    const processPage = async (url: string): Promise<void> => {
+      visitedCount += 1;
 
-        if (!url) {
-          return;
-        }
+      try {
+        await this.emit({
+          type: 'fetch:start',
+          docId: this.doc.id,
+          url
+        });
+        this.logger.info('Fetching page', { docId: this.doc.id, url });
+        const fetchedHtml = await this.fetcher.fetchText(url);
 
-        visitedCount += 1;
-
-        try {
-          await this.emit({
-            type: 'fetch:start',
-            docId: this.doc.id,
-            url
-          });
-          this.logger.info('Fetching page', { docId: this.doc.id, url });
-          const fetchedHtml = await this.fetcher.fetchText(url);
-
-          if (
-            !(await shouldProcessPage({
-              doc: this.doc,
-              url,
-              html: fetchedHtml
-            }))
-          ) {
-            skippedCount += 1;
-            await this.emit({
-              type: 'page:skipped',
-              docId: this.doc.id,
-              url,
-              reason: 'processResponse'
-            });
-            continue;
-          }
-
-          const html = await runPreParseHook({
+        if (
+          !(await shouldProcessPage({
             doc: this.doc,
             url,
             html: fetchedHtml
+          }))
+        ) {
+          skippedCount += 1;
+          await this.emit({
+            type: 'page:skipped',
+            docId: this.doc.id,
+            url,
+            reason: 'processResponse'
           });
-          /**
-           * 发现链接和转换页面必须使用两份独立 DOM：
-           * - discovery$ 保持接近原始/preParse 后 HTML，避免 htmlFilters 提前删掉待抓取链接
-           * - transform$ 专注页面清理与结构提取
-           */
-          const transform$ = load(html);
-          const discovery$ = load(html);
+          return;
+        }
 
-          await runDocHtmlFilters({
+        const html = await runPreParseHook({
+          doc: this.doc,
+          url,
+          html: fetchedHtml
+        });
+        /**
+         * 发现链接和转换页面必须使用两份独立 DOM：
+         * - discovery$ 保持接近原始/preParse 后 HTML，避免 htmlFilters 提前删掉待抓取链接
+         * - transform$ 专注页面清理与结构提取
+         */
+        const transform$ = load(html);
+        const discovery$ = load(html);
+
+        await runDocHtmlFilters({
+          doc: this.doc,
+          url,
+          html,
+          $: transform$
+        }, this.doc.htmlFilters);
+
+        const result = await this.doc.transform({
+          doc: this.doc,
+          url,
+          html,
+          $: transform$
+        });
+
+        if (!result) {
+          skippedCount += 1;
+          await this.emit({
+            type: 'page:skipped',
+            docId: this.doc.id,
+            url,
+            reason: 'transform'
+          });
+        } else {
+          const page = {
+            ...result.page,
+            html: await runDocTextFilters(this.doc, url, html, result.page)
+          };
+          const written = await writePageOutputArtifacts(
+            this.writer,
+            this.doc.id,
+            page,
+            this.structuredOptions
+          );
+          outputPaths.push(...written.outputPaths);
+          await this.emit({
+            type: 'page:written',
+            docId: this.doc.id,
+            url,
+            pagePath: page.path,
+            outputPaths: written.outputPaths,
+            entryCount: page.entries.length
+          });
+          entries.push(...page.entries);
+          pageCount += 1;
+          dbSize += Buffer.byteLength(page.html, 'utf8');
+        }
+
+        if (!this.doc.discoverLinks) {
+          for (const link of classifyDefaultDiscoveredLinks({
             doc: this.doc,
             url,
             html,
-            $: transform$
-          }, this.doc.htmlFilters);
-
-          const result = await this.doc.transform({
-            doc: this.doc,
-            url,
-            html,
-            $: transform$
-          });
-
-          if (!result) {
-            skippedCount += 1;
-            await this.emit({
-              type: 'page:skipped',
-              docId: this.doc.id,
-              url,
-              reason: 'transform'
-            });
-          } else {
-            const page = {
-              ...result.page,
-              html: await runDocTextFilters(this.doc, url, html, result.page)
-            };
-            const written = await writePageOutputArtifacts(
-              this.writer,
-              this.doc.id,
-              page,
-              this.structuredOptions
-            );
-            outputPaths.push(...written.outputPaths);
-            await this.emit({
-              type: 'page:written',
-              docId: this.doc.id,
-              url,
-              pagePath: page.path,
-              outputPaths: written.outputPaths,
-              entryCount: page.entries.length
-            });
-            entries.push(...page.entries);
-            pageCount += 1;
-            dbSize += Buffer.byteLength(page.html, 'utf8');
-          }
-
-          if (!this.doc.discoverLinks) {
-            for (const link of classifyDefaultDiscoveredLinks({
-              doc: this.doc,
-              url,
-              html,
-              $: discovery$
-            })) {
-              if (!link.accepted || !link.canonicalUrl) {
-                const skipReason =
-                  link.reason === 'accepted' ? 'shouldVisit' : link.reason;
-                await this.emit({
-                  type: 'queue:skip',
-                  docId: this.doc.id,
-                  url: link.resolvedUrl,
-                  referrer: url,
-                  reason: skipReason
-                });
-                continue;
-              }
-
-              if (scheduled.has(link.canonicalUrl)) {
-                await this.emit({
-                  type: 'queue:skip',
-                  docId: this.doc.id,
-                  url: link.canonicalUrl,
-                  referrer: url,
-                  reason: 'duplicateScheduled'
-                });
-                continue;
-              }
-
-              queue.push(link.canonicalUrl);
-              scheduled.add(link.canonicalUrl);
-              discoveredCount += 1;
+            $: discovery$
+          })) {
+            if (!link.accepted || !link.canonicalUrl) {
+              const skipReason =
+                link.reason === 'accepted' ? 'shouldVisit' : link.reason;
               await this.emit({
-                type: 'queue:add',
+                type: 'queue:skip',
+                docId: this.doc.id,
+                url: link.resolvedUrl,
+                referrer: url,
+                reason: skipReason
+              });
+              continue;
+            }
+
+            if (scheduled.has(link.canonicalUrl)) {
+              await this.emit({
+                type: 'queue:skip',
                 docId: this.doc.id,
                 url: link.canonicalUrl,
-                referrer: url
+                referrer: url,
+                reason: 'duplicateScheduled'
               });
+              continue;
             }
-          } else {
-            for (const discoveredUrl of await discoverDocLinks({
-              doc: this.doc,
-              url,
-              html,
-              $: discovery$
-            })) {
-              const candidateUrl = canonicalizeDocUrl(this.doc, discoveredUrl);
 
-              if (scheduled.has(candidateUrl)) {
-                await this.emit({
-                  type: 'queue:skip',
-                  docId: this.doc.id,
-                  url: candidateUrl,
-                  referrer: url,
-                  reason: 'duplicateScheduled'
-                });
-                continue;
-              }
+            queue.push(link.canonicalUrl);
+            scheduled.add(link.canonicalUrl);
+            discoveredCount += 1;
+            await this.emit({
+              type: 'queue:add',
+              docId: this.doc.id,
+              url: link.canonicalUrl,
+              referrer: url
+            });
+          }
+        } else {
+          for (const discoveredUrl of await discoverDocLinks({
+            doc: this.doc,
+            url,
+            html,
+            $: discovery$
+          })) {
+            const candidateUrl = canonicalizeDocUrl(this.doc, discoveredUrl);
 
-              if (!shouldVisitDocUrl(this.doc, candidateUrl, url)) {
-                await this.emit({
-                  type: 'queue:skip',
-                  docId: this.doc.id,
-                  url: candidateUrl,
-                  referrer: url,
-                  reason: 'shouldVisit'
-                });
-                continue;
-              }
-
-              queue.push(candidateUrl);
-              scheduled.add(candidateUrl);
-              discoveredCount += 1;
+            if (scheduled.has(candidateUrl)) {
               await this.emit({
-                type: 'queue:add',
+                type: 'queue:skip',
                 docId: this.doc.id,
                 url: candidateUrl,
-                referrer: url
+                referrer: url,
+                reason: 'duplicateScheduled'
               });
+              continue;
             }
+
+            if (!shouldVisitDocUrl(this.doc, candidateUrl, url)) {
+              await this.emit({
+                type: 'queue:skip',
+                docId: this.doc.id,
+                url: candidateUrl,
+                referrer: url,
+                reason: 'shouldVisit'
+              });
+              continue;
+            }
+
+            queue.push(candidateUrl);
+            scheduled.add(candidateUrl);
+            discoveredCount += 1;
+            await this.emit({
+              type: 'queue:add',
+              docId: this.doc.id,
+              url: candidateUrl,
+              referrer: url
+            });
           }
-        } catch (error) {
-          const message = error instanceof Error ? error.message : String(error);
-          failures.push({ url, message });
-          await this.emit({
-            type: 'fetch:error',
-            docId: this.doc.id,
-            url,
-            message
-          });
-          this.logger.warn('Failed to process page', {
-            docId: this.doc.id,
-            url,
-            error: message
-          });
         }
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        failures.push({ url, message });
+        await this.emit({
+          type: 'fetch:error',
+          docId: this.doc.id,
+          url,
+          message
+        });
+        this.logger.warn('Failed to process page', {
+          docId: this.doc.id,
+          url,
+          error: message
+        });
       }
     };
 
-    await Promise.all(
-      Array.from({
-        length: Math.min(this.maxConcurrency, Math.max(queue.length, 1))
-      }).map(() => worker())
-    );
+    // 队列暂时为空不代表完成；在途页面仍可能发现新链接。
+    const active = new Set<Promise<void>>();
+    try {
+      while (queue.length > 0 || active.size > 0) {
+        while (queue.length > 0 && active.size < this.maxConcurrency) {
+          const url = queue.shift()!;
+          const task = processPage(url).finally(() => active.delete(task));
+          active.add(task);
+        }
+        if (active.size > 0) await Promise.race(active);
+      }
+    } finally {
+      // hook 等不可恢复异常不能让调用已返回后还有任务继续写文件。
+      await Promise.allSettled(active);
+    }
 
     const dedupedEntries = dedupeEntries(entries);
     const indexPath = await this.writer.writeIndex(this.doc.id, dedupedEntries);
