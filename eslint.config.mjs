@@ -14,6 +14,10 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
+    files: ['scripts/**/*.mjs', 'scripts/**/*.ts'],
+    languageOptions: { globals: { ...globals.node, ...globals.es2022 } }
+  },
+  {
     files: ['src/**/*.ts', 'tests/**/*.ts', 'vitest.config.ts'],
     languageOptions: {
       ecmaVersion: 'latest',

@@ -20,7 +20,7 @@
     "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
     "build": "pnpm run clean && tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "lint": "eslint src tests vitest.config.ts",
+    "lint": "eslint src tests scripts vitest.config.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "pnpm run lint && pnpm run typecheck && pnpm run test",
@@ -31,7 +31,9 @@
     "docs:run-many": "node --import tsx src/cli.ts run-many",
     "docs:manifest": "node --import tsx src/cli.ts manifest",
     "docs:check-updates": "node --import tsx src/cli.ts check-updates",
-    "docs:smoke": "node --import tsx src/live-smoke.ts"
+    "docs:smoke": "node --import tsx src/live-smoke.ts",
+    "prepack": "pnpm run build",
+    "verify:package": "node scripts/verify-package.mjs"
   },
   "keywords": [
     "devdocs",
@@ -42,19 +44,27 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@types/turndown": "^5.0.6",
     "cheerio": "^1.0.0-rc.12",
+    "domhandler": "^5.0.3",
     "turndown": "^7.2.4",
     "turndown-plugin-gfm": "^1.0.2"
   },
   "devDependencies": {
     "@eslint/js": "^9.25.1",
     "@types/node": "^22.15.3",
-    "@types/turndown": "^5.0.6",
     "eslint": "^9.25.1",
     "globals": "^16.0.0",
     "tsx": "^4.19.4",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.30.1",
     "vitest": "^3.1.1"
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "engines": {
+    "node": ">=22"
   }
 }

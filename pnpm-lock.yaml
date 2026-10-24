@@ -8,9 +8,15 @@ importers:
 
   .:
     dependencies:
+      '@types/turndown':
+        specifier: ^5.0.6
+        version: 5.0.6
       cheerio:
         specifier: ^1.0.0-rc.12
         version: 1.2.0
+      domhandler:
+        specifier: ^5.0.3
+        version: 5.0.3
       turndown:
         specifier: ^7.2.4
         version: 7.2.4
@@ -24,9 +30,6 @@ importers:
       '@types/node':
         specifier: ^22.15.3
         version: 22.19.17
-      '@types/turndown':
-        specifier: ^5.0.6
-        version: 5.0.6
       eslint:
         specifier: ^9.25.1
         version: 9.39.4

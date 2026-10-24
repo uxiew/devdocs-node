@@ -93,3 +93,12 @@ man、Three.js、jQuery 使用各自符号键保存运行缓存。直接调用�
 - 退避等待和缓存查询可取消；`retryCount` 只计实际发起的重试。缓存写入失败不会导致再次发送网络请求，`failureCount` 也记录取消和缓存 I/O 失败。
 - 取消后不启动新的缓存写入。原 `CacheStore.set` 接口没有取消参数，已开始的写入可能完成；它只接收已完整抓取的正文，不会写入半页。
 - 这是文档抓取缓存，不是完整浏览器 HTTP 缓存：不实现服务器 Cache-Control/Vary 自动过期或修改型请求后的失效通知。复用同一 CacheStore 时应保持底层 Fetcher 配置一致；涉及隐式会话、认证或数据修改时，调用方应关闭缓存或使用独立存储。
+
+
+## 打包消费边界
+
+- 包继续是 ESM，只开放根入口，既有 40 个运行时导出不变。Node 要求为 22+；TypeScript 消费者自行安装 TypeScript 和 Node 类型定义。
+- 本地 `pnpm pack` 先清理重建 `dist`，只收录 `dist/`、供 source map / declaration map 定位的 `src/`，以及包元数据、README、许可证；测试、开发配置和运行产物不收录。
+- `devdocs-node --help`、`devdocs-node list` 等通过安装生成的 bin 使用；源码开发命令仍兼容。CLI 增加 Node shebang，不改变参数或退出码约定。
+- `domhandler` 由间接依赖提升为显式依赖，`@types/turndown` 从开发依赖移到消费者依赖，以免公开声明只能在源码工作区编译。两者均沿用锁文件原版本，没有升级依赖。
+- 包仍保留 `private: true`，消费检查只安装临时 tarball，不连接外部发布服务。

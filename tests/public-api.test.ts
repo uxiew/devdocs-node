@@ -1,3 +1,4 @@
+import expectedExports from '../scripts/package-consumer/public-exports.json' with { type: 'json' };
 import { describe, expect, it } from 'vitest';
 import * as publicApi from '../src/index.js';
 
@@ -34,47 +35,6 @@ describe('public API surface', () => {
   });
 
   it('retains the pre-snapshot runtime export set', () => {
-    expect(Object.keys(publicApi).sort()).toEqual([
-      'DEFAULT_BATCH_REPORT_FILE',
-      'DOCS_MANIFEST_FILENAME',
-      'FileArtifactWriter',
-      'FileSystemCacheStore',
-      'HttpFetcher',
-      'LocalFileFetcher',
-      'MemoryCacheStore',
-      'ResilientFetcher',
-      'applyProjectMarkdownRules',
-      'checkUpdates',
-      'collectInstalledDocMetas',
-      'compareVersions',
-      'createBatchDocRunSummary',
-      'createConsoleLogger',
-      'createDocRunSummary',
-      'createMarkdownConverter',
-      'createRuleBasedDocDefinition',
-      'createRuleBasedTransform',
-      'createVersionedDoc',
-      'createVersionedDocs',
-      'flattenDocDefinitions',
-      'formatUpdateReport',
-      'generateDocsManifest',
-      'getDocDefinition',
-      'getDocDefinitions',
-      'htmlToMarkdown',
-      'hydrateDocsWithManifest',
-      'listDocs',
-      'normalizeMarkdownOutput',
-      'readBatchRunReport',
-      'readDocMeta',
-      'readManifest',
-      'resolveBatchReportPath',
-      'runDoc',
-      'runDocs',
-      'selectFailedDocs',
-      'summarizeEntryTypes',
-      'toVersionSlug',
-      'validateDocRunSummary',
-      'writeBatchRunReport',
-    ]);
+    expect(Object.keys(publicApi).sort()).toEqual(expectedExports);
   });
 });

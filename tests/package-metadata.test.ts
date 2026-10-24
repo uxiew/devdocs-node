@@ -5,6 +5,12 @@ interface PackageMetadata {
   exports?: Record<string, unknown>;
   main?: string;
   types?: string;
+  private?: boolean;
+  files?: string[];
+  scripts?: Record<string, string>;
+  engines?: { node: string };
+  dependencies?: Record<string, string>;
+  devDependencies?: Record<string, string>;
 }
 
 /**
@@ -28,4 +34,22 @@ describe('package metadata', () => {
       }
     });
   });
+
+  it('ships a private, rebuildable package with a directly executable CLI', () => {
+    const metadata = readPackageMetadata();
+    expect(metadata.private).toBe(true);
+    expect(metadata.files).toEqual(['dist', 'src']);
+    expect(metadata.engines?.node).toBe('>=22');
+    expect(metadata.scripts?.prepack).toBe('pnpm run build');
+    expect(metadata.scripts?.['verify:package']).toBe('node scripts/verify-package.mjs');
+    expect(readFileSync('src/cli.ts', 'utf8').split('\n')[0]).toBe('#!/usr/bin/env node');
+  });
+
+  it('declares the dependencies required by shipped types without relying on development hoisting', () => {
+    const metadata = readPackageMetadata();
+    expect(metadata.dependencies?.domhandler).toBe('^5.0.3');
+    expect(metadata.dependencies?.['@types/turndown']).toBe('^5.0.6');
+    expect(metadata.devDependencies).not.toHaveProperty('@types/turndown');
+  });
+
 });
