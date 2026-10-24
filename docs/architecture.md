@@ -24,6 +24,7 @@ src/
 ```
 
 - `tests/`：离线 fixture、回环 HTTP、CLI 子进程和文件系统故障注入。
+- `scripts/`：干净安装与打包消费验证；`package-consumer/` 是独立消费 fixture，不随包分发。
 - `docs/`：当前契约与历史迁移说明，不放抓取产物。
 - `.github/workflows/`：质量检查、更新报告和真实网络 smoke；没有自动发布链路。
 

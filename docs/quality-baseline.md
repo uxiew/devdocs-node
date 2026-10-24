@@ -1,6 +1,6 @@
 # 质量基线与分阶段验收
 
-当前范围：动态页面并发、阶段 0/1、阶段 2 的 K01–K04，以及阶段 3 的 K05–K07。本轮只做本地快照，不扩展 scraper、不接外部发布。初始审查基准为 Node `c3d7075`、原版 DevDocs `cf84cd89`。
+当前范围：动态页面并发、阶段 0/1、阶段 2 的 K01–K04，阶段 3 的 K05–K07，以及阶段 4 的安装/打包门禁。本轮只做本地快照与本地代码包验证，不扩展 scraper、不接外部发布。初始审查基准为 Node `c3d7075`、原版 DevDocs `cf84cd89`。
 
 ## 先运行什么
 
@@ -11,9 +11,12 @@ pnpm exec vitest run tests/snapshot-lifecycle.test.ts tests/snapshot-failures.te
 pnpm exec vitest run tests/run-state.test.ts tests/http-deadline.test.ts tests/request-cache.test.ts tests/request-cancellation.test.ts
 pnpm run check
 pnpm run build
+pnpm run verify:package
+# Node 22 下执行完整干净安装门禁
+pnpm run verify:clean
 ```
 
-测试输入均为仓库内手写 synthetic fixture，不请求外网；不是历史站点完整快照，也不代表当前真实站点可用。原版仅作源码行为参照，本轮没有运行 Ruby 双实现差分。
+抓取测试输入均为仓库内手写 synthetic fixture，不请求外网站点；阶段 4 的依赖安装会访问包注册表。它们不是历史站点完整快照，也不代表当前真实站点可用。原版仅作源码行为参照，本轮没有运行 Ruby 双实现差分。
 
 | 代表类别 | 基线入口 | 重点断言 |
 | --- | --- | --- |
@@ -117,9 +120,56 @@ pnpm run build
 - 正文超时只发起一次请求，不被重试配置放大。
 - 正文中途取消时不缓存半页、不发布候选快照，原 `.snapshot.json` 保持不变。
 
-### 本轮验证边界
+### 阶段 3 验证边界
 
 - 使用本机 Node、离线 fixture、回环 HTTP、真实 Python/curl 子进程、CLI 子进程和临时文件系统。
 - 验证了 Python/curl 在没有父级 abort 定时器的测试中仍受独立看门狗约束；这不等于完成整任务强杀/断电恢复验收。
 - 保持原 40 个运行时公开导出，新增上下文类型字段为可选；请求和缓存语义只维护在 [public-api.md](public-api.md)。
-- 没有重新执行外网站点 smoke、Ruby 差分或 CI Node 22，不能据此宣布已具备自动外部发布条件。
+- 阶段 3 交付时没有重新执行外网站点 smoke、Ruby 差分或 CI Node 22，不能据此宣布已具备自动外部发布条件。阶段 4 的新验证结果见下文。
+
+## 阶段 4：干净安装与打包消费门禁
+
+先在 Node 22、`pnpm@10.26.0` 下运行：
+
+```bash
+pnpm run verify:clean
+```
+
+新文件先加入 Git 索引；脚本复制已跟踪文件的**当前内容**，不是只验上次提交。它不修改全局 Node、不复制原项目 `node_modules`、缓存、Git 历史或个人配置。临时目录在成功和失败后都会清理。
+
+门禁依次执行：
+
+1. 在仓库之外创建临时 checkout 和空 store，故意制造 manifest/lock 不一致，确认冻结安装返回 `ERR_PNPM_OUTDATED_LOCKFILE`，然后恢复 manifest。
+2. 从空依赖目录执行 `pnpm install --frozen-lockfile`，安装后及全部验证结束后均比较锁文件原文；不一致立即失败。
+3. 执行 lint、源码/测试类型检查、全部普通回归。
+4. 执行 `verify:package`：`prepack` 清理重建 `dist`，检查 tarball 文件范围，再安装到另一个仓库外消费者。消费者禁用依赖提升（hoisting，防止未声明的依赖恰好可见），只有被测包、固定到当前安装版本的 TypeScript 和 Node 类型定义，不装源码项目其他开发依赖。
+5. 按包名导入 API，核对 40 个导出及内部路径拒绝访问；用本地两页镜像完成抓取和快照读取；以 `strict: true`、`skipLibCheck: false` 编译消费者；执行安装生成的 CLI bin，校验帮助、列表、目录生成和非法命令退出码。
+
+消费安装使用临时 manifest/lock，允许解析包声明的依赖范围；源码冻结锁文件始终不变。消费者可复用本轮下载到的 store 文件，但不能复用源码的依赖目录或链接。需要快速复查包时，运行 `pnpm run verify:package`，它同样先重新构建，不拿旧 `dist` 充数。
+
+### 本轮发现与修复
+
+- 原包缺少文件白名单，收录了测试、开发配置和验证脚本。现有分发范围与 source map 约定只维护在 [public-api.md](public-api.md)。
+- CLI 缺少 Node shebang；包门禁现在同时检查该首行和真实安装后的命令执行。
+- 原 tarball 的严格类型消费实测报 `TS7016`（Turndown 声明缺失）和 `TS2307`（domhandler 未声明）；修复依赖归属，没有升级任何已锁版本或修改包完整性值。
+- 三个工作流不再允许 `--frozen-lockfile=false`。主 CI 的 `quality` job 继续使用 Node 22，调用同一个干净安装门禁，最后检查 manifest/lock 无改动。更新检查和真实网络 smoke 保留原触发方式，本轮没有手动触发它们。
+
+### 出错时怎么处理
+
+- `ERR_PNPM_OUTDATED_LOCKFILE`：包声明与锁文件不一致。检查具体 diff，不用 `--no-frozen-lockfile` 让 CI 忽略；门禁中的故意错配探针属于预期失败，不代表实际安装失败。
+- `TS7016` / `TS2307`：检查包是否声明了公开类型引用的依赖；不能靠消费者补装开发依赖或打开 `skipLibCheck` 掩盖。
+- 注册表超时：安装会失败，不绕过完整性和冻结校验。网络恢复后重跑；无需删除或替换活动文档快照。
+- 非 Node 22 执行 `verify:clean`：立即报错，不偷偷切换或安装全局运行时。普通 `check` / `verify:package` 仍可在支持的其他 Node 版本运行。
+
+### 实际验证结果（2026-10-24）
+
+| 环境与检查 | 结果 |
+| --- | --- |
+| macOS arm64，Node 22.15.0，pnpm 10.26.0 | 空依赖目录、独立空 store，185 个依赖全部下载、0 个复用；冻结安装通过，锁文件原文未变 |
+| Node 22 干净 checkout | lint、类型检查、114 个测试文件 / 338 个普通测试全部通过；无预期失败豁免 |
+| Node 22 打包消费 | 重建、tarball 白名单、40 个导出、两页离线快照、严格类型、安装后 CLI 全部通过 |
+| 原工作区 Node 24.9.0 | lint、类型检查、114 个测试文件 / 338 个测试通过；`verify:clean` 的非 Node 22 拒绝分支已实测 |
+| 工作流文件 | 三个 YAML 均可解析；冻结安装和 Node 22 配置回归通过 |
+| GitHub Actions / Linux / Windows | 本轮未远端运行或验收，不能用本地结果代替 |
+
+依赖下载曾超时，失败没有放宽冻结校验；后续完整重跑通过。抓取链路仍是本地手写 fixture，不代表真实网站可用性。没有外部发布、推送、远端工作流调度、规模化压测或断电恢复验收。
