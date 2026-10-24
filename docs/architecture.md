@@ -11,13 +11,13 @@ src/
 ├── cli.ts / cli-options.ts  # 入口与参数解析
 ├── cli/                    # 命令组装、日志、退出码
 ├── domain/                 # 文档、Writer、报告等类型契约
-├── fetcher/                # HTTP、本地文件、缓存和重试
+├── fetcher/                # HTTP、取消预算、备用传输、本地文件、只读请求缓存
 ├── html-core/              # 通用 DOM/链接/代码块处理
 ├── pipeline/               # 页面路径与通用 transform
 ├── markdown/               # HTML 到 Markdown
 ├── structured/             # sections/chunks
 ├── scrapers/               # 站点定义；shared 只放真正共用的站点逻辑
-├── runtime/                # 动态队列、运行编排、来源版本、摘要
+├── runtime/                # 动态队列、运行状态、运行编排、来源版本、摘要
 ├── storage/                # 文件边界、元信息、目录与诊断
 │   └── snapshots/          # lock、receipt、session：互斥、完整性、提升/回滚
 └── updates/                # latest 查询与更新报告
@@ -36,6 +36,7 @@ CLI / runDocs
   -> 组装 DocDefinition、Fetcher、Writer
   -> runDoc 请求可选的 Writer 写入会话
   -> 解析来源版本（不是 latest）
+  -> 创建单次 runState
   -> 动态队列抓取 / preParse / filters / transform
   -> 向 candidate 写 HTML、Markdown、sections、index、manifest、meta
   -> 验证处理结果、质量基线和完整文件集合
@@ -44,6 +45,8 @@ CLI / runDocs
 
 checkUpdates -> resolveLatestVersion 或兼容的 resolveVersion
 ```
+
+请求预算与取消由 `fetcher` 负责，运行期可变分类放在上下文的 `runState`，不能存入模块级共享 Map。
 
 `runDoc` 不直接依赖具体 File Writer；通过可选 `beginRun` 保持原有自定义 Writer 可用。文件快照实现集中在 `storage/snapshots/`，不放进 scraper。详细失败与兼容语义只维护在[质量基线](quality-baseline.md)和[公开 API](public-api.md)。
 

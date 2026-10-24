@@ -68,3 +68,28 @@
 版本变体的来源必须由变体自己的 `sourceVersion`、`release`、`currentVersion` 或来源回调确定；不继承基础文档的来源版本/来源回调。旧 `resolveVersion` 兼容入口保留，独立 latest 回调可以继续查询更新。
 
 `hydrateDocsWithManifest` 只从经过完整性检查、拥有明确来源字段的已提交快照回填 `currentVersion`；旧 manifest 不自动当作来源证据，损坏的新快照仍会报错。
+
+
+## 单次运行状态
+
+`RawPageContext`、`PageTransformContext`、`LinkDiscoveryContext` 以及继承的 text filter 上下文新增可选 `runState: Map<symbol, unknown>`。runner 每次运行创建一个 Map，所有页面和处理阶段共享；debug-page 每次另建一个。文档定义对象不被克隆或写回缓存，旧 hook 参数仍兼容。
+
+man、Three.js、jQuery 使用各自符号键保存运行缓存。直接调用旧 hook 且不提供状态时，保留按文档对象隔离的弱引用兼容缓存；需要区分多次手动执行时，应分别传入新的 `runState`。自定义 hook 自己的全局变量/闭包不会被框架自动隔离。
+
+## HTTP 截止时间与取消
+
+- 保持 `new HttpFetcher(userAgent?, timeoutMs?)`、`fetchText(url, init?)`、`fetchJson(url, init?)` 签名。默认 45,000ms；0 关闭内部截止时间，其他有效值为有限的非负毫秒数（不超过 2,147,483,647）。
+- 单次 `HttpFetcher` 调用的预算覆盖响应头、正文及备用路径；提供 `init.signal` 不会关闭内部预算。
+- 内部截止时间失败为 `TimeoutError`；调用方取消保留 `signal.reason`，普通 `abort()` 为 `AbortError`。结束后清理定时器、监听器与 reader；迟到响应不能继续被消费。
+- Python/curl 沿用同一 signal 和剩余预算，另保留进程内看门狗，不自行嵌套重试。Header 走 stdin，不放进子进程参数。
+- 备用路径只支持普通 GET；认证、Cookie、连接/编码相关 Header 或不支持的 `RequestInit` 选项仍交给 native fetch，不以丢弃选项的方式兜底。备用路径仍依赖系统 Python/curl，本轮未验证真实站点的 CDN 行为。
+- 没有新增 `runDoc` / `runDocs` 的整任务取消参数；调用方可给提供的 Fetcher 绑定统一 signal。请求失败继续进入原有报告和快照回滚流程。
+
+## 缓存与重试
+
+- 缓存只用于无 body 的普通 GET/HEAD，按方法、URL 和规范化 Header 分隔，使用 `v2:` 哈希键。旧 `GET:url` 数据可能混入过其他方法的响应，不迁移、不复用，也不自动删除。
+- Authorization、Cookie、Proxy-Authorization 和非普通请求选项绕过缓存；POST/PUT/PATCH/DELETE 等修改型请求不缓存。异步操作前固定方法与 Header 快照，调用方随后修改原参数不会污染键或改变实际请求。
+- 默认只自动重试 GET/HEAD。保留 `shouldRetry(error, remainingAttempts)` 的旧参数含义；调用方可显式选择其他方法的重试，但须自行保证 body 可重放和副作用安全。取消/超时始终终止，不能被该回调覆盖。
+- 退避等待和缓存查询可取消；`retryCount` 只计实际发起的重试。缓存写入失败不会导致再次发送网络请求，`failureCount` 也记录取消和缓存 I/O 失败。
+- 取消后不启动新的缓存写入。原 `CacheStore.set` 接口没有取消参数，已开始的写入可能完成；它只接收已完整抓取的正文，不会写入半页。
+- 这是文档抓取缓存，不是完整浏览器 HTTP 缓存：不实现服务器 Cache-Control/Vary 自动过期或修改型请求后的失效通知。复用同一 CacheStore 时应保持底层 Fetcher 配置一致；涉及隐式会话、认证或数据修改时，调用方应关闭缓存或使用独立存储。

@@ -1,6 +1,6 @@
 # 质量基线与分阶段验收
 
-当前范围：动态页面并发、阶段 0/1，以及阶段 2 的 K01–K04。本轮只做本地快照，不扩展 scraper、不接外部发布。初始审查基准为 Node `c3d7075`、原版 DevDocs `cf84cd89`。
+当前范围：动态页面并发、阶段 0/1、阶段 2 的 K01–K04，以及阶段 3 的 K05–K07。本轮只做本地快照，不扩展 scraper、不接外部发布。初始审查基准为 Node `c3d7075`、原版 DevDocs `cf84cd89`。
 
 ## 先运行什么
 
@@ -8,7 +8,7 @@
 pnpm exec vitest run tests/crawl-concurrency.test.ts tests/artifact-contract.test.ts
 pnpm exec vitest run tests/vite.test.ts tests/prettier.test.ts tests/python.test.ts tests/koa.test.ts tests/rxjs.test.ts tests/local-file-run-doc.test.ts
 pnpm exec vitest run tests/snapshot-lifecycle.test.ts tests/snapshot-failures.test.ts tests/source-version.test.ts
-pnpm exec vitest run tests/known-defects.test.ts
+pnpm exec vitest run tests/run-state.test.ts tests/http-deadline.test.ts tests/request-cache.test.ts tests/request-cancellation.test.ts
 pnpm run check
 pnpm run build
 ```
@@ -49,7 +49,7 @@ pnpm run build
 - CLI `run` / `run-many` 无论是否使用 `--summary` 都校验；失败退出 1，不刷新中央 `docs.json`。成功退出 0。
 - 单文档 CLI 在文档目录保存 `run-report.json` 和 `run-summary.json`；批处理报告仍在输出根目录，另存 `run-summary.json`。报告写入本身失败时 stderr 报错并退出非零。
 - `check-updates` 遇到 `Error` 退出 1；发现新版本不是执行错误。
-- smoke 必须收到对应文档的完整、成功、通过基线的摘要；缺失/损坏摘要或子进程异常退出均失败。没有新增公开取消 API；已有 smoke 子进程被信号终止按失败处理。
+- smoke 必须收到对应文档的完整、成功、通过基线的摘要；缺失/损坏摘要或子进程异常退出均失败。请求级取消仍使用 `RequestInit.signal`；未新增整个抓取任务的取消入口，已有 smoke 子进程被信号终止按失败处理。
 - CLI/批处理的质量检查在本地快照提交前执行；调用库函数或使用自定义 Writer 时的兼容规则见 `public-api.md`。
 
 回归入口：`tests/cli-outcomes.test.ts`（真实子进程、离线 fetch）、`tests/smoke-result.test.ts`、`tests/run-summary.test.ts`、`tests/run-docs.test.ts`。
@@ -100,14 +100,26 @@ pnpm run build
 
 **实现边界：** 提升采用两个 rename，不是操作系统级的目录交换。使用目录锁的摘要/目录 API 不会发布中间状态，但绕过 API 直接读原路径的进程可能看到短暂缺失。异常回滚已故障注入验证；进程被强杀、断电、磁盘损坏和其他操作系统未做真实验收。恢复失败时程序保留数据与锁并停止，不承诺在文件系统持续失效时自动恢复服务。
 
-## 剩余 3 个预期失败用例
+## 阶段 3：K05–K07 已转成普通回归
 
-`tests/known-defects.test.ts` 的 **3 个 `it.fails` 仍是已知缺陷**：正确行为断言当前失败，Vitest 将这种预期失败显示为通过，不等于功能验收成功。修复时移除 `.fails`，不要删除用例。
-
-| 编号 | 仍未满足的行为 | 后续阶段 |
+| 编号 | 已验证行为 | 测试 |
 | --- | --- | --- |
-| K05 | 同进程交错运行的 man 分类不串扰 | 3：运行隔离 |
-| K06 | HTTP 截止时间覆盖正文读取 | 3：传输契约 |
-| K07 | POST 不命中同 URL 的 GET 缓存 | 3：缓存契约 |
+| K05 | man、Three.js、jQuery 的可变分类缓存按单次运行隔离；全量抓取、交错运行与单页调试不串扰 | `run-state.test.ts` |
+| K06 | 截止时间覆盖响应头、正文和备用传输；保留调用方取消原因并停止读取、关闭备用进程 | `http-deadline.test.ts`、`http-fetcher.test.ts` |
+| K07 | GET/HEAD 分开缓存；修改型请求不命中 GET 缓存；取消不触发下一次重试 | `request-cache.test.ts`、`resilient-fetcher.test.ts` |
 
-本轮真实运行边界为本机 Node、离线 fixture、回环 HTTP、CLI 子进程和临时文件系统。没有重新执行外网站点 smoke、Ruby 差分或 CI Node 22，不据此宣布已具备自动外部发布条件。
+`tests/known-defects.test.ts` 已清空并删除，原 K05–K07 用例分别迁入上述普通测试，没有 `it.fails` 豁免。
+
+额外覆盖：同 ID/URL 的交错 jQuery 运行、调试不复用上次分类、调用方在异步缓存查询期间修改参数、Header 变体、旧缓存隔离、缓存故障不重复发送请求、取消退避/缓存查询、迟到响应清理、备用请求保留普通 Header、认证/连接相关请求禁止备用传输。
+
+`request-cancellation.test.ts` 使用真实回环 HTTP 验证两条完整链路：
+
+- 正文超时只发起一次请求，不被重试配置放大。
+- 正文中途取消时不缓存半页、不发布候选快照，原 `.snapshot.json` 保持不变。
+
+### 本轮验证边界
+
+- 使用本机 Node、离线 fixture、回环 HTTP、真实 Python/curl 子进程、CLI 子进程和临时文件系统。
+- 验证了 Python/curl 在没有父级 abort 定时器的测试中仍受独立看门狗约束；这不等于完成整任务强杀/断电恢复验收。
+- 保持原 40 个运行时公开导出，新增上下文类型字段为可选；请求和缓存语义只维护在 [public-api.md](public-api.md)。
+- 没有重新执行外网站点 smoke、Ruby 差分或 CI Node 22，不能据此宣布已具备自动外部发布条件。
