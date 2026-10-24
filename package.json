@@ -33,7 +33,8 @@
     "docs:check-updates": "node --import tsx src/cli.ts check-updates",
     "docs:smoke": "node --import tsx src/live-smoke.ts",
     "prepack": "pnpm run build",
-    "verify:package": "node scripts/verify-package.mjs"
+    "verify:package": "node scripts/verify-package.mjs",
+    "verify:clean": "node scripts/verify-clean-install.mjs"
   },
   "keywords": [
     "devdocs",
