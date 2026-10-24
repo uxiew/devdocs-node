@@ -15,7 +15,7 @@ function links(value: unknown): boolean {
 
 export function isManifest(value: unknown): value is ManifestArtifact {
   return record(value) && ['id', 'name', 'baseUrl', 'generatedAt'].every(field => text(value[field])) &&
-    count(value.pageCount) && count(value.entryCount) && strings(value, ['version', 'attribution']) && links(value.links);
+    count(value.pageCount) && count(value.entryCount) && strings(value, ['buildId', 'version', 'attribution']) && links(value.links);
 }
 export function isMeta(value: unknown): value is MetaArtifact {
   return record(value) && text(value.name) && text(value.slug) && count(value.mtime) && count(value.db_size) &&

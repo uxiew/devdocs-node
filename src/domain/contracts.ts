@@ -93,6 +93,8 @@ export interface StructuredContentOptions {
  * @description 文档最终 manifest 结构。
  */
 export interface ManifestArtifact {
+  /** 本地完整构建标识；旧产物可以没有此字段。 */
+  buildId?: string;
   id: string;
   name: string;
   baseUrl: string;
@@ -233,10 +235,17 @@ export interface FetchStats {
   failureCount: number;
 }
 
-/**
- * @description 产物写入器接口，后续可扩展为对象存储等实现。
- */
+/** 可选的写入事务；旧自定义 Writer 不实现它也可继续使用。 */
+export interface ArtifactWriteSession {
+  id: string;
+  writer: ArtifactWriter;
+  commit(): Promise<void>;
+  rollback(): Promise<void>;
+}
+
+/** 产物写入器；事务能力为可选扩展。 */
 export interface ArtifactWriter {
+  beginRun?(docId: string): Promise<ArtifactWriteSession>;
   writePage(docId: string, page: PageArtifact): Promise<string>;
   writeMarkdownPage(docId: string, pagePath: string, markdown: string): Promise<string>;
   writeStructuredPage(
@@ -370,10 +379,19 @@ export interface DocDefinition {
   ): Promise<TransformResult | null> | TransformResult | null;
 }
 
-/**
- * @description 单次运行报告。
- */
+/** 本次尝试的内容统计，失败时也不能用上一版磁盘产物冒充。 */
+export interface RunContentSummary {
+  entryCount: number;
+  version?: string;
+  attribution?: string;
+  types: Record<string, number>;
+  paths: string[];
+}
+
+/** 单次运行报告；新增字段可选，兼容旧报告与自定义 Writer。 */
 export interface RunReport {
+  content?: RunContentSummary;
+  build?: { id: string; status: 'committed' | 'discarded' };
   docId: string;
   startedAt: string;
   finishedAt: string;

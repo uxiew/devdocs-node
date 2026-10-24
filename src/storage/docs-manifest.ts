@@ -1,4 +1,6 @@
 import { readdir } from 'node:fs/promises';
+import { withCatalogLock } from './snapshots/lock.js';
+import { readCommittedSnapshot } from './snapshots/receipt.js';
 import { isMeta, readOptionalArtifact } from './artifact-json.js';
 import { hasFileErrorCode, validateRelativePath, writeContainedText } from './safe-path.js';
 import path from 'node:path';
@@ -29,6 +31,10 @@ export async function readDocMeta(
  * @returns 已存在 meta.json 的文档列表。
  */
 export async function collectInstalledDocMetas(outputDir: string): Promise<MetaArtifact[]> {
+  return withCatalogLock(outputDir, () => collectCommittedMetas(outputDir));
+}
+
+async function collectCommittedMetas(outputDir: string): Promise<MetaArtifact[]> {
   const entries = await readdir(outputDir, { withFileTypes: true }).catch(error => {
     if (hasFileErrorCode(error, 'ENOENT')) return [];
     throw error;
@@ -39,7 +45,11 @@ export async function collectInstalledDocMetas(outputDir: string): Promise<MetaA
   const metas = await Promise.all(
     entries
       .filter((entry) => entry.isDirectory() && !entry.name.startsWith('.'))
-      .map((entry) => readDocMeta(outputDir, entry.name))
+      .map(async (entry) => {
+        // 损坏的旧 meta 仍必须报错，不能以没有完成凭据为由静默忽略。
+        await readDocMeta(outputDir, entry.name);
+        return (await readCommittedSnapshot(outputDir, entry.name))?.meta ?? null;
+      })
   );
 
   return metas
@@ -61,12 +71,10 @@ export async function generateDocsManifest(
   docs: MetaArtifact[];
 }> {
   validateRelativePath(fileName);
-  const docs = await collectInstalledDocMetas(outputDir);
-  const targetPath = path.join(outputDir, fileName);
-  await writeContainedText(outputDir, fileName, JSON.stringify(docs, null, 2));
-
-  return {
-    path: targetPath,
-    docs
-  };
+  return withCatalogLock(outputDir, async () => {
+    const docs = await collectCommittedMetas(outputDir);
+    const targetPath = path.join(outputDir, fileName);
+    await writeContainedText(outputDir, fileName, JSON.stringify(docs, null, 2));
+    return { path: targetPath, docs };
+  });
 }

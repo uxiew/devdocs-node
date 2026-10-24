@@ -47,21 +47,30 @@ export async function prepareContainedDirectory(root: string, relative: string):
   return inspectPath(root, relative, true, true);
 }
 
+/** 检查已有目录，不把缺失目录自动创建成已安装文档。 */
+export async function inspectContainedDirectory(root: string, relative: string): Promise<string> {
+  return inspectPath(root, relative, false, true);
+}
+
 /** 只匹配真正的文件系统错误，不能把权限或 JSON 损坏当作缺失。 */
 export function hasFileErrorCode(error: unknown, code: string): boolean {
   return error instanceof Error && 'code' in error && error.code === code;
 }
 
 /** 读取被限制在 root 下的普通文件；O_NOFOLLOW 再次保护最终文件组件。 */
-export async function readContainedText(root: string, relative: string): Promise<string> {
+export async function readContainedBuffer(root: string, relative: string): Promise<Buffer> {
   const target = await inspectPath(root, relative, false);
   const file = await open(target, constants.O_RDONLY | constants.O_NOFOLLOW);
   try {
     if (!(await file.stat()).isFile()) {
       throw Object.assign(new Error(`Path is not a regular file: ${relative}`), { code: 'EISDIR' });
     }
-    return await file.readFile('utf8');
+    return await file.readFile();
   } finally { await file.close(); }
+}
+
+export async function readContainedText(root: string, relative: string): Promise<string> {
+  return (await readContainedBuffer(root, relative)).toString('utf8');
 }
 
 /** 单文件替换避免截断旧文件或写入硬链接目标；这不是整份文档的快照事务。 */

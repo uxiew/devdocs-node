@@ -13,7 +13,7 @@ it('preserves the Node artifact layout and index format independently of the Rub
     const report = await runDoc({ doc, writer: new FileArtifactWriter(dir), logger: quietLogger,
       fetcher: fixtureFetcher({ [doc.baseUrl]: '<article><h1>Fixture</h1><p>Body</p></article>' }) });
     expect(report.failureCount).toBe(0);
-    expect((await readdir(path.join(dir, doc.id))).sort()).toEqual(['index.json', 'manifest.json', 'meta.json', 'pages']);
+    expect((await readdir(path.join(dir, doc.id))).sort()).toEqual(['.snapshot.json', 'index.json', 'manifest.json', 'meta.json', 'pages']);
     expect((await readdir(path.join(dir, doc.id, 'pages'))).sort()).toEqual(['index.html', 'index.md', 'index.sections.json']);
     const read = (file: string) => readFile(path.join(dir, doc.id, file), 'utf8');
     expect(JSON.parse(await read('index.json'))).toEqual([{ name: 'Fixture', path: 'index' }]);

@@ -1,4 +1,8 @@
 import path from 'node:path';
+import { summarizeEntryTypes } from './entry-summary.js';
+export { summarizeEntryTypes } from './entry-summary.js';
+import { withCatalogLock } from '../storage/snapshots/lock.js';
+import { readCommittedSnapshot } from '../storage/snapshots/receipt.js';
 import { isRunSuccessful } from './run-result.js';
 import { readManifest } from '../storage/read-manifest.js';
 import { readDocMeta } from '../storage/docs-manifest.js';
@@ -7,8 +11,7 @@ import { validateRelativePath } from '../storage/safe-path.js';
 import type {
   DocDefinition,
   DocRunExpectations,
-  RunReport,
-  SearchEntry
+  RunReport
 } from '../domain/contracts.js';
 import type { BatchRunReport } from './batch-report.js';
 
@@ -67,24 +70,6 @@ export interface BatchDocRunSummary {
   totalEntryCount: number;
   totalFailureCount: number;
   docs: BatchDocRunItemSummary[];
-}
-
-/**
- * @description 统计索引条目的 type 分布。
- * @param entries 搜索索引条目。
- * @returns type 到条目数量的映射。
- */
-export function summarizeEntryTypes(entries: SearchEntry[]): Record<string, number> {
-  const types: Record<string, number> = {};
-
-  for (const entry of entries) {
-    const type = entry.type ?? 'unknown';
-    types[type] = (types[type] ?? 0) + 1;
-  }
-
-  return Object.fromEntries(
-    Object.entries(types).sort(([left], [right]) => left.localeCompare(right))
-  );
 }
 
 /**
@@ -162,39 +147,53 @@ export async function createDocRunSummary(
   outputDir: string,
   expectations?: DocRunExpectations
 ): Promise<DocRunSummary> {
-  try {
-    const docDir = path.join(outputDir, report.docId);
-    validateRelativePath(report.docId, false);
-    const [entries, manifest, meta] = await Promise.all([
-      readOptionalArtifact(outputDir, `${report.docId}/index.json`, isSearchIndex),
-      readManifest(outputDir, report.docId),
-      readDocMeta(outputDir, report.docId)
-    ]);
-    if (!entries || !manifest || !meta) throw new Error('Missing summary artifacts');
-    if (manifest.id !== report.docId || manifest.pageCount !== report.pageCount || manifest.entryCount !== entries.length) {
-      throw new Error('Summary artifacts do not match this run');
-    }
+  if (report.build?.status === 'discarded' && report.content) {
     const summary: Omit<DocRunSummary, 'validation'> = {
-      docId: report.docId,
-      outputDir: docDir,
-      ok: isRunSuccessful(report),
-      pageCount: report.pageCount,
-      entryCount: entries.length,
-      failureCount: report.failureCount,
-      skippedCount: report.skippedCount,
-      version: manifest.version,
-      attribution: meta.attribution ?? manifest.attribution,
-      types: summarizeEntryTypes(entries),
-      paths: entries.map((entry) => entry.path).sort((left, right) => left.localeCompare(right)),
-      failures: report.failures
+      ...report.content, docId: report.docId, outputDir: path.join(outputDir, report.docId),
+      ok: false, pageCount: report.pageCount, failureCount: report.failureCount,
+      skippedCount: report.skippedCount, failures: report.failures
     };
+    return { ...summary, validation: expectations ? validateDocRunSummary(summary, expectations) : undefined };
+  }
+  try {
+    return await withCatalogLock(outputDir, async () => {
+      const docDir = path.join(outputDir, report.docId);
+      validateRelativePath(report.docId, false);
+      if (report.build) {
+        const snapshot = await readCommittedSnapshot(outputDir, report.docId);
+        if (!snapshot || snapshot.buildId !== report.build.id) throw new Error('Snapshot does not match this run');
+      }
+      const [entries, manifest, meta] = await Promise.all([
+        readOptionalArtifact(outputDir, `${report.docId}/index.json`, isSearchIndex),
+        readManifest(outputDir, report.docId),
+        readDocMeta(outputDir, report.docId)
+      ]);
+      if (!entries || !manifest || !meta) throw new Error('Missing summary artifacts');
+      if (manifest.id !== report.docId || manifest.pageCount !== report.pageCount || manifest.entryCount !== entries.length) {
+        throw new Error('Summary artifacts do not match this run');
+      }
+      const summary: Omit<DocRunSummary, 'validation'> = {
+        docId: report.docId,
+        outputDir: docDir,
+        ok: isRunSuccessful(report),
+        pageCount: report.pageCount,
+        entryCount: entries.length,
+        failureCount: report.failureCount,
+        skippedCount: report.skippedCount,
+        version: manifest.version,
+        attribution: meta.attribution ?? manifest.attribution,
+        types: summarizeEntryTypes(entries),
+        paths: entries.map((entry) => entry.path).sort((left, right) => left.localeCompare(right)),
+        failures: report.failures
+      };
 
-    const validation = expectations ? validateDocRunSummary(summary, expectations) : undefined;
-    return {
-      ...summary,
-      ok: summary.ok && validation?.ok !== false,
-      validation
-    };
+      const validation = expectations ? validateDocRunSummary(summary, expectations) : undefined;
+      return {
+        ...summary,
+        ok: summary.ok && validation?.ok !== false,
+        validation
+      };
+    });
   } catch (error: unknown) {
     return createFallbackDocRunSummary(report, outputDir, expectations, error);
   }

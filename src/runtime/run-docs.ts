@@ -56,6 +56,7 @@ async function runSingleDoc(
     const cacheDir = await prepareContainedDirectory(outputDir, `.cache/${doc.id}`);
     return await runDoc({
       doc,
+      validateExpectations: true,
       fetcher: new ResilientFetcher(new HttpFetcher(), {
         cacheStore: new FileSystemCacheStore(cacheDir),
         cacheMaxAgeMs: cacheMaxAgeMs ?? 1000 * 60 * 60,

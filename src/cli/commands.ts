@@ -251,6 +251,7 @@ export async function runRunCommand(args: string[]): Promise<void> {
   const startedAt = new Date().toISOString();
   const report = await runDoc({
     doc,
+    validateExpectations: true,
     fetcher: await createSingleDocFetcher(args, doc, outputDir),
     writer: new FileArtifactWriter(path.resolve(outputDir)),
     logger: createCliLogger(),

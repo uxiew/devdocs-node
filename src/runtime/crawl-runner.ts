@@ -1,4 +1,5 @@
 import { load } from 'cheerio';
+import { summarizeEntryTypes } from './entry-summary.js';
 import { validateRelativePath } from '../storage/safe-path.js';
 import type {
   ArtifactWriter,
@@ -49,7 +50,7 @@ function dedupeEntries(entries: SearchEntry[]): SearchEntry[] {
     map.set(`${entry.path}:${entry.name}`, entry);
   }
 
-  return [...map.values()];
+  return [...map.values()].sort((a, b) => a.path.localeCompare(b.path) || a.name.localeCompare(b.name));
 }
 
 /**
@@ -382,7 +383,14 @@ export class CrawlRunner {
       cacheHitCount: fetchStats?.cacheHitCount ?? 0,
       retryCount: fetchStats?.retryCount ?? 0,
       failures,
-      outputPaths
+      outputPaths,
+      content: {
+        entryCount: dedupedEntries.length,
+        version,
+        attribution: this.doc.attribution,
+        paths: dedupedEntries.map(entry => entry.path).sort((a, b) => a.localeCompare(b)),
+        types: summarizeEntryTypes(dedupedEntries)
+      }
     };
   }
 }

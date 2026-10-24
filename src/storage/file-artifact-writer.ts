@@ -1,7 +1,9 @@
 import path from 'node:path';
+import { beginFileSnapshot } from './snapshots/session.js';
 import { validateRelativePath, writeContainedText } from './safe-path.js';
 import type {
   ArtifactWriter,
+  ArtifactWriteSession,
   ManifestArtifact,
   MetaArtifact,
   PageArtifact,
@@ -14,6 +16,8 @@ import type {
  */
 export class FileArtifactWriter implements ArtifactWriter {
   private readonly rootDir: string;
+  private outputRoot?: string;
+  private buildId?: string;
 
   /**
    * @description 创建文件写入器。
@@ -23,10 +27,20 @@ export class FileArtifactWriter implements ArtifactWriter {
     this.rootDir = rootDir;
   }
 
+  /** runDoc 自动使用独立候选目录；直接 write* 调用保持原有行为。 */
+  async beginRun(docId: string): Promise<ArtifactWriteSession> {
+    return beginFileSnapshot(this.rootDir, docId, (candidateRoot, buildId) => {
+      const writer = new FileArtifactWriter(candidateRoot);
+      writer.outputRoot = this.rootDir;
+      writer.buildId = buildId;
+      return writer;
+    });
+  }
+
   private async write(docId: string, relative: string, content: string): Promise<string> {
     validateRelativePath(docId, false);
     await writeContainedText(this.rootDir, `${docId}/${relative}`, content);
-    return path.join(this.rootDir, docId, relative);
+    return path.join(this.outputRoot ?? this.rootDir, docId, relative);
   }
 
   /**
@@ -87,7 +101,7 @@ export class FileArtifactWriter implements ArtifactWriter {
    * @returns 实际输出文件路径。
    */
   async writeManifest(docId: string, manifest: ManifestArtifact): Promise<string> {
-    return this.write(docId, 'manifest.json', JSON.stringify(manifest, null, 2));
+    return this.write(docId, 'manifest.json', JSON.stringify({ ...manifest, ...(this.buildId ? { buildId: this.buildId } : {}) }, null, 2));
   }
 
   /**
