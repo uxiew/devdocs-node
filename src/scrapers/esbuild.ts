@@ -4,7 +4,7 @@ import {
   type RuleBasedDocEntryContext,
   type RuleBasedDocPageContext
 } from './rule-based-doc.js';
-import { rewriteInternalLinks } from './shared/link-helpers.js';
+import { rewriteInternalLinks } from '../html-core/links.js';
 
 const ESBUILD_RELEASE = '0.25.0';
 const ESBUILD_BASE_URL = 'https://esbuild.github.io/';

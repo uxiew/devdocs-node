@@ -4,7 +4,7 @@ import {
   type RuleBasedDocEntryContext,
   type RuleBasedDocPageContext
 } from './rule-based-doc.js';
-import { rewriteInternalLinks } from './shared/link-helpers.js';
+import { rewriteInternalLinks } from '../html-core/links.js';
 
 const GIT_RELEASE = '2.54.0';
 const GIT_BASE_URL = 'https://git-scm.com/docs/';

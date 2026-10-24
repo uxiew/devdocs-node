@@ -10,7 +10,7 @@ import {
   type RuleBasedDocEntryContext,
   type RuleBasedDocPageContext
 } from './rule-based-doc.js';
-import { rewriteInternalLinks } from './shared/link-helpers.js';
+import { rewriteInternalLinks } from '../html-core/links.js';
 
 const REDIS_RELEASE = '8.6.3';
 const REDIS_BASE_URL = 'https://redis.io/docs/latest/commands/';

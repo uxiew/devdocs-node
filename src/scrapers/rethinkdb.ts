@@ -6,7 +6,7 @@ import {
   type RuleBasedDocEntryContext,
   type RuleBasedDocPageContext
 } from './rule-based-doc.js';
-import { rewriteInternalLinks } from './shared/link-helpers.js';
+import { rewriteInternalLinks } from '../html-core/links.js';
 
 const RETHINKDB_BASE_URL = 'https://rethinkdb.com/';
 const RETHINKDB_RELEASE = '2.4.1';

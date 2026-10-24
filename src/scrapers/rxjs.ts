@@ -8,7 +8,7 @@ import type {
   SearchEntry,
   TransformResult
 } from '../domain/contracts.js';
-import { rewriteInternalLinks } from './shared/link-helpers.js';
+import { rewriteInternalLinks } from '../html-core/links.js';
 
 const RXJS_RELEASE = '7.8.1';
 const RXJS_BASE_URL = 'https://rxjs.dev/';

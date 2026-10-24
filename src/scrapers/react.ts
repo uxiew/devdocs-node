@@ -14,8 +14,8 @@ import {
 import { toDocPathForDoc } from '../pipeline/path.js';
 import {
   normalizeGatsbyCodeBlocks,
-} from './shared/dom-helpers.js';
-import { rewriteInternalLinks } from './shared/link-helpers.js';
+} from '../html-core/code-blocks.js';
+import { rewriteInternalLinks } from '../html-core/links.js';
 import { createRuleBasedDocDefinition } from './rule-based-doc.js';
 import {
   createCleanupClassTokensFilter,

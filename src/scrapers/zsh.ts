@@ -6,7 +6,7 @@ import {
   type RuleBasedDocEntryContext,
   type RuleBasedDocPageContext
 } from './rule-based-doc.js';
-import { rewriteInternalLinks } from './shared/link-helpers.js';
+import { rewriteInternalLinks } from '../html-core/links.js';
 
 const ZSH_RELEASE = '5.9.0';
 const ZSH_BASE_URL = 'https://zsh.sourceforge.io/Doc/Release/';

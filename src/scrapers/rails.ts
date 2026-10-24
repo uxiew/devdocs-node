@@ -9,7 +9,7 @@ import {
   sanitizeRdocText,
   shouldVisitRdocUrl
 } from './shared/rdoc.js';
-import { rewriteInternalLinks } from './shared/link-helpers.js';
+import { rewriteInternalLinks } from '../html-core/links.js';
 import { createRuleBasedDocDefinition, type RuleBasedDocEntryContext, type RuleBasedDocPageContext } from './rule-based-doc.js';
 import {
   RAILS_API_BASE_URL,

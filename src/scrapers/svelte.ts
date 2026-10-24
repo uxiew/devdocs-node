@@ -4,7 +4,7 @@ import {
   type RuleBasedDocEntryContext,
   type RuleBasedDocPageContext
 } from './rule-based-doc.js';
-import { rewriteInternalLinks } from './shared/link-helpers.js';
+import { rewriteInternalLinks } from '../html-core/links.js';
 
 const SVELTE_RELEASE = '5.55.5';
 const SVELTE_BASE_URL = 'https://svelte.dev/docs/svelte/';

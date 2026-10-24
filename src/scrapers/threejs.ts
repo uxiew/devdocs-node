@@ -6,7 +6,7 @@ import type {
   SearchEntry,
   TransformResult
 } from '../domain/contracts.js';
-import { rewriteInternalLinks } from './shared/link-helpers.js';
+import { rewriteInternalLinks } from '../html-core/links.js';
 
 const THREEJS_RELEASE = '184';
 const THREEJS_BASE_URL = 'https://threejs.org/docs/';

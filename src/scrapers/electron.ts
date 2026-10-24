@@ -5,7 +5,7 @@ import {
   type RuleBasedDocEntryContext,
   type RuleBasedDocPageContext
 } from './rule-based-doc.js';
-import { rewriteInternalLinks } from './shared/link-helpers.js';
+import { rewriteInternalLinks } from '../html-core/links.js';
 
 const ELECTRON_BASE_URL = 'https://www.electronjs.org/docs/latest';
 const ELECTRON_RELEASE = '20.0.0';

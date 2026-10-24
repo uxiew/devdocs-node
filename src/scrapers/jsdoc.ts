@@ -4,7 +4,7 @@ import {
   type RuleBasedDocEntryContext,
   type RuleBasedDocPageContext
 } from './rule-based-doc.js';
-import { rewriteInternalLinks } from './shared/link-helpers.js';
+import { rewriteInternalLinks } from '../html-core/links.js';
 
 const JSDOC_RELEASE = '3.6.7';
 const JSDOC_BASE_URL = 'https://jsdoc.app/';

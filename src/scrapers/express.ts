@@ -5,7 +5,7 @@ import type {
   SearchEntry
 } from '../domain/contracts.js';
 import { toDocPathForDoc } from '../pipeline/path.js';
-import { rewriteInternalLinks } from './shared/link-helpers.js';
+import { rewriteInternalLinks } from '../html-core/links.js';
 import {
   createRuleBasedDocDefinition,
   type RuleBasedDocEntryContext,

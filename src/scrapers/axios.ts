@@ -3,7 +3,7 @@ import {
   createRuleBasedDocDefinition,
   type RuleBasedDocPageContext
 } from './rule-based-doc.js';
-import { rewriteInternalLinks } from './shared/link-helpers.js';
+import { rewriteInternalLinks } from '../html-core/links.js';
 
 const AXIOS_RELEASE = '1.15.0';
 const AXIOS_BASE_URL = 'https://axios-http.com/docs/';

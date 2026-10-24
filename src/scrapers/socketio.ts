@@ -5,7 +5,7 @@ import {
   type RuleBasedDocEntryContext,
   type RuleBasedDocPageContext
 } from './rule-based-doc.js';
-import { rewriteInternalLinks } from './shared/link-helpers.js';
+import { rewriteInternalLinks } from '../html-core/links.js';
 import { createVersionedDocs } from './versioned-doc.js';
 
 const SOCKET_IO_RELEASE = '4.5.2';

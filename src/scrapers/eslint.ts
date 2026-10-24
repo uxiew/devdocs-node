@@ -4,7 +4,7 @@ import type {
   LinkDiscoveryContext,
   PageTransformContext
 } from '../domain/contracts.js';
-import { collectScopedInternalLinks, rewriteInternalLinks } from './shared/link-helpers.js';
+import { collectScopedInternalLinks, rewriteInternalLinks } from '../html-core/links.js';
 import { toDocPathForDoc } from '../pipeline/path.js';
 import {
   createRuleBasedDocDefinition,

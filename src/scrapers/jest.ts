@@ -1,6 +1,6 @@
 import type { DocDefinition, Fetcher, LinkDiscoveryContext, SearchEntry } from '../domain/contracts.js';
 import { normalizeTokenLineCodeBlocks } from '../html-core/code-blocks.js';
-import { collectScopedInternalLinks, rewriteInternalLinks } from './shared/link-helpers.js';
+import { collectScopedInternalLinks, rewriteInternalLinks } from '../html-core/links.js';
 import {
   createRuleBasedDocDefinition,
   type RuleBasedDocEntryContext,

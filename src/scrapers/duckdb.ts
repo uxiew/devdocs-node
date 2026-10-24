@@ -4,7 +4,7 @@ import {
   type RuleBasedDocEntryContext,
   type RuleBasedDocPageContext
 } from './rule-based-doc.js';
-import { rewriteInternalLinks } from './shared/link-helpers.js';
+import { rewriteInternalLinks } from '../html-core/links.js';
 
 const DUCKDB_RELEASE = '1.5.2';
 const DUCKDB_BASE_URL = 'https://duckdb.org/docs/current/';

@@ -2,7 +2,7 @@ import type { Cheerio } from 'cheerio';
 import type { AnyNode } from 'domhandler';
 import type { DocDefinition, Fetcher, SearchEntry } from '../domain/contracts.js';
 import { collectScopedInternalLinks } from '../html-core/links.js';
-import { rewriteInternalLinks } from './shared/link-helpers.js';
+import { rewriteInternalLinks } from '../html-core/links.js';
 import {
   createRuleBasedDocDefinition,
   type RuleBasedDocEntryContext,

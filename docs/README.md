@@ -13,7 +13,6 @@
 | `docs/quality-baseline.md` | 离线基线、产物契约与未修复的预期失败用例 |
 | `docs/public-api.md` | 包级公开 API 导出边界与变更规则 |
 | `docs/roadmap.md` | 未来规划、清理策略、扩展优先级 |
-| `docs/rearchitecture-plan.yaml` | 面向自动化/脚本读取的架构状态快照 |
 | `docs/scraper-migration-notes.md` | 复杂文档迁移状态、原版实现映射与验证记录 |
 
 ## 产物目录约定
@@ -21,7 +20,6 @@
 - `.artifacts/`：本地默认抓取输出，已忽略。
 - `.artifacts-*`：测试、smoke、临时验证输出，已忽略。
 - `dist/`：TypeScript build 输出，已忽略；`pnpm run build` 会先清空再生成。
-- `website/public/docs`：如果未来恢复前端展示层，该目录仍视为生成产物，不提交。
 
 ## 维护约束
 

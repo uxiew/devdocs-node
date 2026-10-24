@@ -65,7 +65,6 @@ pnpm docs:check-updates -- react babel --format=markdown
 - `docs/public-api.md`：包级公开 API 导出边界与变更规则。
 - `docs/quality-baseline.md`：离线回归、成功判定、文件边界和仍未修复的已知问题。
 - `docs/roadmap.md`：未来规划、清理策略和扩展优先级。
-- `docs/rearchitecture-plan.yaml`：机器可读的架构状态快照。
 
 ## 当前已迁移文档
 
@@ -195,7 +194,6 @@ DocDefinition
 - 抓取产物默认写入 `.artifacts/`，这是运行输出，不提交。
 - 临时 smoke 或测试产物建议使用 `.artifacts-*`，同样不提交。
 - `docs/` 是项目说明与资料目录，不再作为默认抓取输出目录。
-- 如果未来恢复前端展示层，`website/public/docs` 仍视为生成产物，不提交。
 
 单文档输出通常包含：
 

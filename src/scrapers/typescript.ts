@@ -14,7 +14,7 @@ import {
   normalizeHeadingHierarchy
 } from '../html-core/semantics.js';
 import { createRemoveNodesFilter } from '../runtime/html-filters.js';
-import { rewriteInternalLinks } from './shared/link-helpers.js';
+import { rewriteInternalLinks } from '../html-core/links.js';
 import { createRuleBasedDocDefinition } from './rule-based-doc.js';
 
 const SKIP_PATTERNS = [

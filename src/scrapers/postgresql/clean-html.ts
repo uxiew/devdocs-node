@@ -1,5 +1,5 @@
 import type { RuleBasedDocPageContext } from '../rule-based-doc.js';
-import { rewriteInternalLinks } from '../shared/link-helpers.js';
+import { rewriteInternalLinks } from '../../html-core/links.js';
 import { getPostgresPagePath, sanitizePostgresText } from './urls.js';
 
 /**

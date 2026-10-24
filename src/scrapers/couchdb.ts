@@ -5,7 +5,7 @@ import {
   type RuleBasedDocEntryContext,
   type RuleBasedDocPageContext
 } from './rule-based-doc.js';
-import { rewriteInternalLinks } from './shared/link-helpers.js';
+import { rewriteInternalLinks } from '../html-core/links.js';
 
 const COUCHDB_RELEASE = '3.5.1';
 const COUCHDB_BASE_URL = `https://docs.couchdb.org/en/${COUCHDB_RELEASE}/`;

@@ -274,11 +274,7 @@ export async function createBatchDocRunSummary(
     report.docs.map(async (docReport) => {
       const expectations = expectationsByDocId.get(docReport.docId);
 
-      try {
-        return await createDocRunSummary(docReport, outputDir, expectations);
-      } catch (error: unknown) {
-        return createFallbackDocRunSummary(docReport, outputDir, expectations, error);
-      }
+      return createDocRunSummary(docReport, outputDir, expectations);
     })
   );
   const failedDocIds = fullSummaries

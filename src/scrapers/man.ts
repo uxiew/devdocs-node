@@ -1,5 +1,5 @@
 import type { DocDefinition, SearchEntry } from '../domain/contracts.js';
-import { rewriteInternalLinks } from './shared/link-helpers.js';
+import { rewriteInternalLinks } from '../html-core/links.js';
 import {
   createRuleBasedDocDefinition,
   type RuleBasedDocEntryContext,
