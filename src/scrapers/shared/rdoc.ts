@@ -2,7 +2,7 @@ import path from 'node:path';
 import type { Cheerio } from 'cheerio';
 import type { AnyNode } from 'domhandler';
 import type { LinkDiscoveryContext, SearchEntry } from '../../domain/contracts.js';
-import { rewriteInternalLinks } from './link-helpers.js';
+import { rewriteInternalLinks } from '../../html-core/links.js';
 import type { RuleBasedDocEntryContext, RuleBasedDocPageContext } from '../rule-based-doc.js';
 
 /**
