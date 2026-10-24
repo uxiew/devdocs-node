@@ -201,8 +201,8 @@ DocDefinition
 ```text
 <output-dir>/<doc-id>/
 ├── pages/*.html
-├── markdown/*.md
-├── structured/*.json
+├── pages/*.md
+├── pages/*.sections.json
 ├── index.json
 ├── manifest.json
 └── meta.json

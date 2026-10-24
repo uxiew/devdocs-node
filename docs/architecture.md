@@ -77,16 +77,16 @@ DocDefinition
 ```text
 .artifacts/<doc-id>/
 ├── pages/*.html
-├── markdown/*.md
-├── structured/*.json
+├── pages/*.md
+├── pages/*.sections.json
 ├── index.json
 ├── manifest.json
 └── meta.json
 ```
 
 - `pages/*.html`：清洗后的页面 HTML。
-- `markdown/*.md`：面向阅读和 LLM 消费的 Markdown。
-- `structured/*.json`：section/chunk 结构化内容。
+- `pages/*.md`：面向阅读和 LLM 消费的 Markdown。
+- `pages/*.sections.json`：section/chunk 结构化内容。
 - `index.json`：搜索索引条目。
 - `manifest.json`：文档级构建信息。
 - `meta.json`：对齐 DevDocs 风格的元信息。
