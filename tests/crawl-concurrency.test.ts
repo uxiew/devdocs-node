@@ -114,3 +114,30 @@ it('drains in-flight work before surfacing a fatal observer error', async () => 
   await assertion;
   expect(slowFinished).toBe(true);
 });
+
+it('does not lose a fatal rejection when another page settles in the same turn', async () => {
+  let release!: () => void;
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  let waiting = 0;
+  const task = runDoc({
+    doc: fixtureDoc({ startUrls: [base + 'skip.html', base + 'bad.html'], processResponse: () => false }),
+    fetcher: {
+      ...fixtureFetcher({}),
+      async fetchText(url) {
+        if (url.includes('skip')) return page();
+        // 让成功任务先进入 observer，再同时释放成功和失败任务。
+        for (let index = 0; index < 10; index++) await Promise.resolve();
+        throw new Error('page failure');
+      }
+    },
+    writer: memoryWriter(), logger: quietLogger, maxConcurrency: 2,
+    async observer(event) {
+      if (event.type !== 'page:skipped' && event.type !== 'fetch:error') return;
+      waiting++;
+      if (waiting === 2) release();
+      await gate;
+      if (event.type === 'fetch:error') throw new Error('fatal observer failure');
+    }
+  });
+  await expect(task).rejects.toThrow('fatal observer failure');
+});

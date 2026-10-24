@@ -301,14 +301,19 @@ export class CrawlRunner {
 
     // 队列暂时为空不代表完成；在途页面仍可能发现新链接。
     const active = new Set<Promise<void>>();
+    let fatal: { error: unknown } | undefined;
     try {
       while (queue.length > 0 || active.size > 0) {
         while (queue.length > 0 && active.size < this.maxConcurrency) {
           const url = queue.shift()!;
-          const task = processPage(url).finally(() => active.delete(task));
+          const task = processPage(url)
+            .catch((error: unknown) => { fatal ??= { error }; })
+            .finally(() => active.delete(task));
           active.add(task);
         }
         if (active.size > 0) await Promise.race(active);
+        // race 只返回首个结果；同一轮完成的其他任务也可能出现致命异常。
+        if (fatal) throw fatal.error;
       }
     } finally {
       // hook 等不可恢复异常不能让调用已返回后还有任务继续写文件。
