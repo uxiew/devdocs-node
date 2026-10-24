@@ -42,9 +42,11 @@ export function createVersionedDoc(
   return {
     ...baseDoc,
     ...variant,
-    sourceVersion: variant.sourceVersion ?? fixedRelease ?? baseDoc.sourceVersion,
-    currentVersion: variant.currentVersion ?? fixedRelease ?? baseDoc.currentVersion,
-    resolveSourceVersion: variant.resolveSourceVersion ?? (fixedRelease ? undefined : baseDoc.resolveSourceVersion),
+    // 新变体不能把基础文档的来源版本/观测回调当成自己的证据。
+    release: variant.release ?? variant.currentVersion,
+    sourceVersion: variant.sourceVersion ?? fixedRelease,
+    currentVersion: variant.currentVersion ?? fixedRelease,
+    resolveSourceVersion: variant.resolveSourceVersion,
     resolveLatestVersion: variant.resolveLatestVersion ?? variant.resolveVersion ?? baseDoc.resolveLatestVersion ?? baseDoc.resolveVersion,
     resolveVersion:
       variant.resolveVersion ??

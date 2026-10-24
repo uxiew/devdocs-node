@@ -86,3 +86,17 @@ it('pins a versioned variant source while allowing a separate latest query', asy
   expect((await checkUpdates([variant], fixtureFetcher({}))).results[0].latestVersion).toBe('99.0.0');
   expect(source).not.toHaveBeenCalled();
 });
+
+it('does not inherit an unrelated source release or resolver into an unpinned variant', async () => {
+  const dir = await outputDir();
+  const resolve = vi.fn(async () => '20.0.0');
+  const base = fixtureDoc({ sourceVersion: '20.0.0', release: '20.0.0', currentVersion: '20.0.0',
+    resolveSourceVersion: resolve, resolveVersion: resolve });
+  const variant = createVersionedDoc(base, { version: '18', baseUrl: 'https://example.com/v18/', startUrls: ['https://example.com/v18/'] });
+  await runDoc({ doc: variant, writer: new FileArtifactWriter(dir), logger: quietLogger,
+    fetcher: fixtureFetcher({ [variant.baseUrl]: '<article><h1>Unpinned</h1></article>' }) });
+  const manifest = JSON.parse(await readFile(path.join(dir, variant.id, 'manifest.json'), 'utf8'));
+  expect(manifest.sourceVersionOrigin).toBe('unknown');
+  expect(manifest).not.toHaveProperty('sourceVersion');
+  expect(resolve).not.toHaveBeenCalled();
+});
