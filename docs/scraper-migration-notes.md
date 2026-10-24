@@ -2,7 +2,8 @@
 
 > 最后更新：2026-05-14（Asia/Shanghai）
 
-本文记录近期按原版 `/Users/bing/Projects/devdocs` 迁移的复杂文档。这里的“验证”指已在本仓库添加可重复的 fixture 测试，覆盖入口发现、URL 归一、跳过规则、HTML 清洗、entries 生成、版本解析或 manifest 输出；真实网络全量抓取仍按 `docs:run --summary` / `docs:smoke` 分批执行。
+> 历史记录说明（2026-10-24）：下列真实网络结果属于当时的输入与实现，本轮未重跑；当前本地验收和剩余缺陷以 `quality-baseline.md` 为准。
+本文记录近期按原版 DevDocs 源码 迁移的复杂文档。这里的“验证”指已在本仓库添加可重复的 fixture 测试，覆盖入口发现、URL 归一、跳过规则、HTML 清洗、entries 生成、版本解析或 manifest 输出；真实网络全量抓取仍按 `docs:run --summary` / `docs:smoke` 分批执行。
 
 ## 本轮关注清单状态
 

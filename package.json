@@ -2,7 +2,7 @@
   "name": "devdocs-node",
   "version": "0.1.0",
   "private": true,
-  "description": "Node.js implementation scaffold for DevDocs-style documentation ingestion.",
+  "description": "DevDocs-style documentation ingestion with verified local snapshots and structured output.",
   "type": "module",
   "packageManager": "pnpm@10.26.0",
   "main": "dist/index.js",

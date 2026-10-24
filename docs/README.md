@@ -1,6 +1,6 @@
 # docs 目录说明
 
-> 最后更新：2026-05-08（Asia/Shanghai）
+> 最后更新：2026-10-24（Asia/Tokyo）
 
 `docs/` 只保存项目级设计、迁移决策与维护路线，不保存抓取生成物。运行 `pnpm docs:run`、`pnpm docs:run-many` 或 `pnpm docs:page` 时，默认输出目录仍是 `.artifacts/`。
 
@@ -9,8 +9,8 @@
 | 路径 | 用途 |
 | --- | --- |
 | `docs/architecture.md` | 当前 Node 版架构、模块边界、运行流与维护原则 |
-| `docs/original-devdocs-differences.md` | 与原版 `/Users/bing/Projects/devdocs` 的架构、能力、产物差异 |
-| `docs/quality-baseline.md` | 离线基线、产物契约与未修复的预期失败用例 |
+| `docs/original-devdocs-differences.md` | 与原版 DevDocs 的架构、能力、产物差异 |
+| `docs/quality-baseline.md` | 验收事实、快照恢复、来源版本与剩余已知缺陷 |
 | `docs/public-api.md` | 包级公开 API 导出边界与变更规则 |
 | `docs/roadmap.md` | 未来规划、清理策略、扩展优先级 |
 | `docs/scraper-migration-notes.md` | 复杂文档迁移状态、原版实现映射与验证记录 |

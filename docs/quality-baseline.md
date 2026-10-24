@@ -1,12 +1,13 @@
 # 质量基线与分阶段验收
 
-本轮范围：动态页面并发、阶段 0（可重放基线）和阶段 1（失败判定、文件边界）。不扩展 scraper，不做快照发布、不接外部服务。审查基准为 Node `c3d7075`、原版 DevDocs `cf84cd89`。
+当前范围：动态页面并发、阶段 0/1，以及阶段 2 的 K01–K04。本轮只做本地快照，不扩展 scraper、不接外部发布。初始审查基准为 Node `c3d7075`、原版 DevDocs `cf84cd89`。
 
 ## 先运行什么
 
 ```bash
 pnpm exec vitest run tests/crawl-concurrency.test.ts tests/artifact-contract.test.ts
 pnpm exec vitest run tests/vite.test.ts tests/prettier.test.ts tests/python.test.ts tests/koa.test.ts tests/rxjs.test.ts tests/local-file-run-doc.test.ts
+pnpm exec vitest run tests/snapshot-lifecycle.test.ts tests/snapshot-failures.test.ts tests/source-version.test.ts
 pnpm exec vitest run tests/known-defects.test.ts
 pnpm run check
 pnpm run build
@@ -49,7 +50,7 @@ pnpm run build
 - 单文档 CLI 在文档目录保存 `run-report.json` 和 `run-summary.json`；批处理报告仍在输出根目录，另存 `run-summary.json`。报告写入本身失败时 stderr 报错并退出非零。
 - `check-updates` 遇到 `Error` 退出 1；发现新版本不是执行错误。
 - smoke 必须收到对应文档的完整、成功、通过基线的摘要；缺失/损坏摘要或子进程异常退出均失败。没有新增公开取消 API；已有 smoke 子进程被信号终止按失败处理。
-- 这里没有快照事务：不刷新中央目录不等于旧页面/索引已受到保护，K01–K03 仍未解决。
+- CLI/批处理的质量检查在本地快照提交前执行；调用库函数或使用自定义 Writer 时的兼容规则见 `public-api.md`。
 
 回归入口：`tests/cli-outcomes.test.ts`（真实子进程、离线 fetch）、`tests/smoke-result.test.ts`、`tests/run-summary.test.ts`、`tests/run-docs.test.ts`。
 
@@ -59,24 +60,54 @@ pnpm run build
 - 本地镜像 URL 按 origin 与目录边界匹配；解码后再检查路径，编码的分隔符不能用于越界。保留编码空格与目录 `index.html` 回退。
 - 调用方明确选择的根目录可以是符号链接（也兼容系统临时目录别名）；根目录以下拒绝目录/文件符号链接，包括内部链接和悬空链接。现有镜像依赖子目录链接时需先改用真实文件。
 - 页面、元信息、中央目录、缓存和诊断报告使用同一文件边界。CLI 派生的缓存/任务目录不得成为绕过原始输出根目录的入口。
-- 写入采用同目录临时文件再替换，避免跟随最终硬链接并减少单文件截断；没有提供整份文档的原子提交或断电持久性保证。
+- 单文件写入采用同目录临时文件再替换，避免跟随最终硬链接并减少截断；整份文档的快照和崩溃边界见下一节。
 - 只在 `ENOENT` 时把元信息判为缺失；JSON 损坏、结构错误、权限错误必须上报。summary 还检查 manifest 的文档 ID 与页数/索引数是否匹配本次报告。
 - 用户显式指定的 `--report-file` 仍可位于输出目录之外，保持原接口；它不是网页输入。输出根目录应由可信执行者独占管理，这套检查不是抵御其他进程恶意并发替换父目录的操作系统沙箱。
 
 回归入口：`tests/file-boundaries.test.ts`、`tests/summary-artifact-integrity.test.ts`、`tests/artifact-read-errors.test.ts`。权限错误使用注入的 EACCES/EPERM/EIO，路径和链接测试使用真实临时文件系统。
 
-## 未修复的可执行回归
+## 阶段 2：K01–K04 已转成普通回归
 
-`tests/known-defects.test.ts` 的 **7 个 `it.fails` 是预期失败用例**：写的是正确行为断言，当前实现不满足。Vitest 将“确实失败”显示为通过；这不是功能验收成功。修复后测试会反而报错，必须移除 `.fails` 并验证正常通过，不能删除用例。
+| 编号 | 已验证行为 | 测试 |
+| --- | --- | --- |
+| K01 | 成功替换后的活动目录没有旧页面，HTML/Markdown/sections 成套更新 | `snapshot-lifecycle.test.ts` |
+| K02 | 处理失败、质量不足、索引/元信息写入失败或提升失败，保留上一版；恢复异常不删除备份 | `snapshot-lifecycle.test.ts`、`snapshot-failures.test.ts` |
+| K03 | 失败的新构建无完成凭据，不进入目录；损坏/不完整的快照不能覆盖原目录清单 | 同上 |
+| K04 | Koa 固定 `3.0.0` 不被假 latest `99.0.0` 覆盖；latest 不可用不阻断固定来源构建 | `source-version.test.ts`、`cli-outcomes.test.ts` |
+
+额外覆盖：同文档并发拒绝、不同文档并发、输出路径冲突、文件篡改、旧报告误读新快照、来源版本回填、未固定版本的变体不能继承基础文档的版本证据。
+
+### 快照如何生效
+
+1. 文档锁防止同一输出根中的同一文档混写；只向独立 candidate 写文件。
+2. 处理成功且有页面后，校验页数、页面三种格式、索引/元信息及来源版本一致性，生成 `.snapshot.json`。CLI/批量运行还先检查 `runExpectations`。
+3. 在短期目录锁下，把旧目录移到 `previous`，再把 candidate 提升到原文档路径。发生异常时恢复旧目录。
+4. `docs.json` 聚合和摘要读取使用同一目录锁，并核对 `buildId` 与文件 SHA-256，不读取“半次切换”的结果。
+
+失败报告保留本次尝试的 `content`，不能拿上一版文件来充当失败尝试的内容。被放弃的候选返回 `build.status: "discarded"`、空 `outputPaths`；致命错误仍按原接口抛出。
+
+观察事件中的写入路径是当时实际存在的暂存路径；成功报告中的 `outputPaths` 是稳定的发布后路径。`run-report.json` / `run-summary.json` 是诊断，更新它们不会使内容校验失效。
+
+完成凭据证明文件集合一致，不是来源可信性的数字签名。直接修改已提交目录会使校验失败，单页调试请用独立输出目录。
+
+### 历史数据和恢复
+
+- 旧目录可以用原读取 API 查看，但只有完成凭据验证成功的快照才算已安装。`generateDocsManifest` 遇到有 meta、无凭据的旧目录会报 `Unverified legacy documentation`，保留旧 `docs.json`，不会静默删掉旧清单中的文档。需要正常重建，不手工伪造凭据。
+- 旧 manifest 的 `version` 可能曾被 latest 污染，因此不直接用于来源版本回填。版本角色、优先级与兼容分支只维护在 [public-api.md](public-api.md)。
+- 遇到 `Snapshot lock busy`，先检查锁的 `owner.json` 并确认相关任务是否仍在运行。不能只因等待超时就删除锁。
+- 遇到 `Snapshot recovery required`，保留该 attempt 的 `journal.json`、`candidate`、`previous` 和锁。先确认相关任务已停止、备份当前目录，再按 journal 检查并恢复 `previous/<doc-id>`；确认目录完整后才能移除这次失效任务的锁并重建目录清单。没有自动抢锁/恢复命令。
+- 已成功替换的历史 `previous` 仍保留，没有自动历史备份回收。本轮未删除现有 `.artifacts*` 或缓存；不能把 `.builds` 整体当作无用缓存删除。
+
+**实现边界：** 提升采用两个 rename，不是操作系统级的目录交换。使用目录锁的摘要/目录 API 不会发布中间状态，但绕过 API 直接读原路径的进程可能看到短暂缺失。异常回滚已故障注入验证；进程被强杀、断电、磁盘损坏和其他操作系统未做真实验收。恢复失败时程序保留数据与锁并停止，不承诺在文件系统持续失效时自动恢复服务。
+
+## 剩余 3 个预期失败用例
+
+`tests/known-defects.test.ts` 的 **3 个 `it.fails` 仍是已知缺陷**：正确行为断言当前失败，Vitest 将这种预期失败显示为通过，不等于功能验收成功。修复时移除 `.fails`，不要删除用例。
 
 | 编号 | 仍未满足的行为 | 后续阶段 |
 | --- | --- | --- |
-| K01 | 替换构建不残留旧页面 | 2：快照 |
-| K02 | 失败重建不覆盖上一版索引 | 2：快照 |
-| K03 | 直接调用聚合器不安装失败的新构建 | 2：快照 |
-| K04 | 固定来源版本不被 latest 查询覆盖 | 2：版本职责 |
 | K05 | 同进程交错运行的 man 分类不串扰 | 3：运行隔离 |
 | K06 | HTTP 截止时间覆盖正文读取 | 3：传输契约 |
 | K07 | POST 不命中同 URL 的 GET 缓存 | 3：缓存契约 |
 
-这些问题存在时不能宣布“可自动发布”。下一阶段还需真实来源快照、原版行为差分、干净依赖安装和 CI Node 22 验证；本机结果不能替代这些证据。
+本轮真实运行边界为本机 Node、离线 fixture、回环 HTTP、CLI 子进程和临时文件系统。没有重新执行外网站点 smoke、Ruby 差分或 CI Node 22，不据此宣布已具备自动外部发布条件。
