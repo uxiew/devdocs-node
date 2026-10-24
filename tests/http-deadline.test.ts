@@ -180,3 +180,13 @@ it.each(['python', 'curl'])('bounds the %s subprocess even without a parent abor
   expect(controller.signal.aborted).toBe(false);
   await vi.waitFor(() => expect(closed).toBe(true));
 });
+
+it('preserves an explicitly empty ordinary header on curl fallback', async () => {
+  const url = await server((request, response) => response.end(
+    Object.hasOwn(request.headers, 'x-fixture-empty') && request.headers['x-fixture-empty'] === '' ? 'empty' : 'absent'
+  ));
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response('<title>Security Check</title>', {
+    status: 503, headers: { server: 'myracloud' }
+  }));
+  await expect(new HttpFetcher('fixture', 2000).fetchText(url, { headers: { 'x-fixture-empty': '' } })).resolves.toBe('empty');
+});

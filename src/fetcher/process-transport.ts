@@ -42,7 +42,7 @@ async function runProcess(file: string, args: string[], input: string, signal: A
 }
 
 export function fetchWithCurl(url: string, headers: Headers, signal: AbortSignal, timeoutMs: number): Promise<string> {
-  const config = [...headers].map(([name, value]) => `header = ${JSON.stringify(`${name}: ${value}`)}`).join('\n');
+  const config = [...headers].map(([name, value]) => `header = ${JSON.stringify(value === '' ? `${name};` : `${name}: ${value}`)}`).join('\n');
   // 截止时间由共享 signal 控制，不在备用传输中重新计时或嵌套重试。
   const deadline = timeoutMs > 0 ? ['--max-time', String(timeoutMs / 1000)] : [];
   return runProcess('curl', ['-fsSL', '--compressed', '--max-redirs', '20', ...deadline, '--config', '-', '--', url], config + '\n', signal);
