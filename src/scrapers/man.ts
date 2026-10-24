@@ -1,4 +1,5 @@
 import type { DocDefinition, SearchEntry } from '../domain/contracts.js';
+import { getRunMap } from '../runtime/run-state.js';
 import { rewriteInternalLinks } from '../html-core/links.js';
 import {
   createRuleBasedDocDefinition,
@@ -8,7 +9,7 @@ import {
 
 const MAN_BASE_URL = 'https://man7.org/linux/man-pages/';
 const MAN_ATTRIBUTION = 'Linux man-pages project documentation.';
-const manTypes = new Map<string, string>();
+const MAN_TYPES = Symbol('manTypes');
 
 /**
  * @description 清理 man page 文本。
@@ -69,6 +70,7 @@ function buildManTypes(context: RuleBasedDocPageContext): void {
     return;
   }
 
+  const manTypes = getRunMap<string, string>(context, MAN_TYPES);
   manTypes.clear();
   let currentType: string | undefined;
 
@@ -146,7 +148,7 @@ function resolveManRootEntry(context: RuleBasedDocEntryContext): SearchEntry {
  * @returns 条目类型。
  */
 function resolveManType(context: RuleBasedDocEntryContext): string {
-  return manTypes.get(context.pagePath) ?? 'Linux manual page';
+  return getRunMap<string, string>(context, MAN_TYPES).get(context.pagePath) ?? 'Linux manual page';
 }
 
 /**

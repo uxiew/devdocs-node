@@ -5,6 +5,7 @@ import type {
   DebugHookExecution,
   DebugPageReport,
   DocDefinition,
+  DocRunState,
   Fetcher,
   StructuredContentOptions
 } from '../domain/contracts.js';
@@ -79,6 +80,7 @@ export function resolveDebugPageUrl(doc: DocDefinition, target?: string): string
  */
 export async function debugPage(options: DebugPageOptions): Promise<DebugPageReport> {
   const startedAt = new Date().toISOString();
+  const runState: DocRunState = new Map();
   const requestedTarget = options.target ?? '';
   const url = resolveDebugPageUrl(options.doc, options.target);
   const filterExecutions: DebugHookExecution[] = [];
@@ -87,6 +89,7 @@ export async function debugPage(options: DebugPageOptions): Promise<DebugPageRep
   const fetchedHtml = await options.fetcher.fetchText(url);
   const shouldProcess = await shouldProcessPage({
     doc: options.doc,
+    runState,
     url,
     html: fetchedHtml
   });
@@ -116,6 +119,7 @@ export async function debugPage(options: DebugPageOptions): Promise<DebugPageRep
 
   const preParsedHtml = await runPreParseHook({
     doc: options.doc,
+    runState,
     url,
     html: fetchedHtml
   });
@@ -134,6 +138,7 @@ export async function debugPage(options: DebugPageOptions): Promise<DebugPageRep
     const before = transform$.html();
     await normalizedFilter.handler({
       doc: options.doc,
+      runState,
       url,
       html: preParsedHtml,
       $: transform$
@@ -150,6 +155,7 @@ export async function debugPage(options: DebugPageOptions): Promise<DebugPageRep
   if (!options.doc.discoverLinks) {
     discoveredLinks = classifyDefaultDiscoveredLinks({
       doc: options.doc,
+      runState,
       url,
       html: preParsedHtml,
       $: discovery$
@@ -170,6 +176,7 @@ export async function debugPage(options: DebugPageOptions): Promise<DebugPageRep
     const acceptedLinks = new Set(
       await discoverDocLinks({
         doc: options.doc,
+        runState,
         url,
         html: preParsedHtml,
         $: discovery$
@@ -245,6 +252,7 @@ export async function debugPage(options: DebugPageOptions): Promise<DebugPageRep
 
   const transformed = await options.doc.transform({
     doc: options.doc,
+    runState,
     url,
     html: preParsedHtml,
     $: transform$
@@ -272,6 +280,7 @@ export async function debugPage(options: DebugPageOptions): Promise<DebugPageRep
     const normalizedFilter = normalizeTextFilter(filter, 'textFilter', index);
     const nextHtml = await normalizedFilter.handler({
       doc: options.doc,
+      runState,
       url,
       html: preParsedHtml,
       page,

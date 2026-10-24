@@ -6,6 +6,7 @@ import type {
   SearchEntry,
   TransformResult
 } from '../domain/contracts.js';
+import { getRunMap } from '../runtime/run-state.js';
 import { rewriteInternalLinks } from '../html-core/links.js';
 
 const THREEJS_RELEASE = '184';
@@ -19,7 +20,7 @@ const THREEJS_ATTRIBUTION = [
   'Licensed under the MIT License.'
 ].join('<br>');
 
-const threeJsTypeByPath = new Map<string, string>();
+const THREEJS_TYPES = Symbol('threeJsTypes');
 
 interface ThreePackageInfo {
   version?: string;
@@ -192,7 +193,7 @@ function discoverThreeJsApiLinks(context: LinkDiscoveryContext): string[] {
 
       const url = `${THREEJS_DOC_PAGES_URL}${filename}`;
       const pagePath = getThreeJsPagePath(url);
-      threeJsTypeByPath.set(pagePath, category || section || 'API');
+      getRunMap<string, string>(context, THREEJS_TYPES).set(pagePath, category || section || 'API');
       links.add(url);
     });
   });
@@ -214,7 +215,7 @@ function discoverThreeJsManualLinks(context: LinkDiscoveryContext): string[] {
       if (typeof value === 'string') {
         const page = value.split('#')[0] ?? value;
         const url = `${THREEJS_MANUAL_BASE_URL}${page}.html`;
-        threeJsTypeByPath.set(getThreeJsPagePath(url), category || 'Manual');
+        getRunMap<string, string>(context, THREEJS_TYPES).set(getThreeJsPagePath(url), category || 'Manual');
         links.add(url);
       } else if (isRecord(value)) {
         visit(value, label === '---' ? category : label);
@@ -340,7 +341,8 @@ function resolveThreeJsTitle(context: PageTransformContext, pagePath: string): s
  * @param pagePath 输出路径。
  * @returns 页面类型。
  */
-function resolveThreeJsType(pagePath: string): string {
+function resolveThreeJsType(context: PageTransformContext, pagePath: string): string {
+  const threeJsTypeByPath = getRunMap<string, string>(context, THREEJS_TYPES);
   if (threeJsTypeByPath.has(pagePath)) {
     return threeJsTypeByPath.get(pagePath)!;
   }
@@ -407,7 +409,7 @@ function transformThreeJsPage(context: PageTransformContext): TransformResult | 
   cleanThreeJsHtml(context, pagePath);
 
   const title = resolveThreeJsTitle(context, pagePath);
-  const type = resolveThreeJsType(pagePath);
+  const type = resolveThreeJsType(context, pagePath);
   const rootEntry: SearchEntry = { name: title, path: pagePath, type };
 
   return {

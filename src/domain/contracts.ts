@@ -134,7 +134,11 @@ export interface MetaArtifact {
 /**
  * @description 页面的转换上下文。
  */
+/** 单次页面处理流水线的可选状态；符号键避免不同 scraper 的缓存相互覆盖。 */
+export type DocRunState = Map<symbol, unknown>;
+
 export interface PageTransformContext {
+  runState?: DocRunState;
   doc: DocDefinition;
   url: string;
   html: string;
@@ -145,6 +149,7 @@ export interface PageTransformContext {
  * @description 原始页面响应处理上下文。
  */
 export interface RawPageContext {
+  runState?: DocRunState;
   doc: DocDefinition;
   url: string;
   html: string;
@@ -154,6 +159,7 @@ export interface RawPageContext {
  * @description 页面链接发现上下文。
  */
 export interface LinkDiscoveryContext {
+  runState?: DocRunState;
   doc: DocDefinition;
   url: string;
   html: string;

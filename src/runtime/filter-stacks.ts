@@ -1,5 +1,6 @@
 import type {
   HtmlFilter,
+  DocRunState,
   PageArtifact,
   PageTransformContext,
   RawPageContext,
@@ -58,13 +59,15 @@ export async function runDocTextFilters(
   doc: RawPageContext['doc'],
   url: string,
   html: string,
-  page: PageArtifact
+  page: PageArtifact,
+  runState?: DocRunState
 ): Promise<string> {
   let outputHtml = page.html;
 
   for (const [index, filter] of (doc.textFilters ?? []).entries()) {
     const result = await normalizeTextFilter(filter, 'textFilter', index).handler({
       doc,
+      runState,
       url,
       html,
       page,

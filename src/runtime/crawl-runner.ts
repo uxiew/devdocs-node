@@ -6,6 +6,7 @@ import type {
   ArtifactWriter,
   CrawlObserver,
   DocDefinition,
+  DocRunState,
   Fetcher,
   Logger,
   RunReport,
@@ -99,6 +100,7 @@ export class CrawlRunner {
    */
   async run(): Promise<RunReport> {
     const startedAt = new Date().toISOString();
+    const runState: DocRunState = new Map();
     const outputPaths: string[] = [];
     const entries: SearchEntry[] = [];
     const queue = [...new Set(this.doc.startUrls.map((url) => canonicalizeDocUrl(this.doc, url)))];
@@ -128,6 +130,7 @@ export class CrawlRunner {
         if (
           !(await shouldProcessPage({
             doc: this.doc,
+            runState,
             url,
             html: fetchedHtml
           }))
@@ -144,6 +147,7 @@ export class CrawlRunner {
 
         const html = await runPreParseHook({
           doc: this.doc,
+          runState,
           url,
           html: fetchedHtml
         });
@@ -157,6 +161,7 @@ export class CrawlRunner {
 
         await runDocHtmlFilters({
           doc: this.doc,
+          runState,
           url,
           html,
           $: transform$
@@ -164,6 +169,7 @@ export class CrawlRunner {
 
         const result = await this.doc.transform({
           doc: this.doc,
+          runState,
           url,
           html,
           $: transform$
@@ -180,7 +186,7 @@ export class CrawlRunner {
         } else {
           const page = {
             ...result.page,
-            html: await runDocTextFilters(this.doc, url, html, result.page)
+            html: await runDocTextFilters(this.doc, url, html, result.page, runState)
           };
           const written = await writePageOutputArtifacts(
             this.writer,
@@ -205,6 +211,7 @@ export class CrawlRunner {
         if (!this.doc.discoverLinks) {
           for (const link of classifyDefaultDiscoveredLinks({
             doc: this.doc,
+            runState,
             url,
             html,
             $: discovery$
@@ -246,6 +253,7 @@ export class CrawlRunner {
         } else {
           for (const discoveredUrl of await discoverDocLinks({
             doc: this.doc,
+            runState,
             url,
             html,
             $: discovery$

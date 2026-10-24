@@ -1,4 +1,5 @@
 import type { DocDefinition, Fetcher } from '../domain/contracts.js';
+import { getRunMap } from '../runtime/run-state.js';
 import { rewriteInternalLinks } from '../html-core/links.js';
 import {
   createRuleBasedDocDefinition,
@@ -34,7 +35,7 @@ const JQUERY_ATTRIBUTION = [
   'Licensed under the MIT License.'
 ].join('<br>');
 const JQUERY_SKIP_PATTERNS = [/deprecated/iu, /category\/version/iu];
-const JQUERY_PAGE_TYPES = new Map<string, string>();
+const JQUERY_PAGE_TYPES = Symbol('jqueryPageTypes');
 
 /**
  * @description 清理 jQuery 系列文档标题与分类文本。
@@ -170,7 +171,7 @@ function inferJQueryType(context: RuleBasedDocPageContext, config: JQueryDocConf
  * @returns entry type。
  */
 function readCachedJQueryType(context: RuleBasedDocEntryContext): string {
-  return JQUERY_PAGE_TYPES.get(getTypeCacheKey(context.doc.id, context.url)) ?? 'Miscellaneous';
+  return getRunMap<string, string>(context, JQUERY_PAGE_TYPES).get(getTypeCacheKey(context.doc.id, context.url)) ?? 'Miscellaneous';
 }
 
 /**
@@ -196,7 +197,7 @@ function normalizeJQueryCodeBlocks(context: RuleBasedDocPageContext): void {
  * @returns 清洗后的主体。
  */
 function cleanJQueryContainer(context: RuleBasedDocPageContext, config: JQueryDocConfig) {
-  JQUERY_PAGE_TYPES.set(getTypeCacheKey(context.doc.id, context.url), inferJQueryType(context, config));
+  getRunMap<string, string>(context, JQUERY_PAGE_TYPES).set(getTypeCacheKey(context.doc.id, context.url), inferJQueryType(context, config));
 
   const article = context.container.find('> article').first();
 
@@ -263,7 +264,7 @@ function resolveJQueryTitle(context: RuleBasedDocPageContext, config: JQueryDocC
       name = `.${name}`;
     }
     if (
-      JQUERY_PAGE_TYPES.get(getTypeCacheKey(context.doc.id, context.url)) === 'Events' &&
+      getRunMap<string, string>(context, JQUERY_PAGE_TYPES).get(getTypeCacheKey(context.doc.id, context.url)) === 'Events' &&
       !name.endsWith(' event')
     ) {
       name = `${name} event`;
