@@ -79,8 +79,9 @@ export async function runDoc(options: RunDocOptions): Promise<RunReport> {
       await session.rollback();
       return { ...report, outputPaths: [], build: { id: session.id, status: 'discarded' } };
     }
+    const outputPaths = report.outputPaths.map(target => session.publishedPath?.(target) ?? target);
     await session.commit();
-    return { ...report, build: { id: session.id, status: 'committed' } };
+    return { ...report, outputPaths, build: { id: session.id, status: 'committed' } };
   } catch (error) {
     try { await session?.rollback(); }
     catch (rollbackError) { throw new AggregateError([error, rollbackError], 'Snapshot rollback failed'); }

@@ -33,6 +33,12 @@ export async function beginFileSnapshot(
   return {
     id,
     writer: createWriter(candidateRoot, id),
+    publishedPath(stagedPath) {
+      const relativePath = path.relative(path.resolve(candidateRoot), path.resolve(stagedPath)).split(path.sep).join('/');
+      validateRelativePath(relativePath);
+      if (!relativePath.startsWith(`${docId}/`)) throw new Error('Snapshot output belongs to another document');
+      return path.join(root, relativePath);
+    },
     async commit() {
       if (state !== 'staged') throw new Error(`Cannot commit snapshot in state: ${state}`);
       await createSnapshotReceipt(candidateRoot, docId, id);

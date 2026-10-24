@@ -16,7 +16,6 @@ import type {
  */
 export class FileArtifactWriter implements ArtifactWriter {
   private readonly rootDir: string;
-  private outputRoot?: string;
   private buildId?: string;
 
   /**
@@ -28,10 +27,11 @@ export class FileArtifactWriter implements ArtifactWriter {
   }
 
   /** runDoc 自动使用独立候选目录；直接 write* 调用保持原有行为。 */
-  async beginRun(docId: string): Promise<ArtifactWriteSession> {
+  async beginRun(docId: string): Promise<ArtifactWriteSession | undefined> {
+    // 旧子类可能覆盖 write* 并持有私有状态，不能用一个基类候选 writer 静默绕过它。
+    if (this.constructor !== FileArtifactWriter) return undefined;
     return beginFileSnapshot(this.rootDir, docId, (candidateRoot, buildId) => {
       const writer = new FileArtifactWriter(candidateRoot);
-      writer.outputRoot = this.rootDir;
       writer.buildId = buildId;
       return writer;
     });
@@ -40,7 +40,7 @@ export class FileArtifactWriter implements ArtifactWriter {
   private async write(docId: string, relative: string, content: string): Promise<string> {
     validateRelativePath(docId, false);
     await writeContainedText(this.rootDir, `${docId}/${relative}`, content);
-    return path.join(this.outputRoot ?? this.rootDir, docId, relative);
+    return path.join(this.rootDir, docId, relative);
   }
 
   /**

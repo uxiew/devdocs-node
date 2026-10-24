@@ -242,13 +242,14 @@ export interface FetchStats {
 export interface ArtifactWriteSession {
   id: string;
   writer: ArtifactWriter;
+  publishedPath?(stagedPath: string): string;
   commit(): Promise<void>;
   rollback(): Promise<void>;
 }
 
 /** 产物写入器；事务能力为可选扩展。 */
 export interface ArtifactWriter {
-  beginRun?(docId: string): Promise<ArtifactWriteSession>;
+  beginRun?(docId: string): Promise<ArtifactWriteSession | undefined>;
   writePage(docId: string, page: PageArtifact): Promise<string>;
   writeMarkdownPage(docId: string, pagePath: string, markdown: string): Promise<string>;
   writeStructuredPage(

@@ -34,7 +34,7 @@ export async function collectInstalledDocMetas(outputDir: string): Promise<MetaA
   return withCatalogLock(outputDir, () => collectCommittedMetas(outputDir));
 }
 
-async function collectCommittedMetas(outputDir: string): Promise<MetaArtifact[]> {
+async function collectCommittedMetas(outputDir: string, requireVerified = false): Promise<MetaArtifact[]> {
   const entries = await readdir(outputDir, { withFileTypes: true }).catch(error => {
     if (hasFileErrorCode(error, 'ENOENT')) return [];
     throw error;
@@ -47,8 +47,12 @@ async function collectCommittedMetas(outputDir: string): Promise<MetaArtifact[]>
       .filter((entry) => entry.isDirectory() && !entry.name.startsWith('.'))
       .map(async (entry) => {
         // 损坏的旧 meta 仍必须报错，不能以没有完成凭据为由静默忽略。
-        await readDocMeta(outputDir, entry.name);
-        return (await readCommittedSnapshot(outputDir, entry.name))?.meta ?? null;
+        const legacyMeta = await readDocMeta(outputDir, entry.name);
+        const snapshot = await readCommittedSnapshot(outputDir, entry.name);
+        if (!snapshot && legacyMeta && requireVerified) {
+          throw new Error(`Unverified legacy documentation: ${entry.name}; rebuild before replacing the catalog`);
+        }
+        return snapshot?.meta ?? null;
       })
   );
 
@@ -72,7 +76,7 @@ export async function generateDocsManifest(
 }> {
   validateRelativePath(fileName);
   return withCatalogLock(outputDir, async () => {
-    const docs = await collectCommittedMetas(outputDir);
+    const docs = await collectCommittedMetas(outputDir, true);
     const targetPath = path.join(outputDir, fileName);
     await writeContainedText(outputDir, fileName, JSON.stringify(docs, null, 2));
     return { path: targetPath, docs };

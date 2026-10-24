@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -63,12 +63,14 @@ it('preserves an old snapshot when configured quality checks reject a new attemp
   expect((await generateDocsManifest(dir)).docs).toHaveLength(1);
 });
 
-it('does not install an unverified legacy directory or modify its contents', async () => {
+it('does not silently replace an existing catalog when legacy directories are unverified', async () => {
   const dir = await outputDir();
   const writer = new FileArtifactWriter(dir);
   await writer.writeMeta('legacy', { name: 'Legacy', slug: 'legacy', mtime: 1, db_size: 1 });
   const before = await readFile(path.join(dir, 'legacy/meta.json'), 'utf8');
-  expect((await generateDocsManifest(dir)).docs).toEqual([]);
+  await writeFile(path.join(dir, 'docs.json'), 'previous catalog');
+  await expect(generateDocsManifest(dir)).rejects.toThrow('Unverified legacy documentation');
+  expect(await readFile(path.join(dir, 'docs.json'), 'utf8')).toBe('previous catalog');
   expect(await readFile(path.join(dir, 'legacy/meta.json'), 'utf8')).toBe(before);
 });
 
@@ -101,4 +103,38 @@ it('rejects duplicate output page paths instead of publishing a mixed page set',
   await expect(runDoc({ doc, writer: new FileArtifactWriter(dir), logger: quietLogger,
     fetcher: fixtureFetcher({ [base + 'a']: page, [base + 'b']: page }) })).rejects.toThrow('Snapshot page set mismatch');
   expect((await generateDocsManifest(dir)).docs).toEqual([]);
+});
+
+it('preserves overridden methods on legacy FileArtifactWriter subclasses', async () => {
+  class CustomWriter extends FileArtifactWriter {
+    calls = 0;
+    override async writePage(...args: Parameters<FileArtifactWriter['writePage']>): Promise<string> {
+      this.calls++;
+      return super.writePage(...args);
+    }
+  }
+  const dir = await outputDir();
+  const writer = new CustomWriter(dir);
+  const report = await runDoc({ doc: fixtureDoc(), writer, logger: quietLogger, fetcher: fixtureFetcher({ [base]: page }) });
+  expect(writer.calls).toBe(1);
+  expect(report.build).toBeUndefined();
+});
+
+it('reports actual staged paths to observers but keeps published output paths in the final report', async () => {
+  const dir = await outputDir();
+  const writer = new FileArtifactWriter(dir);
+  const doc = fixtureDoc();
+  await runDoc({ doc, writer, logger: quietLogger, fetcher: fixtureFetcher({ [base]: '<article><h1>Old</h1></article>' }) });
+  let observed = '';
+  const report = await runDoc({ doc, writer, logger: quietLogger,
+    fetcher: fixtureFetcher({ [base]: '<article><h1>New</h1></article>' }),
+    async observer(event) {
+      if (event.type !== 'page:written') return;
+      observed = await readFile(event.outputPaths[0], 'utf8');
+      expect(await readFile(path.join(dir, 'fixture/pages/index.html'), 'utf8')).toContain('Old');
+    }
+  });
+  expect(observed).toContain('New');
+  expect(report.outputPaths.every(target => target.startsWith(path.join(dir, 'fixture') + path.sep))).toBe(true);
+  expect(await readFile(report.outputPaths[0], 'utf8')).toContain('New');
 });
