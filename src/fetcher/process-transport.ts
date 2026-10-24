@@ -2,11 +2,13 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 const execFileAsync = promisify(execFile);
 const MAX_BUFFER = 20 * 1024 * 1024;
+const NATIVE_ONLY_HEADERS = ['authorization', 'cookie', 'proxy-authorization', 'host', 'connection', 'upgrade', 'transfer-encoding', 'content-length', 'accept-encoding'];
 
 /** 备用传输只接收能保持语义的普通 GET，其余 RequestInit 留给 native fetch。 */
 export function canUseProcessTransport(url: string, init: RequestInit, headers: Headers): boolean {
   if ((init.method?.toUpperCase() ?? 'GET') !== 'GET' || init.body != null ||
-      (init.redirect !== undefined && init.redirect !== 'follow') || headers.has('accept-encoding')) return false;
+      (init.redirect !== undefined && init.redirect !== 'follow') || NATIVE_ONLY_HEADERS.some(name => headers.has(name))) return false;
+  // urllib/curl 的重定向、认证和连接头规则与 fetch 不完全相同，不能替换这些请求。
   const supported = new Set(['method', 'headers', 'signal', 'redirect']);
   if (Object.entries(init).some(([key, value]) => value !== undefined && !(key === 'body' && value === null) && !supported.has(key))) return false;
   try {

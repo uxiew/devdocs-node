@@ -155,3 +155,12 @@ it('uses one deadline for native response and curl fallback, not a fresh fallbac
   expect(failure).toBe(nativeSignal?.reason);
   expect(fallbackStarted).toBe(true);
 });
+
+it('never forwards credentials through a fallback with different redirect behavior', async () => {
+  let requests = 0;
+  const url = await server((_request, response) => { requests++; response.end('unexpected'); });
+  const error = Object.assign(new TypeError('reset'), { cause: { code: 'ECONNRESET' } });
+  vi.spyOn(globalThis, 'fetch').mockRejectedValue(error);
+  await expect(new HttpFetcher('fixture', 2000).fetchText(url, { headers: { authorization: 'fixture-only' } })).rejects.toBe(error);
+  expect(requests).toBe(0);
+});
