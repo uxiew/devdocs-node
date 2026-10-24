@@ -1,9 +1,10 @@
+import { createHash } from 'node:crypto';
+import { setTimeout as delay } from 'node:timers/promises';
 import type { FetchStats, Fetcher } from '../domain/contracts.js';
-import type { CacheStore } from './cache-store.js';
+import type { CacheEntry, CacheStore } from './cache-store.js';
+import { abortable, isCancellation } from './abort.js';
 
-/**
- * @description 具备缓存与重试能力的抓取器配置。
- */
+/** 缓存与重试配置；取消/截止时间错误始终终止，不由 shouldRetry 覆盖。 */
 export interface ResilientFetcherOptions {
   retries?: number;
   retryDelayMs?: number;
@@ -12,158 +13,93 @@ export interface ResilientFetcherOptions {
   shouldRetry?: (error: unknown, attempt: number) => boolean;
 }
 
-/**
- * @description 创建空统计对象。
- * @returns 抓取统计。
- */
-function createStats(): FetchStats {
-  return {
-    requestCount: 0,
-    networkRequestCount: 0,
-    cacheHitCount: 0,
-    retryCount: 0,
-    failureCount: 0
-  };
+function isFresh(entry: CacheEntry, maxAgeMs: number | undefined): boolean {
+  if (typeof entry.body !== 'string' || !Number.isFinite(entry.createdAt)) return false;
+  const age = Date.now() - entry.createdAt;
+  return age >= 0 && (maxAgeMs === undefined || age <= maxAgeMs);
 }
+function requestMethod(init?: RequestInit): string { return init?.method?.toUpperCase() ?? 'GET'; }
+function isReadOnly(method: string): boolean { return method === 'GET' || method === 'HEAD'; }
 
-/**
- * @description 判断缓存记录是否过期。
- * @param createdAt 创建时间。
- * @param maxAgeMs 最大缓存时长。
- * @returns 是否仍有效。
- */
-function isFresh(createdAt: number, maxAgeMs: number | undefined): boolean {
-  if (maxAgeMs === undefined) {
-    return true;
-  }
-
-  return Date.now() - createdAt <= maxAgeMs;
-}
-
-/**
- * @description 默认重试判定。
- * @param _error 捕获到的错误。
- * @param attempt 当前尝试次数。
- * @returns 是否继续重试。
- */
-function defaultShouldRetry(_error: unknown, attempt: number): boolean {
-  return attempt > 0;
-}
-
-/**
- * @description 简单等待。
- * @param ms 等待毫秒数。
- */
-async function sleep(ms: number): Promise<void> {
-  await new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-/**
- * @description 为任意抓取器叠加缓存和重试能力。
- */
+/** 为 Fetcher 叠加只读请求缓存与可取消重试，不缓存或隐式重放修改型请求。 */
 export class ResilientFetcher implements Fetcher {
-  private readonly delegate: Fetcher;
-  private readonly options: Required<
-    Pick<ResilientFetcherOptions, 'retries' | 'retryDelayMs'>
-  > &
-    Omit<ResilientFetcherOptions, 'retries' | 'retryDelayMs'>;
-  private readonly stats = createStats();
+  private readonly options: ResilientFetcherOptions & { retries: number; retryDelayMs: number };
+  private readonly stats: FetchStats = { requestCount: 0, networkRequestCount: 0, cacheHitCount: 0, retryCount: 0, failureCount: 0 };
 
-  /**
-   * @description 创建新的增强抓取器。
-   * @param delegate 底层抓取实现。
-   * @param options 行为配置。
-   */
-  constructor(delegate: Fetcher, options: ResilientFetcherOptions = {}) {
-    this.delegate = delegate;
-    this.options = {
-      retries: options.retries ?? 2,
-      retryDelayMs: options.retryDelayMs ?? 100,
-      cacheStore: options.cacheStore,
-      cacheMaxAgeMs: options.cacheMaxAgeMs,
-      shouldRetry: options.shouldRetry ?? defaultShouldRetry
-    };
+  constructor(private readonly delegate: Fetcher, options: ResilientFetcherOptions = {}) {
+    this.options = { ...options, retries: options.retries ?? 2, retryDelayMs: options.retryDelayMs ?? 100 };
+    if (!Number.isSafeInteger(this.options.retries) || this.options.retries < 0 ||
+        !Number.isFinite(this.options.retryDelayMs) || this.options.retryDelayMs < 0 || this.options.retryDelayMs > 2_147_483_647) {
+      throw new Error('Invalid retry count or delay');
+    }
   }
 
-  /**
-   * @description 构建缓存键。
-   * @param url 请求地址。
-   * @returns 缓存键。
-   */
-  private getCacheKey(url: string): string {
-    return `GET:${url}`;
+  private getCacheKey(url: string, init?: RequestInit): string | null {
+    const method = requestMethod(init);
+    if (!isReadOnly(method) || init?.body != null) return null;
+    // 其他 RequestInit 交给底层处理，不能用缓存绕过 redirect/integrity/cache 等请求约束。
+    const supported = new Set(['method', 'headers', 'signal']);
+    if (Object.entries(init ?? {}).some(([key, value]) => value !== undefined && !(key === 'body' && value === null) && !supported.has(key))) return null;
+    const headers = new Headers(init?.headers);
+    if (['authorization', 'cookie', 'proxy-authorization'].some(name => headers.has(name))) return null;
+    const identity = JSON.stringify([method, url, [...headers].sort(([a], [b]) => a.localeCompare(b))]);
+    // 旧 GET:url 键可能存过 POST 响应，不能迁移成可信 GET 缓存。键也不保留明文 Header。
+    return `v2:${createHash('sha256').update(identity).digest('hex')}`;
   }
 
-  /**
-   * @description 拉取文本内容，带缓存和重试。
-   * @param url 目标地址。
-   * @param init 请求选项。
-   * @returns 文本内容。
-   */
   async fetchText(url: string, init?: RequestInit): Promise<string> {
-    this.stats.requestCount += 1;
-
-    const cacheKey = this.getCacheKey(url);
-
-    if (this.options.cacheStore) {
-      const cached = await this.options.cacheStore.get(cacheKey);
-
-      if (cached && isFresh(cached.createdAt, this.options.cacheMaxAgeMs)) {
-        this.stats.cacheHitCount += 1;
-        return cached.body;
+    this.stats.requestCount++;
+    const signal = init?.signal;
+    try {
+      signal?.throwIfAborted();
+      // 缓存键和实际请求必须使用同一份参数快照，不能在 await 后重新读取调用方对象。
+      const request = init ? { ...init, ...(init.headers !== undefined ? { headers: new Headers(init.headers) } : {}) } : undefined;
+      const cacheKey = this.getCacheKey(url, request);
+      if (cacheKey && this.options.cacheStore) {
+        const cached = await abortable(this.options.cacheStore.get(cacheKey), signal);
+        if (cached && isFresh(cached, this.options.cacheMaxAgeMs)) {
+          signal?.throwIfAborted();
+          this.stats.cacheHitCount++;
+          return cached.body;
+        }
       }
-    }
 
-    let lastError: unknown;
-
-    for (let attempt = 0; attempt <= this.options.retries; attempt += 1) {
-      try {
-        this.stats.networkRequestCount += 1;
-        const body = await this.delegate.fetchText(url, init);
-
-        if (this.options.cacheStore) {
-          await this.options.cacheStore.set(cacheKey, {
-            body,
-            createdAt: Date.now()
-          });
+      for (let attempt = 0; ; attempt++) {
+        signal?.throwIfAborted();
+        if (attempt > 0) this.stats.retryCount++;
+        let body: string;
+        try {
+          this.stats.networkRequestCount++;
+          body = await abortable(this.delegate.fetchText(url, request), signal);
+        } catch (error) {
+          signal?.throwIfAborted();
+          const remaining = this.options.retries - attempt;
+          if (remaining <= 0 || isCancellation(error)) throw error;
+          const retry = this.options.shouldRetry ? this.options.shouldRetry(error, remaining) : isReadOnly(requestMethod(request));
+          if (!retry) throw error;
+          // 退避计时器也响应取消；计数只在真正开始下一次请求时增加。
+          await delay(Math.min(2_147_483_647, this.options.retryDelayMs * (attempt + 1)), undefined, { signal: signal ?? undefined });
+          continue;
         }
 
+        signal?.throwIfAborted();
+        if (cacheKey && this.options.cacheStore) {
+          // 缓存故障不属于网络失败，不能因此重新发送请求。
+          await abortable(this.options.cacheStore.set(cacheKey, { body, createdAt: Date.now() }), signal);
+        }
+        signal?.throwIfAborted();
         return body;
-      } catch (error) {
-        lastError = error;
-        const remainingAttempts = this.options.retries - attempt;
-        const shouldRetry = this.options.shouldRetry ?? defaultShouldRetry;
-
-        if (remainingAttempts <= 0 || !shouldRetry(error, remainingAttempts)) {
-          this.stats.failureCount += 1;
-          throw error;
-        }
-
-        this.stats.retryCount += 1;
-        await sleep(this.options.retryDelayMs * (attempt + 1));
       }
+    } catch (error) {
+      this.stats.failureCount++;
+      signal?.throwIfAborted();
+      throw error;
     }
-
-    this.stats.failureCount += 1;
-    throw lastError;
   }
 
-  /**
-   * @description 拉取 JSON 内容。
-   * @param url 目标地址。
-   * @param init 请求选项。
-   * @returns JSON 对象。
-   */
   async fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
-    const content = await this.fetchText(url, init);
-    return JSON.parse(content) as T;
+    return JSON.parse(await this.fetchText(url, init)) as T;
   }
 
-  /**
-   * @description 返回抓取统计。
-   * @returns 当前统计快照。
-   */
-  getStats(): FetchStats {
-    return { ...this.stats };
-  }
+  getStats(): FetchStats { return { ...this.stats }; }
 }
