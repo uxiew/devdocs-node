@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -41,6 +41,24 @@ describe('CLI outcomes through real child processes with offline fixtures', () =
       expect(JSON.parse(result.stdout)).toBeTruthy();
     }
   }, 30_000);
+
+  it('does not write diagnostics outside the output root after a document symlink is rejected', async () => {
+    const dir = await directory();
+    const outside = await directory();
+    await symlink(outside, path.join(dir, 'koa'));
+    const result = await execute('src/cli.ts', ['run', 'koa', dir], 'success');
+    expect(result.code).toBe(1);
+    expect(await readdir(outside)).toEqual([]);
+  });
+
+  it('rejects an escaping cache directory before making requests', async () => {
+    const dir = await directory();
+    const outside = await directory();
+    await symlink(outside, path.join(dir, '.cache'));
+    const result = await execute('src/cli.ts', ['run', 'koa', dir], 'success');
+    expect(result.code).toBe(1);
+    expect(await readdir(outside)).toEqual([]);
+  });
 
   it('returns zero and writes a summary for a successful run', async () => {
     const dir = await directory();

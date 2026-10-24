@@ -1,5 +1,5 @@
-import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { validateRelativePath, writeContainedText } from './safe-path.js';
 import type {
   ArtifactWriter,
   ManifestArtifact,
@@ -23,21 +23,10 @@ export class FileArtifactWriter implements ArtifactWriter {
     this.rootDir = rootDir;
   }
 
-  /**
-   * @description 返回文档输出目录。
-   * @param docId 文档唯一标识。
-   * @returns 文档根目录。
-   */
-  private getDocDir(docId: string): string {
-    return path.join(this.rootDir, docId);
-  }
-
-  /**
-   * @description 确保上级目录存在。
-   * @param filePath 文件路径。
-   */
-  private async ensureParentDir(filePath: string): Promise<void> {
-    await mkdir(path.dirname(filePath), { recursive: true });
+  private async write(docId: string, relative: string, content: string): Promise<string> {
+    validateRelativePath(docId, false);
+    await writeContainedText(this.rootDir, `${docId}/${relative}`, content);
+    return path.join(this.rootDir, docId, relative);
   }
 
   /**
@@ -47,10 +36,8 @@ export class FileArtifactWriter implements ArtifactWriter {
    * @returns 实际输出文件路径。
    */
   async writePage(docId: string, page: PageArtifact): Promise<string> {
-    const targetPath = path.join(this.getDocDir(docId), 'pages', `${page.path}.html`);
-    await this.ensureParentDir(targetPath);
-    await writeFile(targetPath, page.html, 'utf8');
-    return targetPath;
+    validateRelativePath(page.path);
+    return this.write(docId, `pages/${page.path}.html`, page.html);
   }
 
   /**
@@ -65,10 +52,8 @@ export class FileArtifactWriter implements ArtifactWriter {
     pagePath: string,
     markdown: string
   ): Promise<string> {
-    const targetPath = path.join(this.getDocDir(docId), 'pages', `${pagePath}.md`);
-    await this.ensureParentDir(targetPath);
-    await writeFile(targetPath, markdown, 'utf8');
-    return targetPath;
+    validateRelativePath(pagePath);
+    return this.write(docId, `pages/${pagePath}.md`, markdown);
   }
 
   /**
@@ -81,14 +66,8 @@ export class FileArtifactWriter implements ArtifactWriter {
     docId: string,
     structuredPage: StructuredPageArtifact
   ): Promise<string> {
-    const targetPath = path.join(
-      this.getDocDir(docId),
-      'pages',
-      `${structuredPage.pagePath}.sections.json`
-    );
-    await this.ensureParentDir(targetPath);
-    await writeFile(targetPath, JSON.stringify(structuredPage, null, 2), 'utf8');
-    return targetPath;
+    validateRelativePath(structuredPage.pagePath);
+    return this.write(docId, `pages/${structuredPage.pagePath}.sections.json`, JSON.stringify(structuredPage, null, 2));
   }
 
   /**
@@ -98,10 +77,7 @@ export class FileArtifactWriter implements ArtifactWriter {
    * @returns 实际输出文件路径。
    */
   async writeIndex(docId: string, entries: SearchEntry[]): Promise<string> {
-    const targetPath = path.join(this.getDocDir(docId), 'index.json');
-    await this.ensureParentDir(targetPath);
-    await writeFile(targetPath, JSON.stringify(entries, null, 2), 'utf8');
-    return targetPath;
+    return this.write(docId, 'index.json', JSON.stringify(entries, null, 2));
   }
 
   /**
@@ -111,10 +87,7 @@ export class FileArtifactWriter implements ArtifactWriter {
    * @returns 实际输出文件路径。
    */
   async writeManifest(docId: string, manifest: ManifestArtifact): Promise<string> {
-    const targetPath = path.join(this.getDocDir(docId), 'manifest.json');
-    await this.ensureParentDir(targetPath);
-    await writeFile(targetPath, JSON.stringify(manifest, null, 2), 'utf8');
-    return targetPath;
+    return this.write(docId, 'manifest.json', JSON.stringify(manifest, null, 2));
   }
 
   /**
@@ -124,9 +97,6 @@ export class FileArtifactWriter implements ArtifactWriter {
    * @returns 实际输出文件路径。
    */
   async writeMeta(docId: string, meta: MetaArtifact): Promise<string> {
-    const targetPath = path.join(this.getDocDir(docId), 'meta.json');
-    await this.ensureParentDir(targetPath);
-    await writeFile(targetPath, JSON.stringify(meta, null, 2), 'utf8');
-    return targetPath;
+    return this.write(docId, 'meta.json', JSON.stringify(meta, null, 2));
   }
 }

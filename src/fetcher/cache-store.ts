@@ -1,6 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import path from 'node:path';
+import { hasFileErrorCode, readContainedText, writeContainedText } from '../storage/safe-path.js';
 
 /**
  * @description 单条缓存记录。
@@ -64,7 +63,7 @@ export class FileSystemCacheStore implements CacheStore {
    */
   private getCachePath(key: string): string {
     const hashedKey = createHash('sha1').update(key).digest('hex');
-    return path.join(this.rootDir, `${hashedKey}.json`);
+    return `${hashedKey}.json`;
   }
 
   /**
@@ -74,10 +73,11 @@ export class FileSystemCacheStore implements CacheStore {
    */
   async get(key: string): Promise<CacheEntry | null> {
     try {
-      const content = await readFile(this.getCachePath(key), 'utf8');
+      const content = await readContainedText(this.rootDir, this.getCachePath(key));
       return JSON.parse(content) as CacheEntry;
-    } catch {
-      return null;
+    } catch (error) {
+      if (hasFileErrorCode(error, 'ENOENT') || error instanceof SyntaxError) return null;
+      throw error;
     }
   }
 
@@ -87,8 +87,6 @@ export class FileSystemCacheStore implements CacheStore {
    * @param entry 缓存值。
    */
   async set(key: string, entry: CacheEntry): Promise<void> {
-    const targetPath = this.getCachePath(key);
-    await mkdir(path.dirname(targetPath), { recursive: true });
-    await writeFile(targetPath, JSON.stringify(entry), 'utf8');
+    await writeContainedText(this.rootDir, this.getCachePath(key), JSON.stringify(entry));
   }
 }

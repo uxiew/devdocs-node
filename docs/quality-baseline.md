@@ -52,6 +52,18 @@ pnpm run build
 
 回归入口：`tests/cli-outcomes.test.ts`（真实子进程、离线 fetch）、`tests/smoke-result.test.ts`、`tests/run-summary.test.ts`、`tests/run-docs.test.ts`。
 
+## 阶段 1：文件边界
+
+- 文档 ID 是单目录名；页面路径可嵌套，但拒绝空路径、`.` / `..`、绝对路径、Windows 驱动器/反斜杠及 NUL。保留版本化 ID 和合法嵌套页面。
+- 本地镜像 URL 按 origin 与目录边界匹配；解码后再检查路径，编码的分隔符不能用于越界。保留编码空格与目录 `index.html` 回退。
+- 调用方明确选择的根目录可以是符号链接（也兼容系统临时目录别名）；根目录以下拒绝目录/文件符号链接，包括内部链接和悬空链接。现有镜像依赖子目录链接时需先改用真实文件。
+- 页面、元信息、中央目录、缓存和诊断报告使用同一文件边界。CLI 派生的缓存/任务目录不得成为绕过原始输出根目录的入口。
+- 写入采用同目录临时文件再替换，避免跟随最终硬链接并减少单文件截断；没有提供整份文档的原子提交或断电持久性保证。
+- 只在 `ENOENT` 时把元信息判为缺失；JSON 损坏、结构错误、权限错误必须上报。summary 还检查 manifest 的文档 ID 与页数/索引数是否匹配本次报告。
+- 用户显式指定的 `--report-file` 仍可位于输出目录之外，保持原接口；它不是网页输入。输出根目录应由可信执行者独占管理，这套检查不是抵御其他进程恶意并发替换父目录的操作系统沙箱。
+
+回归入口：`tests/file-boundaries.test.ts`、`tests/summary-artifact-integrity.test.ts`、`tests/artifact-read-errors.test.ts`。权限错误使用注入的 EACCES/EPERM/EIO，路径和链接测试使用真实临时文件系统。
+
 ## 未修复的可执行回归
 
 `tests/known-defects.test.ts` 的 **7 个 `it.fails` 是预期失败用例**：写的是正确行为断言，当前实现不满足。Vitest 将“确实失败”显示为通过；这不是功能验收成功。修复后测试会反而报错，必须移除 `.fails` 并验证正常通过，不能删除用例。

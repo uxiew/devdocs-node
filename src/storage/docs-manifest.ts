@@ -1,4 +1,6 @@
-import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { readdir } from 'node:fs/promises';
+import { isMeta, readOptionalArtifact } from './artifact-json.js';
+import { hasFileErrorCode, validateRelativePath, writeContainedText } from './safe-path.js';
 import path from 'node:path';
 import type { MetaArtifact } from '../domain/contracts.js';
 
@@ -17,14 +19,8 @@ export async function readDocMeta(
   outputDir: string,
   docId: string
 ): Promise<MetaArtifact | null> {
-  const targetPath = path.join(outputDir, docId, 'meta.json');
-
-  try {
-    const content = await readFile(targetPath, 'utf8');
-    return JSON.parse(content) as MetaArtifact;
-  } catch {
-    return null;
-  }
+  validateRelativePath(docId, false);
+  return readOptionalArtifact(outputDir, `${docId}/meta.json`, isMeta);
 }
 
 /**
@@ -33,7 +29,13 @@ export async function readDocMeta(
  * @returns 已存在 meta.json 的文档列表。
  */
 export async function collectInstalledDocMetas(outputDir: string): Promise<MetaArtifact[]> {
-  const entries = await readdir(outputDir, { withFileTypes: true }).catch(() => []);
+  const entries = await readdir(outputDir, { withFileTypes: true }).catch(error => {
+    if (hasFileErrorCode(error, 'ENOENT')) return [];
+    throw error;
+  });
+  if (entries.some(entry => !entry.name.startsWith('.') && entry.isSymbolicLink())) {
+    throw new Error('Refusing symbolic link in document catalog');
+  }
   const metas = await Promise.all(
     entries
       .filter((entry) => entry.isDirectory() && !entry.name.startsWith('.'))
@@ -58,9 +60,10 @@ export async function generateDocsManifest(
   path: string;
   docs: MetaArtifact[];
 }> {
+  validateRelativePath(fileName);
   const docs = await collectInstalledDocMetas(outputDir);
   const targetPath = path.join(outputDir, fileName);
-  await writeFile(targetPath, JSON.stringify(docs, null, 2), 'utf8');
+  await writeContainedText(outputDir, fileName, JSON.stringify(docs, null, 2));
 
   return {
     path: targetPath,

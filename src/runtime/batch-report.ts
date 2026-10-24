@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { readContainedText, writeContainedText } from '../storage/safe-path.js';
 import path from 'node:path';
 import type { DocDefinition, RunReport } from '../domain/contracts.js';
 
@@ -55,8 +55,7 @@ export async function writeBatchRunReport(
   reportFile?: string
 ): Promise<string> {
   const targetPath = resolveBatchReportPath(outputDir, reportFile);
-  await mkdir(path.dirname(targetPath), { recursive: true });
-  await writeFile(targetPath, JSON.stringify(report, null, 2), 'utf8');
+  await writeContainedText(reportFile ? path.dirname(targetPath) : outputDir, path.basename(targetPath), JSON.stringify(report, null, 2));
   return targetPath;
 }
 
@@ -71,7 +70,7 @@ export async function readBatchRunReport(
   reportFile?: string
 ): Promise<BatchRunReport> {
   const targetPath = resolveBatchReportPath(outputDir, reportFile);
-  const content = await readFile(targetPath, 'utf8');
+  const content = await readContainedText(reportFile ? path.dirname(targetPath) : outputDir, path.basename(targetPath));
   return JSON.parse(content) as BatchRunReport;
 }
 

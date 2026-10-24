@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { prepareContainedDirectory } from '../storage/safe-path.js';
 import {
   readNumberOption,
   readStringOption,
@@ -47,10 +48,11 @@ function readCacheMaxAgeMs(args: string[]): number {
 /**
  * @description 创建带缓存与重试的 HTTP fetcher。
  * @param args CLI 参数。
- * @param cacheDir 缓存目录。
+ * @param outputDir 产物根目录。
  * @returns HTTP fetcher。
  */
-function createCachedHttpFetcher(args: string[], cacheDir: string): ResilientFetcher {
+async function createCachedHttpFetcher(args: string[], outputDir: string): Promise<ResilientFetcher> {
+  const cacheDir = await prepareContainedDirectory(path.resolve(outputDir), '.cache');
   return new ResilientFetcher(new HttpFetcher(), {
     cacheStore: new FileSystemCacheStore(cacheDir),
     cacheMaxAgeMs: readCacheMaxAgeMs(args),
@@ -63,14 +65,14 @@ function createCachedHttpFetcher(args: string[], cacheDir: string): ResilientFet
  * @description 创建单文档 fetcher，支持用本地镜像对齐原版 FileScraper。
  * @param args CLI 参数。
  * @param doc 文档定义。
- * @param cacheDir HTTP 缓存目录。
+ * @param outputDir 产物根目录。
  * @returns 文档 fetcher。
  */
-function createSingleDocFetcher(
+async function createSingleDocFetcher(
   args: string[],
   doc: DocDefinition,
-  cacheDir: string
-): LocalFileFetcher | ResilientFetcher {
+  outputDir: string
+): Promise<LocalFileFetcher | ResilientFetcher> {
   const sourceDir = readStringOption(args, '--source-dir');
 
   if (sourceDir) {
@@ -80,7 +82,7 @@ function createSingleDocFetcher(
     });
   }
 
-  return createCachedHttpFetcher(args, cacheDir);
+  return createCachedHttpFetcher(args, outputDir);
 }
 
 /**
@@ -109,7 +111,7 @@ export async function runPageCommand(args: string[]): Promise<void> {
   const outputDir = readStringOption(args, '--output-dir') ?? '.artifacts';
   const report = await debugPage({
     doc,
-    fetcher: createSingleDocFetcher(args, doc, path.resolve(outputDir, '.cache')),
+    fetcher: await createSingleDocFetcher(args, doc, outputDir),
     writer: new FileArtifactWriter(path.resolve(outputDir)),
     target,
     structured: readStructuredOptions(args)
@@ -249,7 +251,7 @@ export async function runRunCommand(args: string[]): Promise<void> {
   const startedAt = new Date().toISOString();
   const report = await runDoc({
     doc,
-    fetcher: createSingleDocFetcher(args, doc, path.resolve(outputDir, '.cache')),
+    fetcher: await createSingleDocFetcher(args, doc, outputDir),
     writer: new FileArtifactWriter(path.resolve(outputDir)),
     logger: createCliLogger(),
     maxConcurrency: pageConcurrency,
@@ -261,9 +263,8 @@ export async function runRunCommand(args: string[]): Promise<void> {
     structured: readStructuredOptions(args)
   }).catch((error: unknown) => createFailedRunReport(doc, startedAt, error));
   const summary = await createDocRunSummary(report, path.resolve(outputDir), doc.runExpectations);
-  const diagnosticDir = path.resolve(outputDir, doc.id);
-  await writeRunDiagnostic(diagnosticDir, 'run-report.json', report);
-  await writeRunDiagnostic(diagnosticDir, 'run-summary.json', summary);
+  await writeRunDiagnostic(path.resolve(outputDir), 'run-report.json', report, doc.id);
+  await writeRunDiagnostic(path.resolve(outputDir), 'run-summary.json', summary, doc.id);
   console.log(JSON.stringify(args.includes('--summary') ? summary : report, null, 2));
   if (!summary.ok) {
     process.exitCode = 1;
@@ -353,7 +354,7 @@ export async function runCheckUpdatesCommand(args: string[]): Promise<void> {
   const hydratedDocs = await hydrateDocsWithManifest(docs, path.resolve(outputDir));
 
   const fetcher = new ResilientFetcher(new HttpFetcher(), {
-    cacheStore: new FileSystemCacheStore(path.resolve(outputDir, '.cache', 'updates')),
+    cacheStore: new FileSystemCacheStore(await prepareContainedDirectory(path.resolve(outputDir), '.cache/updates')),
     cacheMaxAgeMs: 1000 * 60 * 10,
     retries: 2,
     retryDelayMs: 200

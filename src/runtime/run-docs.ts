@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { prepareContainedDirectory, validateRelativePath } from '../storage/safe-path.js';
 import { createFailedRunReport } from './run-result.js';
 import { createBatchDocRunSummary } from './run-summary.js';
 import type {
@@ -51,10 +52,12 @@ async function runSingleDoc(
   const startedAt = new Date().toISOString();
 
   try {
+    validateRelativePath(doc.id, false);
+    const cacheDir = await prepareContainedDirectory(outputDir, `.cache/${doc.id}`);
     return await runDoc({
       doc,
       fetcher: new ResilientFetcher(new HttpFetcher(), {
-        cacheStore: new FileSystemCacheStore(path.resolve(outputDir, '.cache', doc.id)),
+        cacheStore: new FileSystemCacheStore(cacheDir),
         cacheMaxAgeMs: cacheMaxAgeMs ?? 1000 * 60 * 60,
         retries: 2,
         retryDelayMs: 200

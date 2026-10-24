@@ -1,5 +1,5 @@
-import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
+import { hasFileErrorCode, readContainedText, validateRelativePath } from '../storage/safe-path.js';
 import type { Fetcher } from '../domain/contracts.js';
 
 /**
@@ -34,59 +34,36 @@ export class LocalFileFetcher implements Fetcher {
   private getCandidatePaths(url: string): string[] {
     const parsed = new URL(url);
 
-    if (!parsed.toString().startsWith(this.baseUrl.toString())) {
+    const basePath = this.baseUrl.pathname.replace(/\/?$/, '/');
+    if (parsed.origin !== this.baseUrl.origin ||
+        (parsed.pathname !== basePath.slice(0, -1) && !parsed.pathname.startsWith(basePath))) {
       throw new Error(`URL is outside local baseUrl: ${url}`);
     }
 
-    const relativePath = decodeURIComponent(
-      parsed.pathname.slice(this.baseUrl.pathname.length)
-    ).replace(/^\/+/, '');
-    const normalizedPath = relativePath || 'index.html';
-    const candidates = new Set<string>();
-
-    candidates.add(path.join(this.sourceDir, normalizedPath));
-
-    if (normalizedPath.endsWith('/')) {
-      candidates.add(path.join(this.sourceDir, normalizedPath, 'index.html'));
+    const relativePath = decodeURIComponent(parsed.pathname.slice(basePath.length));
+    const normalizedPath = relativePath.replace(/\/$/, '') || 'index.html';
+    validateRelativePath(normalizedPath);
+    const candidates = new Set<string>([normalizedPath]);
+    if (relativePath.endsWith('/')) {
+      candidates.add(`${normalizedPath}/index.html`);
     } else if (!path.extname(normalizedPath)) {
-      candidates.add(path.join(this.sourceDir, `${normalizedPath}.html`));
-      candidates.add(path.join(this.sourceDir, normalizedPath, 'index.html'));
+      candidates.add(`${normalizedPath}.html`);
+      candidates.add(`${normalizedPath}/index.html`);
     }
 
     return [...candidates];
   }
 
-  /**
-   * @description 解析出第一个存在的本地文件路径。
-   * @param url 目标文档 URL。
-   * @returns 真实文件路径。
-   */
-  private async resolveFilePath(url: string): Promise<string> {
-    const candidates = this.getCandidatePaths(url);
-
-    for (const candidate of candidates) {
+  /** 从本地镜像读取页面；只有缺失/目录候选可以继续尝试 index.html。 */
+  async fetchText(url: string): Promise<string> {
+    for (const candidate of this.getCandidatePaths(url)) {
       try {
-        const fileStat = await stat(candidate);
-
-        if (fileStat.isFile()) {
-          return candidate;
-        }
-      } catch {
-        // continue
+        return await readContainedText(this.sourceDir, candidate);
+      } catch (error) {
+        if (!hasFileErrorCode(error, 'ENOENT') && !hasFileErrorCode(error, 'EISDIR')) throw error;
       }
     }
-
     throw new Error(`Local file not found for URL: ${url}`);
-  }
-
-  /**
-   * @description 从本地文件读取文本内容。
-   * @param url 目标地址。
-   * @returns 文本内容。
-   */
-  async fetchText(url: string): Promise<string> {
-    const filePath = await this.resolveFilePath(url);
-    return readFile(filePath, 'utf8');
   }
 
   /**

@@ -1,7 +1,8 @@
-import { mkdtemp, mkdir, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import { prepareContainedDirectory, writeContainedText } from './storage/safe-path.js';
 import { readNumberOption, readStringOption } from './cli-options.js';
 import { getDocDefinition } from './scrapers/registry.js';
 import { isSuccessfulSmokeSummary } from './runtime/smoke-result.js';
@@ -76,11 +77,11 @@ async function runSmokeDoc(
   outputDir: string,
   timeoutMs: number
 ): Promise<SmokeDocResult> {
-  const docOutputDir = path.join(outputDir, docId.replace(/~/g, '_'));
+  const docOutputDir = await prepareContainedDirectory(outputDir, docId.replace(/~/g, '_'));
   const stdoutPath = path.join(outputDir, 'logs', `${docId.replace(/~/g, '_')}.log`);
   const startedAt = Date.now();
 
-  return new Promise<SmokeDocResult>((resolve) => {
+  return new Promise<SmokeDocResult>((resolve, reject) => {
     const child = spawn(
       process.execPath,
       [
@@ -126,7 +127,8 @@ async function runSmokeDoc(
       clearTimeout(timer);
       const durationMs = Date.now() - startedAt;
       const output = `${stdout}${stderr ? `\n[stderr]\n${stderr}` : ''}`;
-      await writeFile(stdoutPath, output, 'utf8');
+      try { await writeContainedText(outputDir, `logs/${docId.replace(/~/g, '_')}.log`, output); }
+      catch (error) { reject(error); return; }
       const summary = parseTrailingJson(stdout);
       const ok = code === 0 && isSuccessfulSmokeSummary(summary, docId);
 
@@ -150,7 +152,8 @@ async function runSmokeDoc(
       clearTimeout(timer);
       const durationMs = Date.now() - startedAt;
       const output = `${stdout}${stderr ? `\n[stderr]\n${stderr}` : ''}`;
-      await writeFile(stdoutPath, output, 'utf8');
+      try { await writeContainedText(outputDir, `logs/${docId.replace(/~/g, '_')}.log`, output); }
+      catch (error) { reject(error); return; }
       resolve({
         docId,
         ok: false,
@@ -196,7 +199,7 @@ async function main(args: string[]): Promise<void> {
     explicitOutputDir ??
     (await mkdtemp(path.join(os.tmpdir(), 'devdocs-node-live-smoke-')));
 
-  await mkdir(path.join(outputDir, 'logs'), { recursive: true });
+  await mkdir(outputDir, { recursive: true });
   const startedAt = new Date().toISOString();
   const results: SmokeDocResult[] = [];
 
@@ -215,7 +218,7 @@ async function main(args: string[]): Promise<void> {
     results
   };
 
-  await writeFile(path.join(outputDir, 'smoke-report.json'), JSON.stringify(report, null, 2), 'utf8');
+  await writeContainedText(outputDir, 'smoke-report.json', JSON.stringify(report, null, 2));
   console.log(JSON.stringify(report, null, 2));
 
   if (report.failureCount > 0) {

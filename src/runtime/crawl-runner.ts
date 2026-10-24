@@ -1,4 +1,5 @@
 import { load } from 'cheerio';
+import { validateRelativePath } from '../storage/safe-path.js';
 import type {
   ArtifactWriter,
   CrawlObserver,
@@ -68,6 +69,7 @@ export class CrawlRunner {
    * @param options 运行参数。
    */
   constructor(options: CrawlRunnerOptions) {
+    validateRelativePath(options.doc.id, false);
     this.doc = options.doc;
     this.fetcher = options.fetcher;
     this.writer = options.writer;

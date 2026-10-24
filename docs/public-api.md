@@ -30,3 +30,10 @@
 - 若只被一个站点使用，保持在对应 scraper 文件内。
 - 若被多个站点稳定复用，优先放到 `src/scrapers/shared/` 或 `src/html-core/`，但不一定从 `src/index.ts` 导出。
 - 每次调整 `src/index.ts` 或包级 `exports`，必须同步 `tests/public-api.test.ts`、`tests/package-metadata.test.ts` 与本文档。
+
+## 错误与兼容性
+
+- 保持现有调用签名与产物字段；`runDoc` 仍返回处理报告，初始化/顶层写入异常仍可抛出。
+- 整体成功请读取 `createDocRunSummary().ok`：它合并处理结果与质量基线；缺失或损坏产物返回失败摘要，不再让调用方自行拼接判断。
+- `readManifest` / `readDocMeta` 只有文件不存在时返回 `null`；非法路径、链接、权限、JSON 或结构错误会抛出，不应静默回退。
+- 非法并发值、越界路径和子目录符号链接不在兼容承诺内。具体边界和仍未修复的问题见 `quality-baseline.md`。

@@ -1,11 +1,12 @@
-import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { isRunSuccessful } from './run-result.js';
+import { readManifest } from '../storage/read-manifest.js';
+import { readDocMeta } from '../storage/docs-manifest.js';
+import { isSearchIndex, readOptionalArtifact } from '../storage/artifact-json.js';
+import { validateRelativePath } from '../storage/safe-path.js';
 import type {
   DocDefinition,
   DocRunExpectations,
-  ManifestArtifact,
-  MetaArtifact,
   RunReport,
   SearchEntry
 } from '../domain/contracts.js';
@@ -163,14 +164,16 @@ export async function createDocRunSummary(
 ): Promise<DocRunSummary> {
   try {
     const docDir = path.join(outputDir, report.docId);
-    const [indexContent, manifestContent, metaContent] = await Promise.all([
-      readFile(path.join(docDir, 'index.json'), 'utf8'),
-      readFile(path.join(docDir, 'manifest.json'), 'utf8'),
-      readFile(path.join(docDir, 'meta.json'), 'utf8')
+    validateRelativePath(report.docId, false);
+    const [entries, manifest, meta] = await Promise.all([
+      readOptionalArtifact(outputDir, `${report.docId}/index.json`, isSearchIndex),
+      readManifest(outputDir, report.docId),
+      readDocMeta(outputDir, report.docId)
     ]);
-    const entries = JSON.parse(indexContent) as SearchEntry[];
-    const manifest = JSON.parse(manifestContent) as ManifestArtifact;
-    const meta = JSON.parse(metaContent) as MetaArtifact;
+    if (!entries || !manifest || !meta) throw new Error('Missing summary artifacts');
+    if (manifest.id !== report.docId || manifest.pageCount !== report.pageCount || manifest.entryCount !== entries.length) {
+      throw new Error('Summary artifacts do not match this run');
+    }
     const summary: Omit<DocRunSummary, 'validation'> = {
       docId: report.docId,
       outputDir: docDir,

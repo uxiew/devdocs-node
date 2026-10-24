@@ -1,5 +1,5 @@
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
+import { isManifest, readOptionalArtifact } from './artifact-json.js';
+import { validateRelativePath } from './safe-path.js';
 import type { ManifestArtifact } from '../domain/contracts.js';
 
 /**
@@ -12,12 +12,6 @@ export async function readManifest(
   rootDir: string,
   docId: string
 ): Promise<ManifestArtifact | null> {
-  const targetPath = path.join(rootDir, docId, 'manifest.json');
-
-  try {
-    const content = await readFile(targetPath, 'utf8');
-    return JSON.parse(content) as ManifestArtifact;
-  } catch {
-    return null;
-  }
+  validateRelativePath(docId, false);
+  return readOptionalArtifact(rootDir, `${docId}/manifest.json`, isManifest);
 }

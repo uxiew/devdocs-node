@@ -117,12 +117,12 @@ describe('run summary', () => {
     );
     await writeFile(
       path.join(docDir, 'manifest.json'),
-      JSON.stringify({ id: 'fixture', name: 'Fixture', version: '1.0.0' }),
+      JSON.stringify({ id: 'fixture', name: 'Fixture', version: '1.0.0', baseUrl: 'https://example.com/', generatedAt: '2026-01-01T00:00:00.000Z', pageCount: 2, entryCount: 2 }),
       'utf8'
     );
     await writeFile(
       path.join(docDir, 'meta.json'),
-      JSON.stringify({ name: 'Fixture', slug: 'fixture', attribution: 'Fixture License' }),
+      JSON.stringify({ name: 'Fixture', slug: 'fixture', attribution: 'Fixture License', mtime: 1, db_size: 1 }),
       'utf8'
     );
 
@@ -179,12 +179,12 @@ describe('run summary', () => {
       );
       await writeFile(
         path.join(docDir, 'manifest.json'),
-        JSON.stringify({ id: docId, name: docId }),
+        JSON.stringify({ id: docId, name: docId, baseUrl: 'https://example.com/', generatedAt: '2026-01-01T00:00:00.000Z', pageCount: 1, entryCount: 1 }),
         'utf8'
       );
       await writeFile(
         path.join(docDir, 'meta.json'),
-        JSON.stringify({ name: docId, slug: docId }),
+        JSON.stringify({ name: docId, slug: docId, mtime: 1, db_size: 1 }),
         'utf8'
       );
     }
