@@ -1,4 +1,6 @@
 import path from 'node:path';
+import { createFailedRunReport } from './run-result.js';
+import { createBatchDocRunSummary } from './run-summary.js';
 import type {
   CrawlObserver,
   DocDefinition,
@@ -27,38 +29,6 @@ export interface RunDocsOptions {
   cacheMaxAgeMs?: number;
   reportFile?: string;
   structured?: StructuredContentOptions;
-}
-
-/**
- * @description 创建兜底运行报告，确保单个文档崩溃时批量任务仍可继续。
- * @param doc 文档定义。
- * @param startedAt 文档开始时间。
- * @param error 捕获到的异常。
- * @returns 兜底报告。
- */
-function createFailedRunReport(doc: DocDefinition, startedAt: string, error: unknown): RunReport {
-  const message = error instanceof Error ? error.message : String(error);
-
-  return {
-    docId: doc.id,
-    startedAt,
-    finishedAt: new Date().toISOString(),
-    visitedCount: 0,
-    pageCount: 0,
-    successCount: 0,
-    failureCount: 1,
-    skippedCount: 0,
-    discoveredCount: 0,
-    cacheHitCount: 0,
-    retryCount: 0,
-    failures: [
-      {
-        url: doc.startUrls[0] ?? doc.baseUrl,
-        message
-      }
-    ],
-    outputPaths: []
-  };
 }
 
 /**
@@ -158,6 +128,10 @@ export async function runDocs(options: RunDocsOptions): Promise<BatchRunReport> 
     docs: reports
   };
 
+  const summary = await createBatchDocRunSummary(batchReport, options.docs, outputDir);
+  batchReport.failedDocIds = summary.failedDocIds;
+  batchReport.failedDocCount = summary.failedDocCount;
+  batchReport.successDocCount = summary.successDocCount;
   await writeBatchRunReport(batchReport, outputDir, options.reportFile);
   return batchReport;
 }

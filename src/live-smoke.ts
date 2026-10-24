@@ -2,7 +2,9 @@ import { mkdtemp, mkdir, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
-import { readStringOption } from './cli-options.js';
+import { readNumberOption, readStringOption } from './cli-options.js';
+import { getDocDefinition } from './scrapers/registry.js';
+import { isSuccessfulSmokeSummary } from './runtime/smoke-result.js';
 
 /**
  * @description 单个 smoke 校验结果。
@@ -126,14 +128,7 @@ async function runSmokeDoc(
       const output = `${stdout}${stderr ? `\n[stderr]\n${stderr}` : ''}`;
       await writeFile(stdoutPath, output, 'utf8');
       const summary = parseTrailingJson(stdout);
-      const validationOk =
-        typeof summary === 'object' &&
-        summary !== null &&
-        'validation' in summary &&
-        typeof (summary as { validation?: { ok?: boolean } }).validation?.ok === 'boolean'
-          ? (summary as { validation: { ok: boolean } }).validation.ok
-          : undefined;
-      const ok = code === 0 && (validationOk ?? true);
+      const ok = code === 0 && isSuccessfulSmokeSummary(summary, docId);
 
       resolve({
         docId,
@@ -141,12 +136,7 @@ async function runSmokeDoc(
         exitCode: code,
         durationMs,
         summary,
-        error:
-          code === 0
-            ? validationOk === false
-              ? 'validation failed'
-              : undefined
-            : stderr.trim() || stdout.trim() || 'process exited with failure',
+        error: ok ? undefined : stderr.trim() || 'Missing, invalid or unsuccessful run summary',
         stdoutPath
       });
     });
@@ -197,7 +187,10 @@ function resolveSmokeDocIds(args: string[]): string[] {
  */
 async function main(args: string[]): Promise<void> {
   const docIds = resolveSmokeDocIds(args);
-  const timeoutMs = Number(readStringOption(args, '--timeout-ms') ?? DEFAULT_TIMEOUT_MS);
+  if (docIds.length === 0 || docIds.some(id => !getDocDefinition(id))) {
+    throw new Error('Smoke requires at least one known doc id');
+  }
+  const timeoutMs = readNumberOption(args, '--timeout-ms', DEFAULT_TIMEOUT_MS);
   const explicitOutputDir = readStringOption(args, '--output-dir');
   const outputDir =
     explicitOutputDir ??

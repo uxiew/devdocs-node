@@ -16,6 +16,8 @@ import {
 } from '../runtime/batch-report.js';
 import { debugPage } from '../runtime/debug-page.js';
 import { runDoc } from '../runtime/run-doc.js';
+import { createFailedRunReport } from '../runtime/run-result.js';
+import { writeRunDiagnostic } from '../storage/run-report.js';
 import { runDocs } from '../runtime/run-docs.js';
 import { createBatchDocRunSummary, createDocRunSummary } from '../runtime/run-summary.js';
 import { hydrateDocsWithManifest } from '../scrapers/hydrate-docs.js';
@@ -244,6 +246,7 @@ export async function runRunCommand(args: string[]): Promise<void> {
   const verbose = isVerboseEnabled(args);
   const debug = isDebugEnabled(args);
   const pageConcurrency = readNumberOption(args, '--page-concurrency', 4);
+  const startedAt = new Date().toISOString();
   const report = await runDoc({
     doc,
     fetcher: createSingleDocFetcher(args, doc, path.resolve(outputDir, '.cache')),
@@ -256,16 +259,17 @@ export async function runRunCommand(args: string[]): Promise<void> {
         }
       : undefined,
     structured: readStructuredOptions(args)
-  });
-  await generateDocsManifest(path.resolve(outputDir));
-
-  if (args.includes('--summary')) {
-    const summary = await createDocRunSummary(report, path.resolve(outputDir), doc.runExpectations);
-    console.log(JSON.stringify(summary, null, 2));
+  }).catch((error: unknown) => createFailedRunReport(doc, startedAt, error));
+  const summary = await createDocRunSummary(report, path.resolve(outputDir), doc.runExpectations);
+  const diagnosticDir = path.resolve(outputDir, doc.id);
+  await writeRunDiagnostic(diagnosticDir, 'run-report.json', report);
+  await writeRunDiagnostic(diagnosticDir, 'run-summary.json', summary);
+  console.log(JSON.stringify(args.includes('--summary') ? summary : report, null, 2));
+  if (!summary.ok) {
+    process.exitCode = 1;
     return;
   }
-
-  console.log(JSON.stringify(report, null, 2));
+  await generateDocsManifest(path.resolve(outputDir));
 }
 
 /**
@@ -308,19 +312,14 @@ export async function runManyCommand(args: string[]): Promise<void> {
       : undefined,
     structured: readStructuredOptions(args)
   });
-  await generateDocsManifest(path.resolve(outputDir));
-
-  if (args.includes('--summary')) {
-    const summary = await createBatchDocRunSummary(
-      report,
-      docsToRun,
-      path.resolve(outputDir)
-    );
-    console.log(JSON.stringify(summary, null, 2));
+  const summary = await createBatchDocRunSummary(report, docsToRun, path.resolve(outputDir));
+  await writeRunDiagnostic(path.resolve(outputDir), 'run-summary.json', summary);
+  console.log(JSON.stringify(args.includes('--summary') ? summary : report, null, 2));
+  if (!summary.ok) {
+    process.exitCode = 1;
     return;
   }
-
-  console.log(JSON.stringify(report, null, 2));
+  await generateDocsManifest(path.resolve(outputDir));
 }
 
 /**
@@ -362,4 +361,5 @@ export async function runCheckUpdatesCommand(args: string[]): Promise<void> {
 
   const report = await checkUpdates(hydratedDocs, fetcher);
   console.log(formatUpdateReport(report, format));
+  if (report.results.some(result => result.status === 'Error')) process.exitCode = 1;
 }

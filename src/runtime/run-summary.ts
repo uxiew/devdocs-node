@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { isRunSuccessful } from './run-result.js';
 import type {
   DocDefinition,
   DocRunExpectations,
@@ -160,34 +161,40 @@ export async function createDocRunSummary(
   outputDir: string,
   expectations?: DocRunExpectations
 ): Promise<DocRunSummary> {
-  const docDir = path.join(outputDir, report.docId);
-  const [indexContent, manifestContent, metaContent] = await Promise.all([
-    readFile(path.join(docDir, 'index.json'), 'utf8'),
-    readFile(path.join(docDir, 'manifest.json'), 'utf8'),
-    readFile(path.join(docDir, 'meta.json'), 'utf8')
-  ]);
-  const entries = JSON.parse(indexContent) as SearchEntry[];
-  const manifest = JSON.parse(manifestContent) as ManifestArtifact;
-  const meta = JSON.parse(metaContent) as MetaArtifact;
-  const summary: Omit<DocRunSummary, 'validation'> = {
-    docId: report.docId,
-    outputDir: docDir,
-    ok: report.failureCount === 0,
-    pageCount: report.pageCount,
-    entryCount: entries.length,
-    failureCount: report.failureCount,
-    skippedCount: report.skippedCount,
-    version: manifest.version,
-    attribution: meta.attribution ?? manifest.attribution,
-    types: summarizeEntryTypes(entries),
-    paths: entries.map((entry) => entry.path).sort((left, right) => left.localeCompare(right)),
-    failures: report.failures
-  };
+  try {
+    const docDir = path.join(outputDir, report.docId);
+    const [indexContent, manifestContent, metaContent] = await Promise.all([
+      readFile(path.join(docDir, 'index.json'), 'utf8'),
+      readFile(path.join(docDir, 'manifest.json'), 'utf8'),
+      readFile(path.join(docDir, 'meta.json'), 'utf8')
+    ]);
+    const entries = JSON.parse(indexContent) as SearchEntry[];
+    const manifest = JSON.parse(manifestContent) as ManifestArtifact;
+    const meta = JSON.parse(metaContent) as MetaArtifact;
+    const summary: Omit<DocRunSummary, 'validation'> = {
+      docId: report.docId,
+      outputDir: docDir,
+      ok: isRunSuccessful(report),
+      pageCount: report.pageCount,
+      entryCount: entries.length,
+      failureCount: report.failureCount,
+      skippedCount: report.skippedCount,
+      version: manifest.version,
+      attribution: meta.attribution ?? manifest.attribution,
+      types: summarizeEntryTypes(entries),
+      paths: entries.map((entry) => entry.path).sort((left, right) => left.localeCompare(right)),
+      failures: report.failures
+    };
 
-  return {
-    ...summary,
-    validation: expectations ? validateDocRunSummary(summary, expectations) : undefined
-  };
+    const validation = expectations ? validateDocRunSummary(summary, expectations) : undefined;
+    return {
+      ...summary,
+      ok: summary.ok && validation?.ok !== false,
+      validation
+    };
+  } catch (error: unknown) {
+    return createFallbackDocRunSummary(report, outputDir, expectations, error);
+  }
 }
 
 /**

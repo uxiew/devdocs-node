@@ -39,6 +39,19 @@ pnpm run build
 - 暂时空队列等待在途发现；失败后补位；初始/发现 URL 去重；致命 hook 异常等待在途工作结束。
 - `tests/artifact-contract.test.ts` 固定当前 Node 输出布局。
 
+## 阶段 1：成功判定
+
+- `runDoc` 保持返回 `RunReport`；单页处理失败记录在 `failures`，调用方式不变。
+- `createDocRunSummary().ok` 同时要求有页面、无处理失败且配置的质量基线通过；读取产物失败返回带诊断的失败摘要。
+- `runDocs` 的失败文档列表包括质量校验失败，因此 `--resume-failed` 不再漏掉只有数量/路径基线失败的文档。`failureCount` 仍是处理失败计数，不含质量检查条数。
+- CLI `run` / `run-many` 无论是否使用 `--summary` 都校验；失败退出 1，不刷新中央 `docs.json`。成功退出 0。
+- 单文档 CLI 在文档目录保存 `run-report.json` 和 `run-summary.json`；批处理报告仍在输出根目录，另存 `run-summary.json`。报告写入本身失败时 stderr 报错并退出非零。
+- `check-updates` 遇到 `Error` 退出 1；发现新版本不是执行错误。
+- smoke 必须收到对应文档的完整、成功、通过基线的摘要；缺失/损坏摘要或子进程异常退出均失败。没有新增公开取消 API；已有 smoke 子进程被信号终止按失败处理。
+- 这里没有快照事务：不刷新中央目录不等于旧页面/索引已受到保护，K01–K03 仍未解决。
+
+回归入口：`tests/cli-outcomes.test.ts`（真实子进程、离线 fetch）、`tests/smoke-result.test.ts`、`tests/run-summary.test.ts`、`tests/run-docs.test.ts`。
+
 ## 未修复的可执行回归
 
 `tests/known-defects.test.ts` 的 **7 个 `it.fails` 是预期失败用例**：写的是正确行为断言，当前实现不满足。Vitest 将“确实失败”显示为通过；这不是功能验收成功。修复后测试会反而报错，必须移除 `.fails` 并验证正常通过，不能删除用例。
