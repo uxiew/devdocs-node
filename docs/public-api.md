@@ -102,3 +102,14 @@ man、Three.js、jQuery 使用各自符号键保存运行缓存。直接调用�
 - `devdocs-node --help`、`devdocs-node list` 等通过安装生成的 bin 使用；源码开发命令仍兼容。CLI 增加 Node shebang，不改变参数或退出码约定。
 - `domhandler` 由间接依赖提升为显式依赖，`@types/turndown` 从开发依赖移到消费者依赖，以免公开声明只能在源码工作区编译。两者均沿用锁文件原版本，没有升级依赖。
 - 包仍保留 `private: true`，消费检查只安装临时 tarball，不连接外部发布服务。
+
+
+## 结构化分节与分块
+
+- `PageSection`、`PageChunk`、`StructuredContentOptions` 的字段、默认配置和 `structureVersion: "v1"` 保持不变。原页面 HTML/Markdown 文件仍照常输出。
+- 分节会展开 `article`、`main`、`section`、`div` 布局容器，按真实标题切分；带 `data-callout` 的容器、列表、表格和 `pre` 保持完整。标题前的内容归入页面根 section；显式 `rootSelector` 仍限制提取范围。
+- 页面、section 和 chunk 共用同一个片段转换函数。chunk 的 HTML 只包含当前片段，Markdown 和近似纯文本从该 HTML 派生；不再重复保存整节 HTML。词数和 token 估算也使用该片段。
+- `includeHeadingContext` 默认仍为 true。后续 chunk 需要上下文时，先安全转义并补入 HTML 标题，再生成 Markdown/text；关闭时三种表示都不额外补标题。
+- `maxChars` 以片段 text 字符数计，`maxTokens` 沿用字符数除以 4 的粗估；二者计入补入的标题。`maxParagraphs` 按源内容块分组，原有标题也计一块，补入的上下文标题不另占块数；代码内部空行不算新块。
+- 这些限额是分组目标，不是硬截断承诺。单个内容块（加上所需标题上下文）超限时，整块保留；不会把 `pre`、列表、表格或 callout 切坏来凑限额。代码自身含反引号围栏时，外层围栏会加长，避免提前闭合。没有新增 Markdown 解析器或依赖。
+- 修复后 section/chunk 数量及派生路径可能改变，字段格式不变。历史快照不自动改写；要得到修复后的内容请正常重建，不手工修改 `.sections.json` 破坏快照校验。
