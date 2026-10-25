@@ -4,23 +4,7 @@ import type {
   StructuredContentOptions,
   StructuredPageArtifact
 } from '../domain/contracts.js';
-import { htmlToMarkdown } from '../markdown/html-to-markdown.js';
-import { chunkSections, extractSectionsFromHtml } from '../structured/sections.js';
-
-/**
- * @description 将 Markdown 压平成近似纯文本，供统计词数与 token 粗估使用。
- * 这里故意保持规则简单，避免把页面输出步骤变成复杂解析器。
- * @param markdown 页面 Markdown。
- * @returns 压平后的文本。
- */
-function toPlainText(markdown: string): string {
-  return markdown
-    .replace(/```[\s\S]*?```/g, (block) => block.replace(/```/g, ''))
-    .replace(/\[(.*?)\]\((.*?)\)/g, '$1')
-    .replace(/[#>*_\-`|]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
+import { chunkSections, createFragmentContent, extractSectionsFromHtml } from '../structured/sections.js';
 
 /**
  * @description 构造页面结构化产物。
@@ -38,7 +22,7 @@ export function createPageOutputArtifacts(
   markdown: string;
   structuredPage: StructuredPageArtifact;
 } {
-  const markdown = htmlToMarkdown(page.html);
+  const { markdown, text, wordCount, estimatedTokens } = createFragmentContent(page.html);
   const sections = extractSectionsFromHtml(page.html, {
     pagePath: page.path,
     pageTitle: page.title
@@ -47,9 +31,6 @@ export function createPageOutputArtifacts(
     ...chunk,
     order: index
   }));
-  const text = toPlainText(markdown);
-  const wordCount = text ? text.split(/\s+/).filter(Boolean).length : 0;
-  const estimatedTokens = text ? Math.max(1, Math.ceil(text.length / 4)) : 0;
 
   return {
     markdown,

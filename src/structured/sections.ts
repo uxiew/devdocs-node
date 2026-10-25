@@ -79,52 +79,37 @@ export function chunkSections(
   const chunks: PageChunk[] = [];
 
   for (const section of sections) {
-    const paragraphCount = countParagraphs(section.markdown);
+    const $ = load(section.html, null, false);
+    let html = '';
+    let blockCount = 0;
+    let chunkIndex = 0;
+    let hasHeadingContext = false;
+    let current: PageChunk | undefined;
 
-    if (
-      section.text.length <= maxChars &&
-      paragraphCount <= maxParagraphs &&
-      section.estimatedTokens <= maxTokens
-    ) {
-      chunks.push(
-        createChunk(section, 0, section.html, section.markdown, section.text, false)
-      );
-      continue;
+    for (const node of contentBlocks($, $.root().contents().toArray())) {
+      const block = $.html(node);
+      if (!block.trim()) {
+        html += block;
+        continue;
+      }
+      const candidate = createChunk(section, chunkIndex, html + block, hasHeadingContext);
+      if (current && (
+        candidate.text.length > maxChars || blockCount + 1 > maxParagraphs || candidate.estimatedTokens > maxTokens
+      )) {
+        chunks.push(current);
+        chunkIndex++;
+        html = block;
+        blockCount = 1;
+        hasHeadingContext = includeHeadingContext && !isHeadingElement(node);
+        // 限额是分组目标；单个 pre、列表、表格等语义块超限时仍整块保留。
+        current = createChunk(section, chunkIndex, html, hasHeadingContext);
+      } else {
+        html += block;
+        blockCount++;
+        current = candidate;
+      }
     }
-
-    const parts = splitMarkdownIntoChunks(
-      section.markdown,
-      maxChars,
-      maxParagraphs,
-      maxTokens
-    );
-
-    for (const [index, markdown] of parts.entries()) {
-      const normalizedMarkdown = markdown.trim();
-      const text = markdownToText(normalizedMarkdown);
-      const shouldInjectHeadingContext =
-        includeHeadingContext &&
-        index > 0 &&
-        normalizedMarkdown.length > 0 &&
-        !startsWithHeading(normalizedMarkdown);
-      const markdownWithContext = shouldInjectHeadingContext
-        ? `${toMarkdownHeading(section.level, section.title)}\n\n${normalizedMarkdown}`
-        : normalizedMarkdown;
-      const textWithContext = shouldInjectHeadingContext
-        ? `${section.title} ${text}`.trim()
-        : text;
-
-      chunks.push(
-        createChunk(
-          section,
-          index,
-          section.html,
-          markdownWithContext ? `${markdownWithContext}\n` : '',
-          textWithContext,
-          shouldInjectHeadingContext
-        )
-      );
-    }
+    if (current) chunks.push(current);
   }
 
   return chunks;
@@ -185,19 +170,25 @@ function hasSectionContent(section: DraftSection): boolean {
 
 function finalizeSection(section: DraftSection): Omit<PageSection, 'order'> {
   const html = section.nodes.join('').trim();
-  const markdown = htmlToMarkdown(html);
-  const text = markdownToText(markdown);
-
   return {
     title: section.title,
     level: section.level,
     id: section.id,
     path: section.path,
-    html,
-    markdown,
-    text,
-    wordCount: countWords(text),
-    estimatedTokens: estimateTokens(text)
+    ...createFragmentContent(html)
+  };
+}
+
+/** 页面、section 和 chunk 使用同一 HTML 片段生成其余表示，不拼接不同来源的数据。 */
+export function createFragmentContent(
+  html: string
+): Pick<PageSection, 'html' | 'markdown' | 'text' | 'wordCount' | 'estimatedTokens'> {
+  const markdown = htmlToMarkdown(html);
+  const text = markdownToText(markdown);
+  return {
+    html, markdown, text,
+    wordCount: text ? text.split(' ').length : 0,
+    estimatedTokens: text ? Math.max(1, Math.ceil(text.length / 4)) : 0
   };
 }
 
@@ -205,10 +196,16 @@ function createChunk(
   section: PageSection,
   chunkIndex: number,
   html: string,
-  markdown: string,
-  text: string,
   hasHeadingContext: boolean
 ): PageChunk {
+  html = html.trim();
+  if (hasHeadingContext) {
+    const level = Math.min(Math.max(section.level, 1), 6);
+    const $ = load(`<h${level}></h${level}>`, null, false);
+    $.root().children().text(section.title);
+    html = $.html() + html;
+  }
+  const content = createFragmentContent(html);
   return {
     order: 0,
     chunkIndex,
@@ -222,63 +219,10 @@ function createChunk(
         ? section.path
         : `${section.path}::chunk-${chunkIndex + 1}`,
     headingPath: section.path,
-    html,
-    markdown,
-    text,
-    wordCount: countWords(text),
-    estimatedTokens: estimateTokens(text),
+    ...content,
     hasHeadingContext,
-    summary: createSummary(text)
+    summary: createSummary(content.text)
   };
-}
-
-function splitMarkdownIntoChunks(
-  markdown: string,
-  maxChars: number,
-  maxParagraphs: number,
-  maxTokens: number
-): string[] {
-  const blocks = markdown
-    .split(/\n{2,}/)
-    .map((block) => block.trim())
-    .filter(Boolean);
-  const chunks: string[] = [];
-  let current = '';
-  let currentParagraphs = 0;
-
-  for (const block of blocks) {
-    const candidate = current ? `${current}\n\n${block}` : block;
-    const candidateParagraphs = currentParagraphs + 1;
-    const candidateTokens = estimateTokens(markdownToText(candidate));
-
-    if (
-      !current ||
-      (candidate.length <= maxChars &&
-        candidateParagraphs <= maxParagraphs &&
-        candidateTokens <= maxTokens)
-    ) {
-      current = candidate;
-      currentParagraphs = candidateParagraphs;
-      continue;
-    }
-
-    chunks.push(current);
-    current = block;
-    currentParagraphs = 1;
-  }
-
-  if (current) {
-    chunks.push(current);
-  }
-
-  return chunks.length > 0 ? chunks : [markdown.trim()];
-}
-
-function countParagraphs(markdown: string): number {
-  return markdown
-    .split(/\n{2,}/)
-    .map((block) => block.trim())
-    .filter(Boolean).length;
 }
 
 function markdownToText(markdown: string): string {
@@ -288,34 +232,6 @@ function markdownToText(markdown: string): string {
     .replace(/[#>*_\-`|]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-}
-
-function countWords(text: string): number {
-  if (!text.trim()) {
-    return 0;
-  }
-
-  return text
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean).length;
-}
-
-function estimateTokens(text: string): number {
-  if (!text.trim()) {
-    return 0;
-  }
-
-  return Math.max(1, Math.ceil(text.length / 4));
-}
-
-function startsWithHeading(markdown: string): boolean {
-  return /^#{1,6}\s+/m.test(markdown.trimStart());
-}
-
-function toMarkdownHeading(level: number, title: string): string {
-  const safeLevel = Math.min(Math.max(level, 1), 6);
-  return `${'#'.repeat(safeLevel)} ${title}`.trim();
 }
 
 function createSummary(text: string, maxLength = 160): string {
