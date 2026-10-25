@@ -32,14 +32,16 @@ export function applyProjectMarkdownRules(service: TurndownService): void {
       return node.nodeName === 'PRE';
     },
     replacement(_content, node) {
-      const text = node.textContent?.replace(/\n+$/, '') ?? '';
+      const text: string = node.textContent?.replace(/\n+$/, '') ?? '';
       const language =
         node.getAttribute('data-language') ??
         node.getAttribute('class')?.match(/language-([\w-]+)/)?.[1] ??
         node.querySelector('code')?.getAttribute('class')?.match(/language-([\w-]+)/)?.[1] ??
         '';
 
-      return `\n\n\`\`\`${language}\n${text}\n\`\`\`\n\n`;
+      const fenceLength = (text.match(/`{3,}/g) ?? []).reduce((length, run) => Math.max(length, run.length + 1), 3);
+      const fence = '`'.repeat(fenceLength);
+      return `\n\n${fence}${language}\n${text}\n${fence}\n\n`;
     }
   });
 

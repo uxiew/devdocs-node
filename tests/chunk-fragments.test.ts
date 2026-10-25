@@ -103,4 +103,12 @@ describe('code blocks are indivisible chunk content', () => {
     expect(chunkSections(sections, options)).toEqual(chunkSections(sections, options));
     expect(sections).toEqual(original);
   });
+
+  it('keeps literal Markdown fences inside a code chunk', () => {
+    const code = 'before()\n```\nafter()';
+    const chunks = extractChunksFromHtml(`<pre data-language="md">${code}</pre>`, page, { maxChars: 1 });
+    expect(chunks).toHaveLength(1);
+    expect(load(chunks[0].html)('pre').text()).toBe(code);
+    expect(chunks[0].markdown).toBe(`\`\`\`\`md\n${code}\n\`\`\`\`\n`);
+  });
 });

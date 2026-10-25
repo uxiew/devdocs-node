@@ -38,4 +38,9 @@ describe('htmlToMarkdown', () => {
 
     expect(markdown).toBe('## Title\n\nText\n');
   });
+
+  it('uses a longer fence when the code itself contains backtick fences', () => {
+    const code = 'before()\n```\nafter()';
+    expect(htmlToMarkdown(`<pre data-language="md">${code}</pre>`)).toBe(`\`\`\`\`md\n${code}\n\`\`\`\`\n`);
+  });
 });
