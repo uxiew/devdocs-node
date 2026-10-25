@@ -33,27 +33,23 @@ export function extractSectionsFromHtml(
 ): PageSection[] {
   const $ = load(`<article data-page-root>${html}</article>`);
   const root = $(options.rootSelector ?? '[data-page-root]').first();
-  const children = root.contents().toArray();
+  const children = contentBlocks($, root.contents().toArray());
   const sections: Array<Omit<PageSection, 'order'>> = [];
 
   let currentSection = createUntitledSection(options.pagePath, options.pageTitle);
 
   for (const child of children) {
-    if (child.type === 'text' && !$(child).text().trim()) {
-      continue;
-    }
-
     if (isHeadingElement(child)) {
       if (hasSectionContent(currentSection)) {
         sections.push(finalizeSection(currentSection));
       }
 
       currentSection = createSectionFromHeading($, child, options.pagePath);
-      currentSection.nodes.push($(child).prop('outerHTML') ?? '');
+      currentSection.nodes.push($.html(child));
       continue;
     }
 
-    currentSection.nodes.push($(child).prop('outerHTML') ?? $(child).text());
+    currentSection.nodes.push($.html(child));
   }
 
   if (hasSectionContent(currentSection)) {
@@ -334,4 +330,14 @@ function createSummary(text: string, maxLength = 160): string {
 
 function isHeadingElement(node: AnyNode): node is Element {
   return node.type === 'tag' && 'tagName' in node && /^h[1-6]$/i.test(node.tagName ?? '');
+}
+
+/** 布局容器不构成内容边界；callout、列表、表格和 pre 保留为完整语义块。 */
+function contentBlocks($: ReturnType<typeof load>, nodes: AnyNode[]): AnyNode[] {
+  return nodes.flatMap(node => {
+    if (node.type === 'tag' && $(node).is('article, main, section, div') && !$(node).is('[data-callout]')) {
+      return contentBlocks($, $(node).contents().toArray());
+    }
+    return node.type === 'comment' ? [] : [node];
+  });
 }

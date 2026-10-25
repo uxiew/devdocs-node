@@ -117,3 +117,39 @@ describe('extractSectionsFromHtml', () => {
     expect(chunks[1].hasHeadingContext).toBe(true);
   });
 });
+
+describe('section container boundaries', () => {
+  it('finds headings through nested layout containers and preserves intro content', () => {
+    const sections = extractSectionsFromHtml(
+      '<main><article><p>Intro &lt;tag&gt; &amp; text.</p><section><div><h2 id="api">API</h2></div>' +
+      '<p>Details.</p><section><h3 id="usage">Usage</h3><p>Example.</p></section></section></article></main>',
+      { pagePath: 'guide', pageTitle: 'Guide' }
+    );
+    expect(sections.map(section => section.path)).toEqual(['guide', 'guide#api', 'guide#usage']);
+    expect(sections.map(section => section.order)).toEqual([0, 1, 2]);
+    expect(sections[0].html).toBe('<p>Intro &lt;tag&gt; &amp; text.</p>');
+    expect(sections[1].html).toBe('<h2 id="api">API</h2><p>Details.</p>');
+    expect(sections[2].html).toBe('<h3 id="usage">Usage</h3><p>Example.</p>');
+  });
+
+  it('honors rootSelector and does not unwrap semantic callouts', () => {
+    const sections = extractSectionsFromHtml(
+      '<aside><h1>Outside</h1></aside><div id="content"><article><h2 id="api">API</h2>' +
+      '<section data-callout="warning"><h3>Caution</h3><p>Keep together.</p></section></article></div>',
+      { pagePath: 'guide', rootSelector: '#content' }
+    );
+    expect(sections).toHaveLength(1);
+    expect(sections[0].path).toBe('guide#api');
+    expect(sections[0].html).toContain('<section data-callout="warning">');
+    expect(sections[0].markdown).toContain('> [!WARNING]');
+    expect(sections[0].text).not.toContain('Outside');
+  });
+
+  it('preserves escaped bare text while ignoring empty containers', () => {
+    const sections = extractSectionsFromHtml('<article>Text &lt;literal&gt; <strong>bold</strong></article>', { pagePath: 'index' });
+    expect(sections[0].html).toBe('Text &lt;literal&gt; <strong>bold</strong>');
+    expect(extractSectionsFromHtml('<article><span>one</span> <span>two</span></article>', { pagePath: 'index' })[0].markdown).toBe('one two\n');
+    expect(extractSectionsFromHtml('<article><div> \n </div></article>', { pagePath: 'index' })).toEqual([]);
+    expect(extractSectionsFromHtml('', { pagePath: 'index' })).toEqual([]);
+  });
+});
