@@ -1,6 +1,6 @@
 # devdocs-node
 
-> 更新：2026-10-24（Asia/Tokyo）
+> 更新：2026-10-26（Asia/Tokyo）
 
 用 Node.js + TypeScript 实现的 DevDocs 风格文档采集内核：抓取、清洗、索引、Markdown/结构化输出，以及可验证的本地文档快照。不是原版 Web 应用的完整替代品，也没有连接外部发布服务。
 
@@ -14,6 +14,8 @@ pnpm docs:list
 pnpm run check
 pnpm run verify:package
 ```
+
+Vitest 每轮测试前会清理并构建 `dist/`，CLI 黑盒测试使用本轮编译产物；直接运行单个测试也一样，不需要预先手工构建。
 
 新验证文件需要先 `git add`，再运行 `verify:clean`；它只复制已跟踪文件的当前内容。依赖安装会访问包注册表，抓取验收使用离线 fixture，不执行外部发布。
 
@@ -30,7 +32,7 @@ pnpm run verify:package
 | `pnpm docs:manifest -- [output-dir]` | 校验完整快照并生成 `docs.json` |
 | `pnpm docs:check-updates -- [doc-id...] --format=markdown` | 查询上游版本，不修改 scraper |
 | `pnpm docs:smoke -- --docs=koa --output-dir=.artifacts-smoke` | 真实网络 smoke；不同于离线测试 |
-| `pnpm run check` | lint、类型检查、测试 |
+| `pnpm run check` | lint、类型检查、构建、测试 |
 | `pnpm run build` | 清空旧 `dist/` 后重新编译 |
 | `pnpm run verify:package` | 重建并打本地 tarball，验证独立消费者的 API、类型和安装后的 CLI |
 | `pnpm run verify:clean` | Node 22 下以空依赖目录和空 store 运行冻结安装及全部质量/消费检查 |

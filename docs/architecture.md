@@ -1,6 +1,6 @@
 # 架构与目录
 
-> 更新：2026-10-24（Asia/Tokyo）
+> 更新：2026-10-26（Asia/Tokyo）
 
 项目只负责文档采集与本地产物，不包含 Web UI、离线浏览器或远端分发。保留单包结构，不引入服务拆分或外部队列。
 
@@ -23,7 +23,7 @@ src/
 └── updates/                # latest 查询与更新报告
 ```
 
-- `tests/`：离线 fixture、回环 HTTP、CLI 子进程和文件系统故障注入。
+- `tests/`：离线 fixture、回环 HTTP、CLI 子进程和文件系统故障注入；`setup-build.ts` 在启动测试 worker 前统一构建，watch 重跑时也刷新产物。
 - `scripts/`：干净安装与打包消费验证；`package-consumer/` 是独立消费 fixture，不随包分发。
 - `docs/`：当前契约与历史迁移说明，不放抓取产物。
 - `.github/workflows/`：质量检查、更新报告和真实网络 smoke；没有自动发布链路。
