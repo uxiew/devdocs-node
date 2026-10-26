@@ -1,6 +1,34 @@
-# 质量基线与分阶段验收
+# 质量基线、当前缺口与验收记录
 
-当前范围：动态页面并发、阶段 0/1、阶段 2 的 K01–K04，阶段 3 的 K05–K07，阶段 4 的安装/打包门禁，以及结构化输出审查修复。本轮只做本地快照与本地代码包验证，不扩展 scraper、不接外部发布。初始审查基准为 Node `c3d7075`、原版 DevDocs `cf84cd89`。
+> 状态核对：2026-10-26（Asia/Tokyo）；Node `bc7abfc`，原版 `cf84cd89`。
+
+本页保存验收事实与复现证据；实现顺序和验收目标以 [roadmap.md](roadmap.md) 为准。工程门禁通过不代表核心能力已全面对齐原版。此次文档梳理只核对源码并执行下述 Node 内存/回环探针，没有重跑全量工程测试、Ruby 差分或外网站点。
+
+## 当前状态怎么读
+
+| 状态 | 结论与证据位置 |
+| --- | --- |
+| 已有工程保障 | 动态并发、K01–K07、结构化输出、默认并发与打包消费已有验收记录，见后续分阶段记录；最新完整工程运行记录位于文末时序修复一节 |
+| 当前核心缺口 | C1、C2 已复现但尚未修复，见下节；不能用已有测试通过替代这些缺口的回归 |
+| 仍待补证 | 代表性同输入原版对照、当前真实来源、最新代码的 Node 22 / 远端 CI / 其他平台验收；历史通过不自动延续到现在 |
+
+## 当前核心缺口：只记录证据，不重复排期
+
+### C1：单页与全量的处理语义不一致
+
+- **状态：已复现，未修复；尚未提交对应回归。** 使用相同页面、固定 Fetcher、内存 Writer，分别调用 `runDoc` 和 `debugPage`，没有磁盘或外网输入。
+- 输入页面为 `<p>base</p>`。第一个 text filter 返回 `outputHtml + '<p>first</p>'`，第二个返回 `page.html + '<p>second</p>'`。
+- 实际全量输出为 `<p>base</p><p>second</p>`；调试输出为 `<p>base</p><p>first</p><p>second</p>`。两条路径对 `page` 是否随 filter 更新的约定不同。
+- 同一探针记录到全量顺序为 `transform → discoverLinks`，调试顺序为 `discoverLinks → transform`。依赖 `runState` 的自定义逻辑因此也可能出现不同结果；没有将该可能性当作另一条已复现站点故障。
+- 证据位置：`src/runtime/debug-page.ts`、`src/runtime/filter-stacks.ts`、`src/runtime/crawl-runner.ts`。修复目标和兼容基准见路线图 C1。
+
+### C2：重定向后使用旧 URL 解析相对链接
+
+- **状态：已通过真实回环 HTTP 复现，未修复；尚未提交对应回归。** 使用实际 `HttpFetcher`、规则化文档定义、内存 Writer，文档作用域为 `/docs/`。
+- `/docs/start` 返回 302，目标为 `/docs/v2/index.html`；目标正文包含 `<a href="next.html">Next</a>`，且 `/docs/v2/next.html` 是有效页面。
+- 实际请求顺序为 `/docs/start` → `/docs/v2/index.html` → `/docs/next.html`，最后一条返回 404；报告为 1 页、1 次失败。正确链接目标应是 `/docs/v2/next.html`。
+- `HttpFetcher` 返回正文后没有把最终响应 URL 传给页面处理上下文，发现逻辑仍使用原请求 URL。证据位置：`src/fetcher/http-fetcher.ts`、`src/domain/contracts.ts` 的 Fetcher 契约、`src/html-core/links.ts`。
+- 该探针只证明重定向链接基准错误；MIME、其他状态处理和跨来源策略仍待按 C2 核验。本轮未运行原版 Ruby 对照，不能据此声称 Ruby 已通过同一探针。
 
 ## 先运行什么
 
@@ -29,15 +57,11 @@ pnpm run verify:clean
 
 ## 产物兼容范围
 
-保持现有公开函数签名、Node 产物路径与字段；不声明与 Ruby 产物格式兼容。
+兼容契约统一见 [public-api.md](public-api.md)，与原版刻意不同的布局/字段语义见 [original-devdocs-differences.md](original-devdocs-differences.md)。`tests/artifact-contract.test.ts` 固定 Node 当前布局；内容对齐不要求两种实现的产物字节相同。拒绝非法输入和失败返回非零是已有修正，不回退到旧的错误行为。
 
-- 页面文件统一位于 `<doc-id>/pages/`，扩展名分别为 `.html`、`.md`、`.sections.json`。
-- `index.json` 为搜索项数组，不是原版的 `{ entries, types }`。
-- `meta.db_size` 为页面 HTML UTF-8 字节之和，不是原版 `db.json` 文件大小。
-- structured 仍使用 `structureVersion: "v1"`。
-- 路径/输入检查拒绝非法参数，以及失败返回非零退出码，属于有意修正，不保证保留之前的错误行为。
+## 历史工程基线：动态并发
 
-## 已落地
+以下保留阶段 0–4 及后续修复的验收、恢复说明。初始审查基准为 Node `c3d7075`、原版 `cf84cd89`；各段中的“本轮”指对应记录当时的工作，不等于此页面最新核对日期。
 
 - 动态队列不以入口数量限制 worker；单入口展开 8 页时，配置 1/2/4 的实际请求峰值分别为 1/2/4。
 - 暂时空队列等待在途发现；失败后补位；初始/发现 URL 去重；致命 hook 异常等待在途工作结束。同一轮完成的成功任务不能掩盖另一个任务的致命异常。

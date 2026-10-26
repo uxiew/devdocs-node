@@ -1,28 +1,31 @@
-# docs 目录说明
+# 文档导航与维护规则
 
-> 最后更新：2026-10-24（Asia/Tokyo）
+> 更新：2026-10-26（Asia/Tokyo）
 
-`docs/` 只保存项目级设计、迁移决策与维护路线，不保存抓取生成物。运行 `pnpm docs:run`、`pnpm docs:run-many` 或 `pnpm docs:page` 时，默认输出目录仍是 `.artifacts/`。
+`docs/` 保存当前契约、验收证据、执行计划及明确标注的历史记录，不保存抓取生成物。当前工作重点是核心功能对齐，不是继续扩建发布或运维设施。
 
-## 文档索引
+## 按问题找文档
 
-| 路径 | 用途 |
-| --- | --- |
-| `docs/architecture.md` | 当前 Node 版架构、模块边界、运行流与维护原则 |
-| `docs/original-devdocs-differences.md` | 与原版 DevDocs 的架构、能力、产物差异 |
-| `docs/quality-baseline.md` | 验收事实、快照恢复、来源版本与剩余已知缺陷 |
-| `docs/public-api.md` | 包级公开 API 导出边界与变更规则 |
-| `docs/roadmap.md` | 未来规划、清理策略、扩展优先级 |
-| `docs/scraper-migration-notes.md` | 复杂文档迁移状态、原版实现映射与验证记录 |
+| 想了解什么 | 阅读位置 | 本页负责什么 |
+| --- | --- | --- |
+| 怎么安装和运行 | [项目 README](../README.md) | 快速开始与常用命令 |
+| 下一步先做什么、如何验收 | [roadmap.md](roadmap.md) | 唯一的优先级和执行队列 |
+| 哪些行为要对齐原版、哪些不对齐 | [original-devdocs-differences.md](original-devdocs-differences.md) | 能力矩阵与差异分类 |
+| 模块在哪里、数据怎样流转 | [architecture.md](architecture.md) | 当前结构和责任，不预画未来框架 |
+| 调用方可依赖哪些字段和行为 | [public-api.md](public-api.md) | 已实现的兼容契约，不把计划写成现状 |
+| 什么已验证、哪里还有问题 | [quality-baseline.md](quality-baseline.md) | 当前摘要、复现、验证环境与历史记录、快照恢复边界 |
+| 以前如何迁移某个文档 | [scraper-migration-notes.md](scraper-migration-notes.md) | 归档的迁移映射、决策和当时结果，不作为当前计划 |
 
-## 产物目录约定
+首次接手按“README → 路线图 → 差异矩阵 → 相关契约/证据”阅读。实现前核对实际源码和测试，不能仅凭历史文档宣布能力已经对齐。
 
-- `.artifacts/`：本地默认抓取输出，已忽略。
-- `.artifacts-*`：测试、smoke、临时验证输出，已忽略。
-- `dist/`：TypeScript build 输出，已忽略；`pnpm run build` 会先清空再生成。
+## 一件事实只维护一处
 
-## 维护约束
+- 新发现的运行问题进入质量基线，修复顺序和验收条件进入路线图，链接互相引用，不复制整份报告。
+- 兼容语义集中在公开 API；原版差异分类集中在差异文档。历史迁移记录不再追加新的待办清单。
+- 支持的文档与版本以 `pnpm docs:list` / registry 为准，不在多个 Markdown 中手工同步全量清单。
+- 说明证据层级：源码参照、手写 fixture、同输入运行差分、当前真实来源验收，不能互相冒充。
+- 文档调整不自动授权实现计划、批量网络抓取、数据清理或外部发布。
 
-- 新增架构说明优先更新现有文档，避免散落多个重复 Markdown。
-- 新增运行能力必须能被 `package.json` 脚本、测试或 CI 引用；否则不要提交空壳目录。
-- 抓取产物、缓存、临时 smoke 报告只放 `.artifacts*`，不要放入 `docs/`。
+## 产物不是项目文档
+
+`.artifacts/`、`.artifacts-*` 是本地抓取/验证输出，`dist/` 是生成代码，均不提交到 Git。被忽略不等于可随意删除：产物目录可能包含活动快照及 `.builds` 恢复备份，处理前遵守质量基线中的恢复规则。

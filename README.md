@@ -4,6 +4,10 @@
 
 用 Node.js + TypeScript 实现的 DevDocs 风格文档采集内核：抓取、清洗、索引、Markdown/结构化输出，以及可验证的本地文档快照。不是原版 Web 应用的完整替代品，也没有连接外部发布服务。
 
+## 当前优先方向
+
+优先完善现有文档的抓取、清洗、索引和产物消费，而不是增加 scraper 数量或继续扩建 CI/发布。下一步从单页/全量语义一致性、重定向 URL 处理开始；顺序与验收条件见[核心功能计划](docs/roadmap.md)，阅读导航见 [docs/README.md](docs/README.md)。现有安全和测试门禁继续保留。
+
 ## 快速开始
 
 要求 Node.js 22+、`pnpm@10.26.0`。
@@ -61,6 +65,6 @@ pnpm docs:run -- php .artifacts-php --source-dir=/path/to/php-manual --summary
 - [架构与目录](docs/architecture.md)：模块责任、运行流、产物布局。
 - [质量基线](docs/quality-baseline.md)：测试入口、快照边界、恢复、已知缺陷；验收状态以此为准。
 - [公开 API](docs/public-api.md)：兼容范围与扩展方式。
-- [路线图](docs/roadmap.md)：尚未完成的工作，不重复维护 scraper 清单。
+- [核心功能计划](docs/roadmap.md)：当前优先级、实施顺序与验收条件。
 - [与原版的差异](docs/original-devdocs-differences.md)：行为参考与刻意不兼容项。
 - [迁移记录](docs/scraper-migration-notes.md)：历史站点迁移和当时的验证记录。

@@ -2,12 +2,13 @@
 
 > 最后更新：2026-05-14（Asia/Shanghai）
 
-> 历史记录说明（2026-10-24）：下列真实网络结果属于当时的输入与实现，本轮未重跑；当前本地验收和剩余缺陷以 `quality-baseline.md` 为准。
-本文记录近期按原版 DevDocs 源码 迁移的复杂文档。这里的“验证”指已在本仓库添加可重复的 fixture 测试，覆盖入口发现、URL 归一、跳过规则、HTML 清洗、entries 生成、版本解析或 manifest 输出；真实网络全量抓取仍按 `docs:run --summary` / `docs:smoke` 分批执行。
+> 归档说明（2026-10-26）：以下为 2026-05 迁移时的记录。“已迁移”“真实通过”和页面数量仅表示当时结果，未在本轮重跑。当前注册用 `pnpm docs:list` 查询，当前验收见 [quality-baseline.md](quality-baseline.md)，后续任务只维护在 [roadmap.md](roadmap.md)。
 
-## 本轮关注清单状态
+保留这些记录用于查找原版实现、来源变化和迁移决策，不将旧网络结果当作当前站点可用性承诺。历史清理建议也不能代替当前快照恢复规则，不据此直接删除 `.builds` 或已有产物。
 
-| 文档 | 当前状态 | 本仓库实现 | 原版实现参考 | 已覆盖验证 |
+## 截至 2026-05-14 的迁移清单（历史）
+
+| 文档 | 当时状态 | 本仓库实现 | 原版实现参考 | 已覆盖验证 |
 | --- | --- | --- | --- | --- |
 | MDN family（CSS / DOM / HTML / JavaScript / SVG / WebExtensions / XSLT+XPath） | 已迁移 | `src/scrapers/mdn.ts` + `src/scrapers/mdn-web.ts` 共享 MDN builder，分别实现 path/name/type/clean/entries 规则 | `lib/docs/scrapers/mdn/{css,dom,html,javascript,svg,web_extensions,xslt_xpath}.rb` + 对应 `lib/docs/filters/*` | `tests/mdn-web.test.ts`、`tests/mdn-javascript.test.ts`、`tests/mdn-extended.test.ts`；真实 MDN family run-many 通过，11625 页/11651 entries |
 | HTTP | 已迁移 | `src/scrapers/http.ts`，保留 MDN HTTP + datatracker RFC 多源、旧 URL 归一、RFC section entries、RFC wrapper flatten 与结构化输出防膨胀 | `lib/docs/scrapers/http.rb` + `lib/docs/filters/http/*` | `tests/http.test.ts`；真实 `pnpm docs:run-many -- .artifacts-mdn-batch1 http node --summary` 中 HTTP 通过，374 页/960 entries |
@@ -66,7 +67,7 @@
 - Filter stack：原版 `html_filters.push 'xxx/entries', 'xxx/clean_html'` 分离 entries 与清洗；Node 版在单个 scraper 内用 `cleanHtml`、`entryType`、`rootEntryResolver`、`collectEntries` 显式表达同一流程。
 - 内部链接：原版依赖 filter stack 的 URL 归一；Node 版统一用 `rewriteInternalLinks`，复杂路径通过 `pathResolver` 注入。
 
-## 对当前架构的压测结论
+## 当时的压测结论与后续设想（已归档）
 
 - 2026-05-11 完整压测原版 MDN family：`pnpm docs:run-many -- .artifacts-mdn-batch1 mdn-css mdn-dom mdn-html mdn-javascript mdn-svg mdn-web-extensions mdn-xslt-xpath --summary --doc-concurrency=2 --page-concurrency=32 --cache-max-age-ms=86400000` 通过，合计 11625 页 / 11651 entries / 0 failures；单项结果为 MDN CSS 994/994、MDN DOM 7957/7957、MDN HTML 240/246、MDN JavaScript 1291/1291、MDN SVG 299/319、MDN Web Extensions 757/757、MDN XSLT+XPath 87/87，全部满足 `runExpectations`。
 - 2026-05-11 压测 HTTP + Node Web APIs：`pnpm docs:run-many -- .artifacts-mdn-batch1 http node --summary --doc-concurrency=2 --page-concurrency=32 --cache-max-age-ms=86400000` 通过，合计 439 页 / 5011 entries / 0 failures；压测中发现原生 fetch 缺少超时会被单个 MDN 长连接阻塞，已补 `HttpFetcher` 45s AbortController 超时并用 `tests/http-fetcher.test.ts` 锁定。
