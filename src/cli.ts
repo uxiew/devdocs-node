@@ -1,12 +1,4 @@
 #!/usr/bin/env node
-import {
-  runCheckUpdatesCommand,
-  runListCommand,
-  runManifestCommand,
-  runManyCommand,
-  runPageCommand,
-  runRunCommand
-} from './cli/commands.js';
 import { printHelp } from './cli/help.js';
 
 /**
@@ -25,6 +17,12 @@ async function main(): Promise<void> {
     printHelp();
     return;
   }
+
+  // 帮助不需要加载全部 scraper，也不应依赖抓取运行时能否初始化。
+  const {
+    runCheckUpdatesCommand, runListCommand, runManifestCommand,
+    runManyCommand, runPageCommand, runRunCommand
+  } = await import('./cli/commands.js');
 
   if (command === 'list') {
     runListCommand();

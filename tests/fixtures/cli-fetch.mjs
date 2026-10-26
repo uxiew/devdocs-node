@@ -2,7 +2,10 @@ import process from 'node:process';
 
 // Only child-process tests load this fixture. Unknown URLs fail without network access.
 const mode = process.env.DEVDOCS_TEST_MODE ?? 'success';
-if (process.argv[1]?.endsWith('/cli.ts') && mode.startsWith('summary:')) {
+if (process.execArgv.includes('--import') || process.argv[1]?.endsWith('.ts')) {
+  throw new Error('Compiled smoke must not start a TypeScript loader or source entry');
+}
+if (process.argv[1]?.endsWith('/cli.js') && mode.startsWith('summary:')) {
   const output = {
     missing: '',
     malformed: 'not json',

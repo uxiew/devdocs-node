@@ -1,5 +1,6 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 const execFileAsync = promisify(execFile);
@@ -26,6 +27,12 @@ async function runCli(args: string[]): Promise<string> {
 }
 
 describe('cli entrypoint', () => {
+  it('prints help without loading command implementations', async () => {
+    const guard = fileURLToPath(new URL('./fixtures/reject-cli-runtime.mjs', import.meta.url));
+    const { stdout } = await execFileAsync(process.execPath, ['--loader', guard, 'dist/cli.js', '--help']);
+    expect(stdout).toContain('Usage:');
+  });
+
   it('should keep help text aligned with supported commands and options', async () => {
     const output = await runCli(['--help']);
 

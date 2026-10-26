@@ -1,6 +1,7 @@
 import { mkdtemp, mkdir } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
 import { prepareContainedDirectory, writeContainedText } from './storage/safe-path.js';
 import { readNumberOption, readStringOption } from './cli-options.js';
@@ -82,12 +83,14 @@ async function runSmokeDoc(
   const startedAt = Date.now();
 
   return new Promise<SmokeDocResult>((resolve, reject) => {
+    // 编译产物启动同目录的 JS；源码开发入口仍使用 tsx，不依赖调用方 cwd。
+    const source = import.meta.url.endsWith('.ts');
+    const cli = fileURLToPath(new URL(source ? './cli.ts' : './cli.js', import.meta.url));
     const child = spawn(
       process.execPath,
       [
-        '--import',
-        'tsx',
-        'src/cli.ts',
+        ...(source ? ['--import', import.meta.resolve('tsx')] : []),
+        cli,
         'run',
         '--',
         docId,
