@@ -1,11 +1,23 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { createServer, type Server, type RequestListener } from 'node:http';
+import type { Socket } from 'node:net';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { HttpFetcher } from '../src/fetcher/http-fetcher.js';
 import { fetchWithCurl, fetchWithPython } from '../src/fetcher/process-transport.js';
 const base = 'https://example.com/docs/';
 const servers: Server[] = [];
+const sockets = new Set<Socket>();
+const controllers: AbortController[] = [];
+const directories: string[] = [];
 async function server(listener: RequestListener) {
   const instance = createServer(listener); servers.push(instance);
+  instance.on('connection', socket => {
+    sockets.add(socket);
+    socket.once('close', () => sockets.delete(socket));
+  });
   await new Promise<void>(resolve => instance.listen(0, '127.0.0.1', resolve));
   const address = instance.address();
   if (!address || typeof address === 'string') throw new Error('No local address');
@@ -22,11 +34,13 @@ function slowResponse(ms: number, cancelled = () => {}) {
   }));
 }
 afterEach(async () => {
-  vi.restoreAllMocks(); vi.useRealTimers();
+  for (const controller of controllers.splice(0)) controller.abort();
+  vi.restoreAllMocks(); vi.useRealTimers(); vi.unstubAllEnvs();
   await Promise.all(servers.splice(0).map(async instance => {
     instance.closeAllConnections();
     await new Promise<void>(resolve => instance.close(() => resolve()));
   }));
+  await Promise.all(directories.splice(0).map(dir => rm(dir, { recursive: true, force: true })));
 });
 
 it('K06: HTTP timeout covers reading the response body', async () => {
@@ -168,17 +182,33 @@ it('never forwards credentials through a fallback with different redirect behavi
 
 
 it.each(['python', 'curl'])('bounds the %s subprocess even without a parent abort timer', async transport => {
-  let closed = false;
   const url = await server((_request, response) => {
     response.writeHead(200); response.write('partial');
-    response.on('close', () => { closed = true; });
   });
   const controller = new AbortController();
+  controllers.push(controller);
   const fetch = transport === 'python' ? fetchWithPython : fetchWithCurl;
   await expect(fetch(url, new Headers({ 'user-agent': 'fixture' }), controller.signal, 100))
     .rejects.toMatchObject({ name: 'TimeoutError' });
   expect(controller.signal.aborted).toBe(false);
-  await vi.waitFor(() => expect(closed).toBe(true));
+  // 100ms 预算覆盖连接建立；没连上就退出时不会有 HTTP response.close。
+  await vi.waitFor(() => expect(sockets.size).toBe(0));
+});
+
+it('bounds Python before a connection exists without requiring a fictional response close', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'devdocs-python-setup-')); directories.push(dir);
+  const marker = join(dir, 'fixture.txt');
+  vi.stubEnv('PYTHONPATH', fileURLToPath(new URL('./fixtures/python-before-connect', import.meta.url)));
+  vi.stubEnv('PYTHONDONTWRITEBYTECODE', '1');
+  vi.stubEnv('DEVDOCS_PYTHON_FIXTURE_MARKER', marker);
+  let requests = 0;
+  const url = await server((_request, response) => { requests++; response.end('unexpected'); });
+  const controller = new AbortController(); controllers.push(controller);
+  await expect(fetchWithPython(url, new Headers(), controller.signal, 100)).rejects.toMatchObject({ name: 'TimeoutError' });
+  expect(await readFile(marker, 'utf8')).toBe('installed');
+  expect(controller.signal.aborted).toBe(false);
+  expect(requests).toBe(0);
+  expect(sockets.size).toBe(0);
 });
 
 it('preserves an explicitly empty ordinary header on curl fallback', async () => {
